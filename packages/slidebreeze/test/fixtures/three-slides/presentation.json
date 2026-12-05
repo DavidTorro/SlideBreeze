@@ -1,0 +1,10 @@
+{
+  "id": "three-slides",
+  "title": "Three slides",
+  "lang": "es",
+  "slides": [
+    { "id": "intro", "dir": "slides/c-intro", "section": "Opening" },
+    { "id": "data", "dir": "slides/a-data", "section": "Context" },
+    { "id": "close", "dir": "slides/b-close", "section": "Context" }
+  ]
+}
