@@ -172,11 +172,32 @@ mi-presentacion/
 }
 ```
 
-- `lang` decide el formato de números de `count` y el idioma del documento.
-- `theme.letterbox` es opcional (ver §9).
-- `transition` es la transición por defecto; cada slide puede tener la suya.
-- `section` agrupa diapositivas en la vista general.
-- El esquema se define con Zod y se publica como JSON Schema para autocompletado en el editor.
+- **Obligatorios:** `id`, `title` y `slides` (al menos una slide, cada una con `id` y `dir`). El
+  resto es opcional.
+- `id` de la presentación y de cada slide: letras, cifras, `-` y `_`, empezando por letra o cifra.
+  El de la presentación nombra el archivo final (§13); los de las slides no se pueden repetir.
+- `dir`: carpeta de la slide, relativa al proyecto y dentro de él (sin `..` ni rutas absolutas, ni
+  enlaces hacia fuera; §19). Debe existir y contener `slide.tsx` y `text.yaml` (§7.1). Dos slides no
+  pueden compartir carpeta.
+- `lang` (por defecto `"en"`) decide el formato de números de `count` y el idioma del documento;
+  debe ser una etiqueta de idioma válida (`es`, `es-ES`, `pt-BR`…).
+- `theme.colors` y `theme.fonts` usan claves con nombres simples (`accent`, `body`); los nombres de
+  fuente, solo letras, cifras, espacios y `-` (§12.1). Si no hay `theme.letterbox`, `theme.colors.bg`
+  debe ser hexadecimal para derivar el color de las bandas; `theme.letterbox` es opcional (ver §9).
+- `transition` (por defecto `"fade"`) es la transición por defecto; cada slide puede tener la suya.
+  Valores: `none`, `fade`, `slide` o `zoom` (§11.1).
+- `section` agrupa diapositivas en la vista general. Cada slide indica su sección por su nombre; las
+  slides consecutivas con el mismo nombre forman un grupo y una slide sin `section` no pertenece a
+  ninguno. Una sección no puede volver a aparecer tras otras slides (A, B, A es un error), así que
+  reordenar no cambia la sección de las demás (§7.3).
+- Una clave desconocida es un error (atrapa erratas como `"transtion"` y sugiere la buena), salvo
+  `$schema`.
+- Cada error indica el archivo, la ruta del campo y qué escribir, por ejemplo:
+  «presentation.json: `slides[1].dir` must be a folder path like "slides/02-data"». En `dev` se ve
+  en el overlay de Vite; `build` termina con error.
+- El esquema se define con Zod y se publica en el paquete como JSON Schema
+  (`schema/presentation.schema.json`, generado desde Zod) para autocompletado en el editor. Zod solo
+  se usa al construir: nunca viaja en el HTML final.
 
 ### 7.3 Identidad y estabilidad
 

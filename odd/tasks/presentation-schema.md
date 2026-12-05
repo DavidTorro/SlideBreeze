@@ -86,7 +86,7 @@ este esquema), comportamiento de las transiciones (`animations`), `validate` com
 - T5 — Generar `schema/presentation.schema.json` desde Zod, publicarlo en el paquete, prueba de sincronía y `$schema` en el showcase. (S4) — commit «Publish presentation.json as a JSON Schema for editors»
 - T6 — Entrada y runtime con todas las slides: contenedores en orden, API para mostrar la slide `n`, lista de secciones, `lang` y recarga en caliente por slide. (S5, S6, S7) — commit «Mount every slide of the presentation in manifest order»
 - T7 — Fixture de tres slides y dos secciones; prueba de build que comprueba que el HTML único las contiene todas. (S5, S8) — commit «Test a three-slide presentation with two sections»
-- T8 — Especificación §7.2 (obligatorios, valores por defecto, formato de IDs, secciones, claves desconocidas) y changeset. (S1–S6) — pending
+- T8 — Especificación §7.2 (obligatorios, valores por defecto, formato de IDs, secciones, claves desconocidas) y changeset. (S1–S6) — commit «Document the presentation.json rules in the spec»
 
 ## Log
 
@@ -129,3 +129,7 @@ este esquema), comportamiento de las transiciones (`animations`), `validate` com
   slide sin recargar; un texto ausente se ve en su slide y las demás siguen; reordenar
   `presentation.json` recarga la página con el orden nuevo; una errata sale en el overlay de Vite
   («Did you mean `transition`?») y desaparece al arreglarla.
+- L6 — 2026-12-05 · T8: §7.2 de la especificación recoge los obligatorios, los valores por defecto,
+  el formato de los IDs y las carpetas, las secciones, las claves desconocidas, el formato de los
+  errores y el JSON Schema. `docs/en` y `docs/es` aún no tienen guía de `presentation.json` (solo
+  índice de guías previstas), así que no cambian.
