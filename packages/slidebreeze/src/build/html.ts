@@ -1,4 +1,4 @@
-import type { PresentationManifest } from "./manifest.ts";
+import type { Presentation } from "../schema/presentation.ts";
 
 export const escapeHtml = (value: string): string =>
   value.replace(
@@ -28,18 +28,21 @@ export interface PageOptions {
  * The presentation page. `dev` and the final HTML use the same document, so what is seen in `dev`
  * is what the single HTML file shows (spec §4, principle 5).
  */
-export function pageHtml(manifest: PresentationManifest, options: PageOptions): string {
+export function pageHtml(
+  document: Pick<Presentation, "lang" | "title">,
+  options: PageOptions,
+): string {
   const style = options.css ? `\n    <style>${escapeInlineStyle(options.css)}</style>` : "";
   const script =
     "src" in options.script
       ? `<script type="module" src="${escapeHtml(options.script.src)}"></script>`
       : `<script type="module">${escapeInlineScript(options.script.code)}</script>`;
   return `<!doctype html>
-<html lang="${escapeHtml(manifest.lang ?? "en")}">
+<html lang="${escapeHtml(document.lang)}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${escapeHtml(manifest.title ?? "SlideBreeze")}</title>${style}
+    <title>${escapeHtml(document.title)}</title>${style}
   </head>
   <body>
     <div id="slidebreeze"></div>

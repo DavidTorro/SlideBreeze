@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { readManifest, slideDir } from "./manifest.ts";
+import { loadPresentation, slideDir } from "./project.ts";
 import { parseTextYaml } from "./yaml-module.ts";
 
 /**
@@ -119,7 +119,7 @@ export const typesPath = (root: string, dir: string): string =>
  */
 export function writeTextTypes(root: string, dirs?: readonly string[]): string[] {
   const written: string[] = [];
-  for (const dir of dirs ?? readManifest(root).slides.map((slide) => slide.dir)) {
+  for (const dir of dirs ?? loadPresentation(root).slides.map((slide) => slide.dir)) {
     const yamlPath = resolve(root, slideDir(dir), "text.yaml");
     if (!existsSync(yamlPath)) continue;
     const code = yamlToTypes(readFileSync(yamlPath, "utf8"), `${slideDir(dir)}/text.yaml`);

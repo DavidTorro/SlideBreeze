@@ -1,9 +1,9 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { build, type Rolldown } from "vite";
-import { findFontFaces, fontDataUri, readThemeFonts, themeFontCss } from "./fonts.ts";
+import { findFontFaces, fontDataUri, themeFontCss, themeFonts } from "./fonts.ts";
 import { pageHtml } from "./html.ts";
-import { readManifest } from "./manifest.ts";
+import { loadPresentation } from "./project.ts";
 import slidebreeze, { ENTRY_URL } from "./vite-plugin.ts";
 
 export interface BuildResult {
@@ -11,9 +11,6 @@ export interface BuildResult {
   readonly file: string;
   readonly html: string;
 }
-
-/** A presentation id becomes a file name, so it may only use safe characters. */
-const SAFE_ID = /^[A-Za-z0-9][\w-]*$/;
 
 /**
  * Builds a presentation into one self-contained HTML file (spec §13): the runtime and the slides
@@ -25,15 +22,11 @@ const SAFE_ID = /^[A-Za-z0-9][\w-]*$/;
  * @param root Absolute path of the presentation root (the folder with `presentation.json`).
  */
 export async function buildHtml(root: string): Promise<BuildResult> {
-  const manifest = readManifest(root);
-  const id: unknown = manifest.id;
-  if (typeof id !== "string" || !SAFE_ID.test(id)) {
-    throw new Error(
-      'presentation.json needs an `id` made of letters, digits, "-" or "_" (it names the output file).',
-    );
-  }
+  // The schema keeps the id to letters, digits, "-" and "_", so it is safe as a file name.
+  const presentation = loadPresentation(root);
+  const { id } = presentation;
 
-  const fonts = readThemeFonts(manifest);
+  const fonts = themeFonts(presentation);
   const fontCss = themeFontCss(fonts, findFontFaces(root, fonts), (face) =>
     fontDataUri(root, face),
   );
@@ -55,7 +48,7 @@ export async function buildHtml(root: string): Promise<BuildResult> {
   });
 
   const { code, css } = collectBundle(output);
-  const html = pageHtml(manifest, {
+  const html = pageHtml(presentation, {
     css: [fontCss, css].filter(Boolean).join("\n"),
     script: { code },
   });

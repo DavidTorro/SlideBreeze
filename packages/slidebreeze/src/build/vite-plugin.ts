@@ -1,8 +1,9 @@
-import { relative, resolve } from "node:path";
+import { basename, relative, resolve } from "node:path";
 import type { Plugin, ResolvedConfig } from "vite";
-import { findFontFaces, fontDevUrl, readThemeFonts, themeFontCss } from "./fonts.ts";
+import type { Presentation } from "../schema/presentation.ts";
+import { findFontFaces, fontDevUrl, themeFontCss, themeFonts } from "./fonts.ts";
 import { pageHtml } from "./html.ts";
-import { type PresentationManifest, readManifest, readStageTheme, slideDir } from "./manifest.ts";
+import { loadPresentation, SLIDE_FILES, slideDir, stageTheme } from "./project.ts";
 import { writeTextTypes } from "./text-types.ts";
 import { yamlToModule } from "./yaml-module.ts";
 
@@ -10,18 +11,20 @@ import { yamlToModule } from "./yaml-module.ts";
 export const ENTRY_URL = "/@slidebreeze/entry";
 const ENTRY_ID = "\0slidebreeze:entry";
 const TEXT_FILE = /[\\/]text\.ya?ml$/;
+/** Title and language of the page shown while presentation.json has errors. */
+const FALLBACK_DOCUMENT = { lang: "en", title: "SlideBreeze" } as const;
 
 /**
  * Code of the entry: builds the scaled stage, imports the first slide and its text, and mounts it
  * on the canvas. In `dev` it also hot-updates the slide; the final HTML gets no HMR code.
  */
-function entryCode(manifest: PresentationManifest, hot: boolean): string {
-  // biome-ignore lint/style/noNonNullAssertion: readManifest guarantees at least one slide.
-  const slide = manifest.slides[0]!;
+function entryCode(presentation: Presentation, hot: boolean): string {
+  // biome-ignore lint/style/noNonNullAssertion: the schema guarantees at least one slide.
+  const slide = presentation.slides[0]!;
   const dir = slideDir(slide.dir);
   const slideUrl = JSON.stringify(`/${dir}/slide.tsx`);
   const textUrl = JSON.stringify(`/${dir}/text.yaml`);
-  const stageOptions = JSON.stringify(readStageTheme(manifest));
+  const stageOptions = JSON.stringify(stageTheme(presentation));
   return `import { createStage, mountSlide } from "slidebreeze/internal";
 import * as slideModule from ${slideUrl};
 import textModule from ${textUrl};
@@ -86,25 +89,47 @@ export default function slidebreeze(): Plugin {
     configureServer(server) {
       const manifestPath = resolve(config.root, "presentation.json");
       server.watcher.add(manifestPath);
-      const onFileEvent = (path: string): void => {
-        if (resolve(path) === manifestPath) {
+      /** The entry is generated from presentation.json: drop the cached one and reload the page. */
+      const reloadEntry = (): void => {
+        const graph = server.environments.client.moduleGraph;
+        const entry = graph.getModuleById(ENTRY_ID);
+        if (entry) graph.invalidateModule(entry);
+        server.ws.send({ type: "full-reload" });
+      };
+      const onFileEvent = (event: "add" | "change" | "unlink", path: string): void => {
+        const file = resolve(path);
+        if (file === manifestPath) {
           updateTypes();
-          server.ws.send({ type: "full-reload" });
-        } else if (/[\\/]text\.yaml$/.test(path)) {
-          updateTypes([relative(config.root, resolve(path, ".."))]);
+          reloadEntry();
+          return;
+        }
+        if (/[\\/]text\.yaml$/.test(file) && event !== "unlink") {
+          updateTypes([relative(config.root, resolve(file, ".."))]);
+        }
+        // A slide file that appears or disappears can fix or break the folder checks.
+        if (event !== "change" && (SLIDE_FILES as readonly string[]).includes(basename(file))) {
+          reloadEntry();
         }
       };
-      server.watcher.on("change", onFileEvent);
-      server.watcher.on("add", onFileEvent);
+      server.watcher.on("change", (path) => onFileEvent("change", path));
+      server.watcher.on("add", (path) => onFileEvent("add", path));
+      server.watcher.on("unlink", (path) => onFileEvent("unlink", path));
 
       server.middlewares.use(async (req, res, next) => {
         const url = req.url?.split("?")[0];
         if (url !== "/" && url !== "/index.html") return next();
         try {
-          const manifest = readManifest(config.root);
-          const fonts = readThemeFonts(manifest);
-          const css = themeFontCss(fonts, findFontFaces(config.root, fonts), fontDevUrl);
-          const page = pageHtml(manifest, { css, script: { src: ENTRY_URL } });
+          let page: string;
+          try {
+            const presentation = loadPresentation(config.root);
+            const fonts = themeFonts(presentation);
+            const css = themeFontCss(fonts, findFontFaces(config.root, fonts), fontDevUrl);
+            page = pageHtml(presentation, { css, script: { src: ENTRY_URL } });
+          } catch {
+            // A broken presentation still gets a page: loading the entry fails with the same
+            // error, which Vite shows in its overlay and updates when the file is fixed.
+            page = pageHtml(FALLBACK_DOCUMENT, { script: { src: ENTRY_URL } });
+          }
           const html = await server.transformIndexHtml(url, page);
           res.setHeader("Content-Type", "text/html; charset=utf-8");
           res.end(html);
@@ -120,7 +145,12 @@ export default function slidebreeze(): Plugin {
 
     load(id) {
       if (id !== ENTRY_ID) return undefined;
-      return entryCode(readManifest(config.root), config.command === "serve");
+      try {
+        return entryCode(loadPresentation(config.root), config.command === "serve");
+      } catch (error) {
+        // Only the message: the stack of the plugin is noise for someone fixing their JSON.
+        this.error((error as Error).message);
+      }
     },
 
     transform(code, id) {

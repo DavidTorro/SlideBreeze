@@ -1,7 +1,16 @@
-import { existsSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
-import type { Issue } from "../schema/errors.ts";
-import { normalizeDir, type Presentation } from "../schema/presentation.ts";
+import { type Issue, ProjectFileError } from "../schema/errors.ts";
+import {
+  normalizeDir,
+  PRESENTATION_FILE,
+  type Presentation,
+  parsePresentation,
+} from "../schema/presentation.ts";
+import { deriveLetterbox } from "./letterbox.ts";
+
+/** A slide folder as a clean POSIX path relative to the root, e.g. `slides/01-intro`. */
+export const slideDir = normalizeDir;
 
 /** Files every slide folder has (spec §7.1). */
 export const SLIDE_FILES = ["slide.tsx", "text.yaml"] as const;
@@ -41,4 +50,46 @@ export function checkSlideFolders(root: string, presentation: Presentation): Iss
       },
     ];
   });
+}
+
+/**
+ * Reads `presentation.json` from the project root, checks it against the schema and the slide
+ * folders on disk, and fills in defaults. Throws a `ProjectFileError` listing every problem.
+ */
+export function loadPresentation(root: string): Presentation {
+  const path = resolve(root, PRESENTATION_FILE);
+  if (!existsSync(path)) {
+    throw new ProjectFileError(PRESENTATION_FILE, [
+      { path: [], message: `was not found in ${root}: every presentation needs one (spec §7.2)` },
+    ]);
+  }
+  let data: unknown;
+  try {
+    data = JSON.parse(readFileSync(path, "utf8"));
+  } catch (error) {
+    throw new ProjectFileError(PRESENTATION_FILE, [
+      { path: [], message: `is not valid JSON: ${(error as Error).message}` },
+    ]);
+  }
+  const presentation = parsePresentation(data);
+  const issues = checkSlideFolders(root, presentation);
+  if (issues.length > 0) throw new ProjectFileError(PRESENTATION_FILE, issues);
+  return presentation;
+}
+
+/** What the stage needs from the theme: canvas colors and the band color (spec §9). */
+export interface StageTheme {
+  /** Theme colors; always has `bg`. */
+  colors: Record<string, string>;
+  letterbox: string;
+}
+
+/** Canvas background when the theme sets none: the browser default, white. */
+const DEFAULT_BG = "#FFFFFF";
+
+/** The stage colors of a valid presentation: `bg` defaults to white, the bands derive from it. */
+export function stageTheme(presentation: Pick<Presentation, "theme">): StageTheme {
+  const colors = { bg: DEFAULT_BG, ...presentation.theme?.colors };
+  const letterbox = presentation.theme?.letterbox ?? deriveLetterbox(colors.bg);
+  return { colors, letterbox };
 }

@@ -1,0 +1,82 @@
+// @vitest-environment node
+import { cpSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createServer, type ViteDevServer } from "vite";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import slidebreeze from "../src/build/vite-plugin.ts";
+
+const fixture = fileURLToPath(new URL("./fixtures/deck", import.meta.url));
+const src = (path: string) => fileURLToPath(new URL(`../src/${path}`, import.meta.url));
+let root: string;
+let server: ViteDevServer;
+let manifest: string;
+let original: string;
+
+beforeAll(async () => {
+  // Real path: on macOS the temp folder is a link, and Vite reports real paths.
+  root = realpathSync(mkdtempSync(join(tmpdir(), "slidebreeze-dev-errors-")));
+  cpSync(fixture, root, { recursive: true, filter: (path) => !path.includes(".slidebreeze") });
+  manifest = join(root, "presentation.json");
+  original = readFileSync(manifest, "utf8");
+  server = await createServer({
+    root,
+    configFile: false,
+    logLevel: "silent",
+    plugins: [slidebreeze()],
+    server: { port: 0, host: "127.0.0.1", ws: false },
+    optimizeDeps: { noDiscovery: true },
+    // The copy lives outside the workspace: point the framework imports at this package.
+    resolve: {
+      alias: {
+        "slidebreeze/internal": src("runtime/internal.ts"),
+        "slidebreeze/jsx-dev-runtime": src("runtime/jsx-dev-runtime.ts"),
+      },
+    },
+  });
+  await server.listen();
+});
+
+afterAll(async () => {
+  await server.close();
+  rmSync(root, { recursive: true, force: true });
+});
+
+/** Writes presentation.json and tells the plugin, as the file watcher would. */
+const update = (content: string): void => {
+  writeFileSync(manifest, content);
+  server.watcher.emit("change", manifest);
+};
+
+describe("dev with a broken presentation.json", () => {
+  it("still serves the page, so Vite's overlay can show the error", async () => {
+    update(JSON.stringify({ ...JSON.parse(original), transtion: "fade" }));
+    const response = await fetch(new URL("/", server.resolvedUrls?.local[0]));
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('src="/@slidebreeze/entry"');
+    expect(html).toContain("/@vite/client");
+  });
+
+  it("fails the entry with the formatted message", async () => {
+    await expect(server.transformRequest("/@slidebreeze/entry")).rejects.toThrow(
+      "presentation.json: `transtion` is not a known key. Did you mean `transition`?",
+    );
+  });
+
+  it("serves the fixed presentation once the file is saved again", async () => {
+    update(original);
+    const result = await server.transformRequest("/@slidebreeze/entry");
+    expect(result?.code).toContain("/slides/01-intro/slide.tsx");
+  });
+
+  it("regenerates the entry when presentation.json changes", async () => {
+    const first = await server.transformRequest("/@slidebreeze/entry");
+    expect(first?.code).toContain('"letterbox":"#E4E4E4"');
+    update(JSON.stringify({ ...JSON.parse(original), theme: { colors: { bg: "#14141F" } } }));
+    const second = await server.transformRequest("/@slidebreeze/entry");
+    expect(second?.code).toContain('"letterbox":"#090911"');
+    update(original);
+  });
+});

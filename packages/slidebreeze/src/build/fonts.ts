@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import type { PresentationManifest } from "./manifest.ts";
+import type { Presentation } from "../schema/presentation.ts";
 
 /** Where a presentation keeps its own font files (spec §7.1). */
 export const FONTS_DIR = "assets/fonts";
@@ -27,30 +27,10 @@ export interface FontFace {
   readonly extension: FontExtension;
 }
 
-/** Reads `theme.fonts`: role names (`heading`, `body`…) to font family names. */
-export function readThemeFonts(manifest: PresentationManifest): Record<string, string> {
-  const fonts: unknown = manifest.theme?.fonts;
-  if (fonts === undefined) return {};
-  if (typeof fonts !== "object" || fonts === null || Array.isArray(fonts)) {
-    throw new Error("presentation.json: theme.fonts must be an object of font names.");
-  }
-  const result: Record<string, string> = {};
-  for (const [role, family] of Object.entries(fonts)) {
-    if (!/^[A-Za-z][\w-]*$/.test(role)) {
-      throw new Error(
-        `presentation.json: theme.fonts key ${JSON.stringify(role)} must be a simple name like "body".`,
-      );
-    }
-    // Family names end up inside CSS strings, so they are kept to plain characters.
-    if (typeof family !== "string" || !/^[A-Za-z0-9][A-Za-z0-9 -]*$/.test(family)) {
-      throw new Error(
-        `presentation.json: theme.fonts.${role} must be a font name made of letters, digits, spaces or "-".`,
-      );
-    }
-    result[role] = family;
-  }
-  return result;
-}
+/** `theme.fonts` (already checked by the schema): role names (`heading`, `body`…) to families. */
+export const themeFonts = (presentation: Pick<Presentation, "theme">): Record<string, string> => ({
+  ...presentation.theme?.fonts,
+});
 
 const normalize = (family: string): string => family.replace(/[\s-]+/g, "").toLowerCase();
 

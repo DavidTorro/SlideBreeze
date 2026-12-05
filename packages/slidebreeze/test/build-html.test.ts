@@ -47,8 +47,8 @@ describe("single HTML build", () => {
     const dir = mkdtempSync(join(tmpdir(), "slidebreeze-build-"));
     try {
       for (const id of [undefined, "../escape", "a b"]) {
-        writeFileSync(join(dir, "presentation.json"), JSON.stringify({ id, slides }));
-        await expect(buildHtml(dir)).rejects.toThrow("presentation.json needs an `id`");
+        writeFileSync(join(dir, "presentation.json"), JSON.stringify({ id, title: "T", slides }));
+        await expect(buildHtml(dir)).rejects.toThrow("presentation.json: `id`");
       }
       expect(existsSync(join(dir, "output"))).toBe(false);
     } finally {

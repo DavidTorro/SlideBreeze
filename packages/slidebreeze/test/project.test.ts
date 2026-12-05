@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { checkSlideFolders } from "../src/build/project.ts";
+import { checkSlideFolders, loadPresentation } from "../src/build/project.ts";
 import { type Presentation, parsePresentation } from "../src/schema/presentation.ts";
 
 let root: string;
@@ -75,6 +75,38 @@ describe("checkSlideFolders", () => {
     symlinkSync(outside, join(root, "linked"));
     expect(checkSlideFolders(root, presentation("linked"))[0]?.message).toBe(
       'points to "linked", which links outside the project',
+    );
+  });
+});
+
+describe("loadPresentation", () => {
+  const write = (content: string): void => writeFileSync(join(root, "presentation.json"), content);
+  const valid = { id: "talk", title: "Talk", slides: [{ id: "intro", dir: "slides/01-intro" }] };
+
+  it("reads, checks and fills in defaults", () => {
+    addSlide("slides/01-intro");
+    write(JSON.stringify(valid));
+    expect(loadPresentation(root)).toEqual({ ...valid, lang: "en", transition: "fade" });
+  });
+
+  it("says when presentation.json is missing", () => {
+    expect(() => loadPresentation(root)).toThrow(`presentation.json was not found in ${root}`);
+  });
+
+  it("says when presentation.json is not valid JSON", () => {
+    write("{ id: 1 ");
+    expect(() => loadPresentation(root)).toThrow(/^presentation\.json is not valid JSON: /);
+  });
+
+  it("reports schema problems before looking at the disk", () => {
+    write(JSON.stringify({ ...valid, transtion: "fade" }));
+    expect(() => loadPresentation(root)).toThrow("Did you mean `transition`?");
+  });
+
+  it("reports missing slide files with the field path", () => {
+    write(JSON.stringify(valid));
+    expect(() => loadPresentation(root)).toThrow(
+      'presentation.json: `slides[0].dir` points to "slides/01-intro", which does not exist',
     );
   });
 });

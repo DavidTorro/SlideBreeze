@@ -7,9 +7,10 @@ import {
   findFontFaces,
   fontDataUri,
   fontDevUrl,
-  readThemeFonts,
   themeFontCss,
+  themeFonts,
 } from "../src/build/fonts.ts";
+import { parsePresentation } from "../src/schema/presentation.ts";
 
 const slides = [{ id: "a", dir: "slides/a" }];
 let root: string;
@@ -26,21 +27,22 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
-describe("readThemeFonts", () => {
+describe("themeFonts", () => {
   it("reads theme.fonts, or nothing when the theme has none", () => {
-    expect(readThemeFonts({ slides })).toEqual({});
-    expect(
-      readThemeFonts({ slides, theme: { fonts: { heading: "Fraunces", body: "Inter" } } }),
-    ).toEqual({ heading: "Fraunces", body: "Inter" });
+    expect(themeFonts({})).toEqual({});
+    expect(themeFonts({ theme: { fonts: { heading: "Fraunces", body: "Inter" } } })).toEqual({
+      heading: "Fraunces",
+      body: "Inter",
+    });
   });
 
-  it("rejects names that could break out of the CSS", () => {
-    expect(() =>
-      readThemeFonts({ slides, theme: { fonts: { body: 'Inter";}body{color:red' } } }),
-    ).toThrow("theme.fonts.body must be a font name");
-    expect(() => readThemeFonts({ slides, theme: { fonts: { "bo dy": "Inter" } } })).toThrow(
-      'theme.fonts key "bo dy"',
+  it("rejects names that could break out of the CSS (checked by the schema)", () => {
+    const parse = (fonts: unknown) =>
+      parsePresentation({ id: "t", title: "T", slides, theme: { fonts } });
+    expect(() => parse({ body: 'Inter";}body{color:red' })).toThrow(
+      "`theme.fonts.body` must be a font name",
     );
+    expect(() => parse({ "bo dy": "Inter" })).toThrow('`theme.fonts` key "bo dy"');
   });
 });
 
