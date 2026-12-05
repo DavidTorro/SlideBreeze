@@ -10,6 +10,7 @@ export interface PresentationManifest {
   slides: { id: string; dir: string }[];
   theme?: {
     colors?: Record<string, string>;
+    fonts?: Record<string, string>;
     letterbox?: string;
   };
 }

@@ -1,5 +1,6 @@
 import { relative, resolve } from "node:path";
 import type { Plugin, ResolvedConfig } from "vite";
+import { findFontFaces, fontDevUrl, readThemeFonts, themeFontCss } from "./fonts.ts";
 import { pageHtml } from "./html.ts";
 import { type PresentationManifest, readManifest, readStageTheme, slideDir } from "./manifest.ts";
 import { writeTextTypes } from "./text-types.ts";
@@ -101,7 +102,9 @@ export default function slidebreeze(): Plugin {
         if (url !== "/" && url !== "/index.html") return next();
         try {
           const manifest = readManifest(config.root);
-          const page = pageHtml(manifest, { script: { src: ENTRY_URL } });
+          const fonts = readThemeFonts(manifest);
+          const css = themeFontCss(fonts, findFontFaces(config.root, fonts), fontDevUrl);
+          const page = pageHtml(manifest, { css, script: { src: ENTRY_URL } });
           const html = await server.transformIndexHtml(url, page);
           res.setHeader("Content-Type", "text/html; charset=utf-8");
           res.end(html);

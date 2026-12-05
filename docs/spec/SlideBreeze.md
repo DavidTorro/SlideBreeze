@@ -327,6 +327,14 @@ export default defineSlide<Text>(({ text }) => (
 - En el tema basta el nombre: el build la descarga una vez de Google Fonts y la guarda en el proyecto. Fuentes propias en `assets/fonts/`.
 - Solo fuentes con licencia libre.
 - Nunca se usa la fuente del sistema por defecto (cambia entre ordenadores); si el tema no indica nada, se usa una fuente por defecto incluida.
+- Archivos de `assets/fonts/`: uno por peso y estilo, con el nombre `<Familia>-<peso>[-italic].<ext>`
+  (`Inter-400.woff2`, `Fraunces-600-italic.woff2`; los espacios del nombre se pueden quitar:
+  `PlayfairDisplay-400.woff2`). Formatos: `woff2`, `woff`, `ttf` y `otf`. Junto a cada fuente se
+  guarda su licencia (por ejemplo, `OFL-Inter.txt`).
+- Cada fuente del tema crea la variable `--font-<rol>` y la clase `font-<rol>`; la fuente `body` es la
+  del lienzo.
+- Hasta que el build descargue fuentes (fase 2), una fuente del tema sin archivos en `assets/fonts/`
+  hace fallar `dev` y el build con un mensaje que dice qué archivo añadir.
 
 ## 13. Build a un solo HTML
 

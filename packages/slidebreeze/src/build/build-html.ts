@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { build, type Rolldown } from "vite";
+import { findFontFaces, fontDataUri, readThemeFonts, themeFontCss } from "./fonts.ts";
 import { pageHtml } from "./html.ts";
 import { readManifest } from "./manifest.ts";
 import slidebreeze, { ENTRY_URL } from "./vite-plugin.ts";
@@ -16,8 +17,8 @@ const SAFE_ID = /^[A-Za-z0-9][\w-]*$/;
 
 /**
  * Builds a presentation into one self-contained HTML file (spec §13): the runtime and the slides
- * are bundled by Vite into a single script, and every asset (images, CSS) is inlined as text or
- * data URIs, so the file makes no network requests.
+ * are bundled by Vite into a single script, and every asset (images, CSS, the theme fonts) is
+ * inlined as text or data URIs, so the file makes no network requests.
  *
  * Phase 0 scope: the first slide, no Tailwind, no image optimization, no font subsetting.
  *
@@ -31,6 +32,11 @@ export async function buildHtml(root: string): Promise<BuildResult> {
       'presentation.json needs an `id` made of letters, digits, "-" or "_" (it names the output file).',
     );
   }
+
+  const fonts = readThemeFonts(manifest);
+  const fontCss = themeFontCss(fonts, findFontFaces(root, fonts), (face) =>
+    fontDataUri(root, face),
+  );
 
   const output = await build({
     root,
@@ -49,7 +55,10 @@ export async function buildHtml(root: string): Promise<BuildResult> {
   });
 
   const { code, css } = collectBundle(output);
-  const html = pageHtml(manifest, { css, script: { code } });
+  const html = pageHtml(manifest, {
+    css: [fontCss, css].filter(Boolean).join("\n"),
+    script: { code },
+  });
 
   const file = resolve(root, "output", `${id}.html`);
   mkdirSync(resolve(root, "output"), { recursive: true });
