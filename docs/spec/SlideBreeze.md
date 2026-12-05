@@ -551,7 +551,7 @@ slidebreeze/
 | Herramienta                          | Uso                                                                 |
 | ------------------------------------ | ------------------------------------------------------------------- |
 | pnpm                                 | Gestor del monorepo y de publicación                                |
-| TypeScript · Node 22+                | Lenguaje y versión mínima                                           |
+| TypeScript · Node 22.18+             | Lenguaje y versión mínima                                           |
 | Vite                                 | Modo `dev` y empaquetado de slides                                  |
 | Tailwind v4                          | Estilos                                                             |
 | Zod                                  | Esquema de `presentation.json`, errores de `validate` y JSON Schema |

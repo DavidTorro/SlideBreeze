@@ -8,7 +8,7 @@ and what a good pull request looks like.
 
 ## Setup
 
-You need **Node.js 22 or newer** and **pnpm** (we use pnpm only; please don't commit npm or yarn
+You need **Node.js 22.18 or newer** and **pnpm** (we use pnpm only; please don't commit npm or yarn
 lockfiles).
 
 ```bash
