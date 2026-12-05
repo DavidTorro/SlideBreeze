@@ -79,7 +79,7 @@ este esquema), comportamiento de las transiciones (`animations`), `validate` com
 
 ## Tasks
 
-- T1 — Añadir `zod` y el esquema en `src/schema/` con sus tipos y casos de prueba, válidos e inválidos. (S1, S7, S8) — pending
+- T1 — Añadir `zod` y el esquema en `src/schema/` con sus tipos y casos de prueba, válidos e inválidos. (S1, S7, S8) — commit «Add the presentation.json schema with Zod»
 - T2 — Formato de errores: archivo, ruta del campo, pista y «Did you mean» para claves desconocidas. (S2) — pending
 - T3 — Comprobaciones del proyecto: IDs y carpetas únicos, carpetas dentro del proyecto con `slide.tsx` y `text.yaml`, secciones consecutivas. (S3, S6) — pending
 - T4 — Sustituir `readManifest`/`readStageTheme` por el esquema sin romper las pruebas de la fase 0. (S1, S2) — pending

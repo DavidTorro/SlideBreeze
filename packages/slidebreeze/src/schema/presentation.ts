@@ -1,0 +1,157 @@
+/**
+ * The schema of `presentation.json` (spec §7.2). Build-time only: Zod never ships in the final
+ * HTML (spec §13), so nothing under `runtime/` may import this file.
+ */
+import { z } from "zod";
+
+/** Transitions between slides (spec §11.1). Validated here; `animations` gives them behavior. */
+export const TRANSITIONS = ["none", "fade", "slide", "zoom"] as const;
+export type Transition = (typeof TRANSITIONS)[number];
+
+/** Presentation and slide ids: they name files and folders, so only safe characters. */
+const ID = /^[A-Za-z0-9][\w-]*$/;
+/** Keys of `theme.colors` and `theme.fonts`: they become CSS variable and class names. */
+const SIMPLE_NAME = /^[A-Za-z][\w-]*$/;
+/** Font family names end up inside CSS strings, so they are kept to plain characters. */
+const FONT_FAMILY = /^[A-Za-z0-9][A-Za-z0-9 -]*$/;
+const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+const NOT_BLANK = /\S/;
+
+/**
+ * An error message for a field: "is missing: add …" when the key is absent, "must be …" when the
+ * value is wrong. The error formatter puts the file and the field path in front.
+ */
+const expected =
+  (what: string) =>
+  (issue: { input?: unknown }): string =>
+    issue.input === undefined ? `is missing: add ${what}` : `must be ${what}`;
+
+/** A string matching `pattern`, with the same message for every way it can be wrong. */
+const text = (what: string, pattern = NOT_BLANK) =>
+  z.string({ error: expected(what) }).regex(pattern, { error: expected(what), abort: true });
+
+export const isLanguageTag = (value: string): boolean => {
+  try {
+    return Intl.getCanonicalLocales(value).length === 1;
+  } catch {
+    return false;
+  }
+};
+
+/** A relative folder path that stays inside the project (spec §19). */
+export const isInsideProject = (dir: string): boolean => {
+  const path = dir.replace(/\\/g, "/");
+  if (/^(?:\/|[A-Za-z]:)/.test(path)) return false;
+  const parts = path.split("/").filter((part) => part !== "" && part !== ".");
+  return parts.length > 0 && !parts.includes("..");
+};
+
+const transition = z
+  .enum(TRANSITIONS, { error: expected('one of "none", "fade", "slide" or "zoom"') })
+  .meta({ description: "Transition into a slide (spec §11.1)." });
+
+const colorsSchema = z
+  .record(text('a simple name like "accent"', SIMPLE_NAME), text('a CSS color like "#5DCAA5"'), {
+    error: expected('an object of colors, like { "bg": "#14141F", "text": "#F1EFE8" }'),
+  })
+  .meta({
+    description:
+      "Theme colors by name. Each one becomes a `--color-<name>` CSS variable. `bg` is the canvas background.",
+  });
+
+const fontsSchema = z
+  .record(
+    text('a simple name like "body"', SIMPLE_NAME),
+    text('a font name made of letters, digits, spaces or "-", like "Inter"', FONT_FAMILY),
+    { error: expected('an object of font names, like { "heading": "Fraunces", "body": "Inter" }') },
+  )
+  .meta({
+    description: "Font family by role (heading, body…). Files go in assets/fonts (spec §12.1).",
+  });
+
+export const themeSchema = z
+  .strictObject(
+    {
+      colors: colorsSchema.optional(),
+      fonts: fontsSchema.optional(),
+      letterbox: text('a CSS color like "#0B0B12"').optional().meta({
+        description:
+          "Color of the bands around the canvas. Derived from colors.bg when left out (spec §9).",
+      }),
+    },
+    { error: expected("an object with colors, fonts or letterbox") },
+  )
+  .superRefine((theme, ctx) => {
+    const bg = theme.colors?.bg;
+    // The band color is derived from `bg` at build time, which needs a hex color (spec §9).
+    if (theme.letterbox === undefined && bg !== undefined && !HEX_COLOR.test(bg.trim())) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["colors", "bg"],
+        message:
+          'must be a hex color like "#14141F" to derive the band color from it, or set theme.letterbox',
+      });
+    }
+  });
+
+export const slideSchema = z.strictObject(
+  {
+    id: text('an id made of letters, digits, "-" or "_", like "intro"', ID).meta({
+      description: "Stable id of the slide. Letters, digits, - and _.",
+    }),
+    dir: text('a folder path like "slides/02-data"')
+      .refine(isInsideProject, {
+        error:
+          'must be a folder inside the project, like "slides/02-data" (no "..", no absolute paths)',
+      })
+      .meta({ description: "Folder with slide.tsx and text.yaml, relative to the project." }),
+    section: text('a section name like "Opening"')
+      .optional()
+      .meta({ description: "Consecutive slides with the same section form a group." }),
+    transition: transition.optional(),
+  },
+  { error: expected('a slide like { "id": "intro", "dir": "slides/01-intro" }') },
+);
+
+export const presentationSchema = z
+  .strictObject(
+    {
+      $schema: z
+        .string({ error: expected("the path of the JSON Schema file") })
+        .optional()
+        .meta({ description: "Path of this JSON Schema, for editor autocompletion." }),
+      id: text('an id made of letters, digits, "-" or "_", like "my-talk"', ID).meta({
+        description: "Names the output file: output/<id>.html. Letters, digits, - and _.",
+      }),
+      title: text('a title like "A new way to present"').meta({
+        description: "Title of the document.",
+      }),
+      lang: z
+        .string({ error: expected('a language tag like "en" or "es-ES"') })
+        .refine(isLanguageTag, { error: expected('a language tag like "en" or "es-ES"') })
+        .default("en")
+        .meta({ description: "Language of the document and of number formats." }),
+      theme: themeSchema.optional(),
+      transition: transition.default("fade").meta({ description: "Default transition." }),
+      slides: z
+        .array(slideSchema, {
+          error: expected('a list of slides, like [{ "id": "intro", "dir": "slides/01-intro" }]'),
+        })
+        .min(1, {
+          error: 'must have at least one slide, like { "id": "intro", "dir": "slides/01-intro" }',
+        })
+        .meta({ description: "The slides, in presentation order." }),
+    },
+    { error: expected("a JSON object with id, title and slides") },
+  )
+  .meta({
+    title: "SlideBreeze presentation",
+    description: "presentation.json of a SlideBreeze presentation (spec §7.2).",
+  });
+
+/** A valid `presentation.json`, with defaults filled in. */
+export type Presentation = z.output<typeof presentationSchema>;
+/** What may be written in `presentation.json`. */
+export type PresentationInput = z.input<typeof presentationSchema>;
+export type SlideEntry = Presentation["slides"][number];
+export type Theme = NonNullable<Presentation["theme"]>;
