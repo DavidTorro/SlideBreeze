@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createServer, type ViteDevServer } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -44,6 +45,12 @@ describe("vite plugin", () => {
       /slidebreeze\/jsx-dev-runtime|slidebreeze_jsx-dev-runtime|jsx-dev-runtime\.ts/,
     );
     expect(result?.code).not.toContain("react");
+  });
+
+  it("writes the text types of each slide when the server starts", () => {
+    const types = `${root}/.slidebreeze/types/slides/01-intro/text.d.yaml.ts`;
+    expect(existsSync(types)).toBe(true);
+    expect(readFileSync(types, "utf8")).toContain("readonly photo: RichText;");
   });
 
   it("serves an index page that loads the entry", async () => {

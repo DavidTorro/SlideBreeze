@@ -7,7 +7,29 @@ const IMAGE_PATH = /\.(?:png|jpe?g|gif|webp|avif|svg)$/i;
 /** URLs, absolute paths and data URIs are not files of the slide folder. */
 const NOT_LOCAL = /^(?:[a-z][a-z\d+.-]*:|\/)/i;
 
-const toPosix = (path: string): string => path.split(sep).join("/");
+export const toPosix = (path: string): string => path.split(sep).join("/");
+
+/**
+ * Parses a slide's `text.yaml`. An empty file means no keys.
+ *
+ * @param file Path relative to the presentation root, used in error messages.
+ */
+export function parseTextYaml(source: string, file: string): Record<string, unknown> {
+  let data: unknown;
+  try {
+    data = parse(source, { prettyErrors: true });
+  } catch (error) {
+    const detail = error instanceof YAMLParseError ? error.message : String(error);
+    throw new Error(`Invalid YAML in ${file}:\n${detail}`);
+  }
+  data ??= {};
+  if (typeof data !== "object" || Array.isArray(data)) {
+    throw new Error(
+      `${file} must contain keys (for example \`title: Hello\`), not a list or a value.`,
+    );
+  }
+  return data as Record<string, unknown>;
+}
 
 /**
  * Converts a slide's `text.yaml` into an ES module:
@@ -26,19 +48,7 @@ export function yamlToModule(source: string, id: string, root: string): string {
   const file = toPosix(relative(root, id));
   const folder = dirname(id);
 
-  let data: unknown;
-  try {
-    data = parse(source, { prettyErrors: true });
-  } catch (error) {
-    const detail = error instanceof YAMLParseError ? error.message : String(error);
-    throw new Error(`Invalid YAML in ${file}:\n${detail}`);
-  }
-  data ??= {};
-  if (typeof data !== "object" || Array.isArray(data)) {
-    throw new Error(
-      `${file} must contain keys (for example \`title: Hello\`), not a list or a value.`,
-    );
-  }
+  const data = parseTextYaml(source, file);
 
   const imports: string[] = [];
 

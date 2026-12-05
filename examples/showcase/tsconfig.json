@@ -5,7 +5,9 @@
     "jsxImportSource": "slidebreeze",
     "allowImportingTsExtensions": true,
     "types": [],
-    "noEmit": true
+    "noEmit": true,
+    "allowArbitraryExtensions": true,
+    "rootDirs": [".", ".slidebreeze/types"]
   },
-  "include": ["slides", "vite.config.ts"]
+  "include": ["slides", ".slidebreeze/types", "vite.config.ts"]
 }

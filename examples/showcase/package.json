@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "node ../../packages/slidebreeze/src/cli/write-text-types.ts && tsc --noEmit"
   },
   "dependencies": {
     "slidebreeze": "workspace:*"

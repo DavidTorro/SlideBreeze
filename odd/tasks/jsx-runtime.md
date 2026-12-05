@@ -48,7 +48,7 @@ Fuera de alcance: comportamiento de pasos y animaciones (fase 1), `validate` (fa
 - T4 — Plugin de Vite que carga el `text.yaml` de la carpeta y `defineSlide` que lo pasa como `text`. (S2, S4) — `b18f24c`
 - T5 — Error claro por clave ausente, con archivo y clave. (S2) — `b18f24c`
 - T6 — Resolución de rutas de imagen relativas a la carpeta en `dev`. (S5) — `b18f24c`
-- T7 — Tipado de claves del YAML en el editor. (S6) — pendiente: esperando decisión del usuario sobre el mecanismo (ver L3)
+- T7 — Tipado de claves del YAML en el editor. (S6) — commit «Type slide texts with types generated from text.yaml»
 - T8 — Fixture `examples/showcase/slides/01-intro/` con `slide.tsx` y `text.yaml` de ejemplo. (S2–S5) — commit «Add showcase intro slide fixture»
 
 ## Log
@@ -85,3 +85,23 @@ Fuera de alcance: comportamiento de pasos y animaciones (fase 1), `validate` (fa
 - L3 — 2026-12-05 · T7 pendiente de decisión. Sin tipos por slide, `text` es de tipo laxo (`any`)
   y en modo estricto `text.points.map((p, i) => …)` exige anotar `p` e `i`; el fixture lo anota de
   momento. Mecanismo a proponer al usuario antes de tocar la API de `defineSlide`.
+- L4 — 2026-12-05 · Decisión de T7: «vale, vamos con la opción A». SlideBreeze genera un archivo de
+  tipos por slide a partir de su `text.yaml` en la carpeta oculta `.slidebreeze/types/` (p. ej.
+  `.slidebreeze/types/slides/01-intro/text.d.yaml.ts`), enlazado con `rootDirs` y
+  `allowArbitraryExtensions` en `tsconfig.json`. La slide escribe
+  `import type { Text } from "./text.yaml"` y `defineSlide<Text>(…)`; el genérico es opcional.
+  Descartada la opción B (`defineSlide(text, fn)`), que cambiaba la firma de todas las slides.
+- L5 — 2026-12-05 · T7 implementado según L4.
+  - Generador `build/text-types.ts`: strings → `RichText`, números, booleanos, `null`, listas
+    (`readonly T[]`, unión si mezclan tipos) y grupos anidados; en listas de grupos, las claves que no
+    están en todos los elementos son opcionales. Claves que no son identificadores van entre comillas.
+  - El plugin escribe los tipos al arrancar (`buildStart`) y al guardar un `text.yaml` o
+    `presentation.json`; solo reescribe si el contenido cambia. Si el YAML está roto, conserva los
+    tipos anteriores y el error lo muestra la transformación.
+  - Sin `dev` (CI, clon nuevo) los tipos se crean con `src/cli/write-text-types.ts`; el `typecheck`
+    del showcase lo ejecuta antes de `tsc`. Lo sustituirá `validate` en la fase 2. Requiere Node con
+    type stripping (Node 22.18 o posterior).
+  - Verificado: prueba que ejecuta `tsc` sobre un proyecto temporal (clave inexistente = error);
+    en el showcase `text.subtitel` da «Did you mean 'subtitle'?»; con `dev` arrancado, añadir una
+    clave al YAML la añade a los tipos. El fixture ya no anota `point` ni `i`.
+  - Especificación actualizada: §7.1 y §8.2–§8.3.

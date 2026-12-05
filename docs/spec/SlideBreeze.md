@@ -148,7 +148,8 @@ mi-presentacion/
 - **`slide.tsx` y `text.yaml` siempre existen**; `style.css` e `images/` solo si hacen falta.
 - **El orden lo decide `presentation.json`**, no el nombre de las carpetas.
 - **`output/`** se puede borrar y regenerar en cualquier momento; se ignora en git.
-- Las capturas de `check` se guardan aparte, en la carpeta oculta `.slidebreeze/check/`.
+- Las capturas de `check` se guardan aparte, en la carpeta oculta `.slidebreeze/check/`, y los tipos
+  generados de cada `text.yaml`, en `.slidebreeze/types/` (ver §8.3).
 
 ### 7.2 `presentation.json`
 
@@ -202,8 +203,9 @@ notes: |
 
 ```tsx
 import { defineSlide } from "slidebreeze";
+import type { Text } from "./text.yaml";
 
-export default defineSlide(({ text }) => (
+export default defineSlide<Text>(({ text }) => (
   <section class="grid grid-cols-[1.3fr_1fr] gap-24 p-32 bg-bg text-text">
     <div>
       <h1 animate="fade-up" class="font-heading text-8xl">
@@ -237,6 +239,14 @@ export default defineSlide(({ text }) => (
   `.avif` o `.svg`; si el archivo no existe, `dev` da error indicando archivo y clave.
 - Se escribe `class`, no `className`.
 - `defineSlide` da tipado: el editor y `validate` saben qué textos existen.
+  - SlideBreeze genera un archivo de tipos por slide a partir de su `text.yaml` en
+    `.slidebreeze/types/<carpeta de la slide>/text.d.yaml.ts`; `dev` lo crea al arrancar y lo
+    actualiza al guardar el YAML. No se edita a mano ni se sube a git.
+  - La slide lo usa con `import type { Text } from "./text.yaml"` y `defineSlide<Text>(…)`. Así el
+    editor autocompleta `text.` y marca en rojo una clave que no existe. El `<Text>` es opcional:
+    sin él la slide funciona igual, pero sin esa ayuda.
+  - Para que funcione, el `tsconfig.json` del proyecto lleva `"allowArbitraryExtensions": true` y
+    `"rootDirs": [".", ".slidebreeze/types"]`, e incluye `.slidebreeze/types`.
 - Si el diseño usa un texto que no está en el YAML, `validate` da error indicando archivo y clave;
   en `dev` el mismo error aparece en lugar de la slide.
 - `notes` son las notas del ponente: no se pintan en la slide.

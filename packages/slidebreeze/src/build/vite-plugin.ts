@@ -1,32 +1,12 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { relative, resolve } from "node:path";
 import type { Plugin, ResolvedConfig } from "vite";
+import { type PresentationManifest, readManifest, slideDir } from "./manifest.ts";
+import { writeTextTypes } from "./text-types.ts";
 import { yamlToModule } from "./yaml-module.ts";
 
 const ENTRY_URL = "/@slidebreeze/entry";
 const ENTRY_ID = "\0slidebreeze:entry";
 const TEXT_FILE = /[\\/]text\.ya?ml$/;
-
-/** The part of `presentation.json` that phase 0 reads. The full Zod schema arrives in phase 1. */
-interface PresentationManifest {
-  title?: string;
-  lang?: string;
-  slides: { id: string; dir: string }[];
-}
-
-function readManifest(root: string): PresentationManifest {
-  const path = resolve(root, "presentation.json");
-  let manifest: Partial<PresentationManifest>;
-  try {
-    manifest = JSON.parse(readFileSync(path, "utf8"));
-  } catch (error) {
-    throw new Error(`Cannot read presentation.json in ${root}: ${(error as Error).message}`);
-  }
-  if (!Array.isArray(manifest.slides) || manifest.slides.length === 0) {
-    throw new Error("presentation.json needs a `slides` list with at least one slide.");
-  }
-  return manifest as PresentationManifest;
-}
 
 const escapeHtml = (value: string): string =>
   value.replace(
@@ -54,7 +34,7 @@ function indexHtml(manifest: PresentationManifest): string {
 function entryCode(manifest: PresentationManifest): string {
   // biome-ignore lint/style/noNonNullAssertion: readManifest guarantees at least one slide.
   const slide = manifest.slides[0]!;
-  const dir = slide.dir.replace(/\\/g, "/").replace(/^\.?\/+|\/+$/g, "");
+  const dir = slideDir(slide.dir);
   const slideUrl = JSON.stringify(`/${dir}/slide.tsx`);
   const textUrl = JSON.stringify(`/${dir}/text.yaml`);
   return `import { mountSlide } from "slidebreeze/internal";
@@ -80,10 +60,20 @@ if (import.meta.hot) {
 
 /**
  * Vite plugin for SlideBreeze presentations: compiles JSX with the SlideBreeze runtime, loads each
- * slide's `text.yaml`, and serves the presentation in `dev` without an `index.html` file.
+ * slide's `text.yaml`, keeps its types in `.slidebreeze/types` up to date, and serves the
+ * presentation in `dev` without an `index.html` file.
  */
 export default function slidebreeze(): Plugin {
   let config: ResolvedConfig;
+
+  /** Regenerates text types. A broken YAML keeps its old types; the transform reports the error. */
+  const updateTypes = (dirs?: string[]): void => {
+    try {
+      writeTextTypes(config.root, dirs);
+    } catch (error) {
+      config.logger.warn(`slidebreeze: text types not updated: ${(error as Error).message}`);
+    }
+  };
 
   return {
     name: "slidebreeze",
@@ -99,12 +89,23 @@ export default function slidebreeze(): Plugin {
       config = resolved;
     },
 
+    buildStart() {
+      updateTypes();
+    },
+
     configureServer(server) {
       const manifestPath = resolve(config.root, "presentation.json");
       server.watcher.add(manifestPath);
-      server.watcher.on("change", (path) => {
-        if (resolve(path) === manifestPath) server.ws.send({ type: "full-reload" });
-      });
+      const onFileEvent = (path: string): void => {
+        if (resolve(path) === manifestPath) {
+          updateTypes();
+          server.ws.send({ type: "full-reload" });
+        } else if (/[\\/]text\.yaml$/.test(path)) {
+          updateTypes([relative(config.root, resolve(path, ".."))]);
+        }
+      };
+      server.watcher.on("change", onFileEvent);
+      server.watcher.on("add", onFileEvent);
 
       server.middlewares.use(async (req, res, next) => {
         const url = req.url?.split("?")[0];
