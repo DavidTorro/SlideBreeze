@@ -50,7 +50,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("startPlayer: keyboard", () => {
+describe("startPlayer: controls", () => {
   it("moves forward with → and PageDown, back with ← and PageUp", () => {
     const { player } = play();
     press("ArrowRight");
@@ -77,6 +77,21 @@ describe("startPlayer: keyboard", () => {
     player.update(0, { module: { default: defineSlide(() => <p step={1}>only</p>) } });
     expect(deck.slides[0]?.textContent).toBe("only");
     expect(player.navigator.steps).toEqual([1, 2, 0]);
+  });
+
+  it("moves with clicks on either half of the window, but not on a link", () => {
+    const { player, deck } = play();
+    const click = (x: number, target: Element = document.body) =>
+      target.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: x }));
+    click(window.innerWidth - 5);
+    expect(player.navigator.position).toEqual({ slide: 0, step: 1 });
+    click(5);
+    expect(player.navigator.position).toEqual({ slide: 0, step: 0 });
+    const link = document.createElement("a");
+    link.href = "#somewhere";
+    deck.slides[0]?.append(link);
+    click(window.innerWidth - 5, link);
+    expect(player.navigator.position).toEqual({ slide: 0, step: 0 });
   });
 
   it("stops listening when destroyed", () => {

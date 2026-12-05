@@ -1,6 +1,7 @@
 import type { Deck, SlideSource } from "./deck.ts";
 import { bindKeyboard, type KeyAction, toggleFullscreen } from "./keyboard.ts";
 import { createNavigator, type Navigator } from "./navigator.ts";
+import { bindPointer } from "./pointer.ts";
 
 export interface PlayerOptions {
   /** Shows the thin progress bar (`"progress": true` in presentation.json, spec §10.2). */
@@ -40,7 +41,14 @@ export function startPlayer(deck: Deck, _options: PlayerOptions = {}): Player {
         return false;
     }
   };
-  const cleanups = [bindKeyboard(win, onKey)];
+  const cleanups = [
+    bindKeyboard(win, onKey),
+    bindPointer(
+      win,
+      (action) => navigator[action](),
+      () => false,
+    ),
+  ];
 
   return {
     navigator,
