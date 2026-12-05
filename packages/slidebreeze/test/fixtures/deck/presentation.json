@@ -1,0 +1,6 @@
+{
+  "id": "fixture",
+  "title": "Fixture <deck>",
+  "lang": "es",
+  "slides": [{ "id": "intro", "dir": "slides/01-intro" }]
+}

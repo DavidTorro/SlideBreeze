@@ -1,0 +1,58 @@
+// @vitest-environment node
+import { fileURLToPath } from "node:url";
+import { createServer, type ViteDevServer } from "vite";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import slidebreeze from "../src/build/vite-plugin.ts";
+
+const root = fileURLToPath(new URL("./fixtures/deck", import.meta.url));
+let server: ViteDevServer;
+
+beforeAll(async () => {
+  server = await createServer({
+    root,
+    configFile: false,
+    logLevel: "silent",
+    plugins: [slidebreeze()],
+    server: { port: 0, host: "127.0.0.1", ws: false },
+    optimizeDeps: { noDiscovery: true },
+  });
+  await server.listen();
+});
+
+afterAll(async () => {
+  await server.close();
+});
+
+describe("vite plugin", () => {
+  it("generates an entry that mounts the first slide of presentation.json", async () => {
+    const result = await server.transformRequest("/@slidebreeze/entry");
+    expect(result?.code).toContain("/slides/01-intro/slide.tsx");
+    expect(result?.code).toContain("/slides/01-intro/text.yaml");
+    expect(result?.code).toContain("mountSlide");
+  });
+
+  it("turns text.yaml into a module with resolved image imports", async () => {
+    const result = await server.transformRequest("/slides/01-intro/text.yaml");
+    expect(result?.code).toContain('"slides/01-intro/text.yaml"');
+    expect(result?.code).toContain("Hello **fixture**");
+    expect(result?.code).toContain("/slides/01-intro/images/hero.jpg");
+  });
+
+  it("compiles slide.tsx with the SlideBreeze JSX runtime", async () => {
+    const result = await server.transformRequest("/slides/01-intro/slide.tsx");
+    expect(result?.code).toMatch(
+      /slidebreeze\/jsx-dev-runtime|slidebreeze_jsx-dev-runtime|jsx-dev-runtime\.ts/,
+    );
+    expect(result?.code).not.toContain("react");
+  });
+
+  it("serves an index page that loads the entry", async () => {
+    const base = server.resolvedUrls?.local[0];
+    const response = await fetch(new URL("/", base));
+    const html = await response.text();
+    expect(response.headers.get("content-type")).toContain("text/html");
+    expect(html).toContain('<html lang="es">');
+    expect(html).toContain("<title>Fixture &lt;deck&gt;</title>");
+    expect(html).toContain('src="/@slidebreeze/entry"');
+  });
+});
