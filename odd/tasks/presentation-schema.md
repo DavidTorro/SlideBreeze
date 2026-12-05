@@ -81,7 +81,7 @@ este esquema), comportamiento de las transiciones (`animations`), `validate` com
 
 - T1 — Añadir `zod` y el esquema en `src/schema/` con sus tipos y casos de prueba, válidos e inválidos. (S1, S7, S8) — commit «Add the presentation.json schema with Zod»
 - T2 — Formato de errores: archivo, ruta del campo, pista y «Did you mean» para claves desconocidas. (S2) — commit «Explain presentation.json errors with field paths and hints»
-- T3 — Comprobaciones del proyecto: IDs y carpetas únicos, carpetas dentro del proyecto con `slide.tsx` y `text.yaml`, secciones consecutivas. (S3, S6) — pending
+- T3 — Comprobaciones del proyecto: IDs y carpetas únicos, carpetas dentro del proyecto con `slide.tsx` y `text.yaml`, secciones consecutivas. (S3, S6) — commit «Check slide ids, folders and sections of a presentation»
 - T4 — Sustituir `readManifest`/`readStageTheme` por el esquema sin romper las pruebas de la fase 0. (S1, S2) — pending
 - T5 — Generar `schema/presentation.schema.json` desde Zod, publicarlo en el paquete, prueba de sincronía y `$schema` en el showcase. (S4) — pending
 - T6 — Entrada y runtime con todas las slides: contenedores en orden, API para mostrar la slide `n`, lista de secciones, `lang` y recarga en caliente por slide. (S5, S6, S7) — pending

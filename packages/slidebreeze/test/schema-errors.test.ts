@@ -113,3 +113,50 @@ describe("didYouMean", () => {
     expect(didYouMean("background", keys)).toBeUndefined();
   });
 });
+
+describe("project rules in presentation.json (spec §7.3)", () => {
+  const slide = (id: string, dir: string, section?: string) => ({ id, dir, section });
+
+  it("names a repeated slide id and both positions", () => {
+    const input = {
+      ...minimal,
+      slides: [slide("intro", "a"), slide("data", "b"), slide("intro", "c")],
+    };
+    expect(messageFor(input)).toBe(
+      'presentation.json: `slides[2].id` repeats the id "intro" of slides[0]: every slide needs its own id',
+    );
+  });
+
+  it("rejects two slides with the same folder, however it is written", () => {
+    const input = { ...minimal, slides: [slide("a", "slides/a"), slide("b", "./slides/a/")] };
+    expect(messageFor(input)).toBe(
+      'presentation.json: `slides[1].dir` repeats the folder "slides/a" of slides[0]: every slide needs its own folder',
+    );
+  });
+
+  it("rejects a section that comes back after another one (A, B, A)", () => {
+    const input = {
+      ...minimal,
+      slides: [slide("a", "a", "A"), slide("b", "b", "B"), slide("c", "c", "A")],
+    };
+    expect(messageFor(input)).toBe(
+      'presentation.json: `slides[2].section` repeats the section "A" of slides[0] with other slides in between: keep the slides of a section together',
+    );
+  });
+
+  it("also counts a slide without section as a break (A, none, A)", () => {
+    const input = {
+      ...minimal,
+      slides: [slide("a", "a", "A"), slide("b", "b"), slide("c", "c", "A")],
+    };
+    expect(messageFor(input)).toContain('repeats the section "A"');
+  });
+
+  it("accepts consecutive slides of one section and slides without section", () => {
+    const input = {
+      ...minimal,
+      slides: [slide("a", "a", "A"), slide("b", "b", "A"), slide("c", "c"), slide("d", "d", "B")],
+    };
+    expect(() => parsePresentation(input)).not.toThrow();
+  });
+});

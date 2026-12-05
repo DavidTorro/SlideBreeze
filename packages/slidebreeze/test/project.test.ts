@@ -1,0 +1,80 @@
+// @vitest-environment node
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { checkSlideFolders } from "../src/build/project.ts";
+import { type Presentation, parsePresentation } from "../src/schema/presentation.ts";
+
+let root: string;
+let outside: string;
+
+const addSlide = (dir: string, files = ["slide.tsx", "text.yaml"]): void => {
+  mkdirSync(join(root, dir), { recursive: true });
+  for (const file of files) writeFileSync(join(root, dir, file), "");
+};
+
+const presentation = (...dirs: string[]): Presentation =>
+  parsePresentation({
+    id: "talk",
+    title: "Talk",
+    slides: dirs.map((dir, index) => ({ id: `s${index}`, dir })),
+  });
+
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), "slidebreeze-project-"));
+  outside = mkdtempSync(join(tmpdir(), "slidebreeze-outside-"));
+});
+afterEach(() => {
+  rmSync(root, { recursive: true, force: true });
+  rmSync(outside, { recursive: true, force: true });
+});
+
+describe("checkSlideFolders", () => {
+  it("accepts folders with slide.tsx and text.yaml, written in any form", () => {
+    addSlide("slides/01-intro");
+    addSlide("slides/02-data");
+    expect(checkSlideFolders(root, presentation("slides/01-intro", "./slides/02-data/"))).toEqual(
+      [],
+    );
+  });
+
+  it("says when a folder does not exist", () => {
+    expect(checkSlideFolders(root, presentation("slides/missing"))).toEqual([
+      {
+        path: ["slides", 0, "dir"],
+        message: 'points to "slides/missing", which does not exist: create it or fix the path',
+      },
+    ]);
+  });
+
+  it("says which file a slide folder lacks", () => {
+    addSlide("slides/a", ["slide.tsx"]);
+    addSlide("slides/b", ["text.yaml"]);
+    addSlide("slides/c", []);
+    const messages = checkSlideFolders(root, presentation("slides/a", "slides/b", "slides/c")).map(
+      (issue) => issue.message,
+    );
+    expect(messages).toEqual([
+      'points to "slides/a", which has no text.yaml: every slide folder needs slide.tsx and text.yaml',
+      'points to "slides/b", which has no slide.tsx: every slide folder needs slide.tsx and text.yaml',
+      'points to "slides/c", which has no slide.tsx and no text.yaml: every slide folder needs slide.tsx and text.yaml',
+    ]);
+  });
+
+  it("rejects a file where a folder should be", () => {
+    writeFileSync(join(root, "slides.tsx"), "");
+    expect(checkSlideFolders(root, presentation("slides.tsx"))[0]?.message).toContain(
+      "is a file, not a folder",
+    );
+  });
+
+  it("rejects a folder that links outside the project (spec §19)", () => {
+    writeFileSync(join(outside, "slide.tsx"), "");
+    writeFileSync(join(outside, "text.yaml"), "");
+    symlinkSync(outside, join(root, "linked"));
+    expect(checkSlideFolders(root, presentation("linked"))[0]?.message).toBe(
+      'points to "linked", which links outside the project',
+    );
+  });
+});

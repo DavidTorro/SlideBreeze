@@ -3,6 +3,7 @@
  * HTML (spec §13), so nothing under `runtime/` may import this file.
  */
 import { z } from "zod";
+import { groupSections } from "../runtime/sections.ts";
 import { issuesFromZod, ProjectFileError } from "./errors.ts";
 
 /** Transitions between slides (spec §11.1). Validated here; `animations` gives them behavior. */
@@ -46,6 +47,13 @@ export const isInsideProject = (dir: string): boolean => {
   const parts = path.split("/").filter((part) => part !== "" && part !== ".");
   return parts.length > 0 && !parts.includes("..");
 };
+
+/** A slide folder as a clean POSIX path relative to the root: `./slides\\01-intro/` → `slides/01-intro`. */
+export const normalizeDir = (dir: string): string =>
+  dir
+    .split(/[\\/]/)
+    .filter((part) => part !== "" && part !== ".")
+    .join("/");
 
 const transition = z
   .enum(TRANSITIONS, { error: expected('one of "none", "fade", "slide" or "zoom"') })
@@ -145,6 +153,51 @@ export const presentationSchema = z
     },
     { error: expected("a JSON object with id, title and slides") },
   )
+  .superRefine((presentation, ctx) => {
+    // What one field cannot know alone: ids and folders are unique, sections are consecutive.
+    const firstIndex = (key: (slide: { id: string; dir: string }) => string) => {
+      const seen = new Map<string, number>();
+      return (slide: { id: string; dir: string }, index: number): number | undefined => {
+        const value = key(slide);
+        const first = seen.get(value);
+        if (first === undefined) seen.set(value, index);
+        return first;
+      };
+    };
+    const sameId = firstIndex((slide) => slide.id);
+    const sameDir = firstIndex((slide) => normalizeDir(slide.dir));
+    presentation.slides.forEach((slide, index) => {
+      const idIndex = sameId(slide, index);
+      if (idIndex !== undefined) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["slides", index, "id"],
+          message: `repeats the id "${slide.id}" of slides[${idIndex}]: every slide needs its own id`,
+        });
+      }
+      const dirIndex = sameDir(slide, index);
+      if (dirIndex !== undefined) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["slides", index, "dir"],
+          message: `repeats the folder "${normalizeDir(slide.dir)}" of slides[${dirIndex}]: every slide needs its own folder`,
+        });
+      }
+    });
+    const seenSections = new Map<string, number>();
+    for (const section of groupSections(presentation.slides)) {
+      const start = section.slides[0] ?? 0;
+      const earlier = seenSections.get(section.name);
+      if (earlier === undefined) seenSections.set(section.name, start);
+      else {
+        ctx.addIssue({
+          code: "custom",
+          path: ["slides", start, "section"],
+          message: `repeats the section "${section.name}" of slides[${earlier}] with other slides in between: keep the slides of a section together`,
+        });
+      }
+    }
+  })
   .meta({
     title: "SlideBreeze presentation",
     description: "presentation.json of a SlideBreeze presentation (spec §7.2).",
