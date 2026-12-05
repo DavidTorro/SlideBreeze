@@ -86,7 +86,12 @@ describe("loadPresentation", () => {
   it("reads, checks and fills in defaults", () => {
     addSlide("slides/01-intro");
     write(JSON.stringify(valid));
-    expect(loadPresentation(root)).toEqual({ ...valid, lang: "en", transition: "fade" });
+    expect(loadPresentation(root)).toEqual({
+      ...valid,
+      lang: "en",
+      transition: "fade",
+      progress: false,
+    });
   });
 
   it("says when presentation.json is missing", () => {

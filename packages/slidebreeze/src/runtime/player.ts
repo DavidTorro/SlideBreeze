@@ -4,6 +4,7 @@ import { bindKeyboard, type KeyAction, toggleFullscreen } from "./keyboard.ts";
 import { createNavigator, type Navigator } from "./navigator.ts";
 import { createOverview } from "./overview.ts";
 import { bindPointer } from "./pointer.ts";
+import { createProgressBar } from "./progress.ts";
 import { collectSteps } from "./steps.ts";
 
 export interface PlayerOptions {
@@ -23,7 +24,7 @@ export interface Player {
  * Plays a mounted deck: steps, keyboard, clicks and swipes, the position in the address, the
  * overview and the optional progress bar (spec §10). Adds no visible control over the slides.
  */
-export function startPlayer(deck: Deck, _options: PlayerOptions = {}): Player {
+export function startPlayer(deck: Deck, options: PlayerOptions = {}): Player {
   const canvas = deck.slides[0]?.parentElement;
   const doc = canvas?.ownerDocument ?? document;
   const win = doc.defaultView ?? window;
@@ -69,6 +70,9 @@ export function startPlayer(deck: Deck, _options: PlayerOptions = {}): Player {
     ),
     () => overview.close(),
   ];
+  if (options.progress && canvas) {
+    cleanups.push(createProgressBar(canvas, navigator, deck.slides.length));
+  }
 
   return {
     navigator,

@@ -31,6 +31,12 @@ describe("presentation.json errors", () => {
     );
   });
 
+  it("says what progress must be", () => {
+    expect(messageFor({ ...minimal, progress: "yes" })).toBe(
+      "presentation.json: `progress` must be true or false",
+    );
+  });
+
   it("suggests the right key for a misspelled one", () => {
     expect(messageFor({ ...minimal, transtion: "fade" })).toBe(
       "presentation.json: `transtion` is not a known key. Did you mean `transition`?",

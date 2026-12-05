@@ -103,3 +103,34 @@ describe("startPlayer: controls", () => {
     expect(player.navigator.position).toEqual({ slide: 0, step: 0 });
   });
 });
+
+describe("startPlayer: progress bar", () => {
+  const bar = () => document.querySelector<HTMLElement>("[data-slidebreeze-progress]");
+  const fill = () => bar()?.firstElementChild as HTMLElement | null;
+
+  it("adds no bar unless asked to", () => {
+    play();
+    expect(bar()).toBeNull();
+  });
+
+  it("adds a thin bar at the bottom of the canvas that grows slide by slide", () => {
+    const { canvas, player } = play({ progress: true });
+    expect(bar()?.parentElement).toBe(canvas);
+    expect(bar()?.style.bottom).toBe("0px");
+    expect(bar()?.style.height).toBe("6px");
+    expect(bar()?.style.pointerEvents).toBe("none");
+    expect(fill()?.style.transform).toBe(`scaleX(${1 / 3})`);
+    player.navigator.next();
+    expect(fill()?.style.transform).toBe(`scaleX(${1 / 3})`);
+    player.navigator.go({ slide: 1, step: 0 });
+    expect(fill()?.style.transform).toBe(`scaleX(${2 / 3})`);
+    player.navigator.go({ slide: 2, step: 0 });
+    expect(fill()?.style.transform).toBe("scaleX(1)");
+  });
+
+  it("removes the bar when the player is destroyed", () => {
+    const { player } = play({ progress: true });
+    player.destroy();
+    expect(bar()).toBeNull();
+  });
+});

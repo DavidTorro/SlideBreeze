@@ -30,7 +30,7 @@ describe("vite plugin", () => {
     expect(result?.code).toContain("/slides/01-intro/slide.tsx");
     expect(result?.code).toContain("/slides/01-intro/text.yaml");
     expect(result?.code).toContain("createDeck");
-    expect(result?.code).toContain("startPlayer(deck");
+    expect(result?.code).toContain('startPlayer(deck, {"progress":false})');
     expect(result?.code).toContain('{"lang":"es"}');
   });
 

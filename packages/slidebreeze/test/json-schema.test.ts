@@ -21,6 +21,7 @@ describe("presentation.schema.json", () => {
       "lang",
       "theme",
       "transition",
+      "progress",
       "slides",
     ]);
     expect(schema.required).toEqual(["id", "title", "slides"]);

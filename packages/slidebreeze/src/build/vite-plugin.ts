@@ -43,7 +43,7 @@ export function entryCode(presentation: Presentation, hot: boolean): string {
   });
   const stageOptions = JSON.stringify(stageTheme(presentation));
   const deckOptions = JSON.stringify({ lang: presentation.lang });
-  const playerOptions = JSON.stringify({});
+  const playerOptions = JSON.stringify({ progress: presentation.progress });
   return `import { createDeck, createStage, startPlayer } from "slidebreeze/internal";
 ${imports.join("\n")}
 

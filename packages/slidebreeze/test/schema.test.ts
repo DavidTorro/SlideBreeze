@@ -16,6 +16,7 @@ const specExample = {
     letterbox: "#0B0B12",
   },
   transition: "fade",
+  progress: true,
   slides: [
     { id: "intro", dir: "slides/01-intro", section: "Apertura" },
     { id: "datos", dir: "slides/02-datos", section: "Contexto", transition: "zoom" },
@@ -45,12 +46,20 @@ describe("presentation.json schema", () => {
     expect(presentationSchema.safeParse(JSON.parse(readFileSync(path, "utf8"))).success).toBe(true);
   });
 
-  it("fills in lang and transition when they are left out", () => {
+  it("fills in lang, transition and progress when they are left out", () => {
     expect(presentationSchema.parse(minimal)).toEqual({
       ...minimal,
       lang: "en",
       transition: "fade",
+      progress: false,
     });
+  });
+
+  it("accepts progress as true or false, nothing else", () => {
+    expect(failingPaths({ ...minimal, progress: true })).toEqual([]);
+    expect(failingPaths({ ...minimal, progress: false })).toEqual([]);
+    expect(failingPaths({ ...minimal, progress: "yes" })).toEqual(["progress"]);
+    expect(failingPaths({ ...minimal, progress: 1 })).toEqual(["progress"]);
   });
 
   it.each([

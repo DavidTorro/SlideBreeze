@@ -67,6 +67,11 @@
         "zoom"
       ]
     },
+    "progress": {
+      "default": false,
+      "description": "Shows a thin progress bar at the bottom of the canvas (spec §10.2).",
+      "type": "boolean"
+    },
     "slides": {
       "minItems": 1,
       "type": "array",

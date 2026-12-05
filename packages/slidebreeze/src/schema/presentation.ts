@@ -142,6 +142,12 @@ export const presentationSchema = z
         .meta({ description: "Language of the document and of number formats." }),
       theme: themeSchema.optional(),
       transition: transition.default("fade").meta({ description: "Default transition." }),
+      progress: z
+        .boolean({ error: expected("true or false") })
+        .default(false)
+        .meta({
+          description: "Shows a thin progress bar at the bottom of the canvas (spec §10.2).",
+        }),
       slides: z
         .array(slideSchema, {
           error: expected('a list of slides, like [{ "id": "intro", "dir": "slides/01-intro" }]'),
