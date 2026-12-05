@@ -338,7 +338,8 @@ export default defineSlide<Text>(({ text }) => (
 
 ## 13. Build a un solo HTML
 
-`slidebreeze build` genera `output/<nombre>.html`:
+`slidebreeze build` genera `output/<id>.html`, con el `id` de `presentation.json` (letras, cifras, `-`
+y `_`):
 
 1. Lee `presentation.json`.
 2. Compila cada `slide.tsx`, lee su `text.yaml` y aísla su `style.css`.
@@ -350,6 +351,15 @@ export default defineSlide<Text>(({ text }) => (
 Reglas:
 
 - **Nada de internet:** los recursos remotos se descargan e incrustan; si no se pueden descargar, el build falla.
+  - El archivo final lleva el código en un único `<script type="module">` y los estilos en `<style>`;
+    imágenes y fuentes van como _data URI_. No contiene direcciones `http://` ni `https://` ni rutas a
+    otros archivos. La única excepción son los nombres de espacio de nombres XML que necesita el DOM
+    (`http://www.w3.org/2000/svg`, `…/1999/xhtml`, `…/1998/Math/MathML`): son identificadores y el
+    navegador nunca los descarga.
+  - Si algo no se puede incrustar (un segundo archivo de código, un recurso que quedaría fuera), el
+    build falla.
+  - Se comprueba con Playwright: abierto por `file://` con la red bloqueada, no hace ninguna petición
+    aparte del propio documento y su captura coincide con la de `dev`.
 - **Aviso por tamaño** a partir de 25 MB, con desglose de lo que más pesa (no bloquea).
 - El vídeo se permite, con aviso si es largo; se recomiendan clips cortos en bucle.
 - En el HTML solo viaja el runtime (escalado, navegación, animaciones); las herramientas de build nunca acaban en el archivo.

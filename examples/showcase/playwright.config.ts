@@ -5,6 +5,8 @@ const port = 5199;
 /** Visual tests of the showcase deck in a real browser (spec §20). */
 export default defineConfig({
   testDir: "tests",
+  // Writes output/showcase.html fresh, for the tests of the single HTML file.
+  globalSetup: "./tests/build-html.ts",
   outputDir: "test-results",
   reporter: "list",
   use: {
