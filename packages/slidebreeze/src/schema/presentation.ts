@@ -3,6 +3,7 @@
  * HTML (spec §13), so nothing under `runtime/` may import this file.
  */
 import { z } from "zod";
+import { issuesFromZod, ProjectFileError } from "./errors.ts";
 
 /** Transitions between slides (spec §11.1). Validated here; `animations` gives them behavior. */
 export const TRANSITIONS = ["none", "fade", "slide", "zoom"] as const;
@@ -155,3 +156,18 @@ export type Presentation = z.output<typeof presentationSchema>;
 export type PresentationInput = z.input<typeof presentationSchema>;
 export type SlideEntry = Presentation["slides"][number];
 export type Theme = NonNullable<Presentation["theme"]>;
+
+/** The name used in error messages. */
+export const PRESENTATION_FILE = "presentation.json";
+
+/**
+ * Checks the parsed content of `presentation.json` and fills in defaults. Throws a
+ * `ProjectFileError` that lists every problem with its field path and a hint.
+ */
+export function parsePresentation(data: unknown, file = PRESENTATION_FILE): Presentation {
+  const result = presentationSchema.safeParse(data);
+  if (!result.success) {
+    throw new ProjectFileError(file, issuesFromZod(result.error, presentationSchema));
+  }
+  return result.data;
+}
