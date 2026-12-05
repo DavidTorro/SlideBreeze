@@ -85,7 +85,7 @@ modo ponente con notas (después de la v0.1), PDF por pasos (fase 3).
 
 - T1 — Estado puro de navegación: pasos por slide, siguiente, anterior, ir a (slide, paso), ajuste de posiciones inválidas; con pruebas. (S1, S2) — commit «Add the pure navigation state for steps and slides»
 - T2 — Aplicar el estado al DOM: visibilidad de pasos sin mover nada, slide visible, eventos para las animaciones. (S1, S2, S8, S9) — commit «Reveal steps in the DOM and announce every navigation change»
-- T3 — Teclado: flechas, AvPág/RePág, F; sin interceptar modificadores ni campos de texto. (S3) — pending
+- T3 — Teclado: flechas, AvPág/RePág, F; sin interceptar modificadores ni campos de texto. (S3) — commit «Navigate with the arrow keys, PageUp/PageDown and F for fullscreen»
 - T4 — Clic por mitades y deslizamiento; ignorar elementos interactivos y selecciones de texto. (S3, S4) — pending
 - T5 — Dirección `#/slide/paso`: lectura al abrir, escritura sin historial, cambios a mano, ajuste. (S5) — pending
 - T6 — Vista general: H/Esc, rejilla por secciones, miniaturas completas, clic, flechas y Enter, foco visible. (S6) — pending

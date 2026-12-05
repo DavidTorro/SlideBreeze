@@ -16,8 +16,9 @@ const FALLBACK_DOCUMENT = { lang: "en", title: "SlideBreeze" } as const;
 
 /**
  * Code of the entry: builds the scaled stage, imports every slide and its text in the order of
- * `presentation.json`, and mounts them all on the canvas. In `dev` it also hot-updates each slide on
- * its own; the final HTML gets no HMR code.
+ * `presentation.json`, mounts them all on the canvas and starts the player (steps, controls,
+ * address, overview). In `dev` it also hot-updates each slide on its own; the final HTML gets no
+ * HMR code.
  */
 export function entryCode(presentation: Presentation, hot: boolean): string {
   const urls: string[] = [];
@@ -42,13 +43,15 @@ export function entryCode(presentation: Presentation, hot: boolean): string {
   });
   const stageOptions = JSON.stringify(stageTheme(presentation));
   const deckOptions = JSON.stringify({ lang: presentation.lang });
-  return `import { createDeck, createStage } from "slidebreeze/internal";
+  const playerOptions = JSON.stringify({});
+  return `import { createDeck, createStage, startPlayer } from "slidebreeze/internal";
 ${imports.join("\n")}
 
 const stage = createStage(document.getElementById("slidebreeze"), ${stageOptions});
 const deck = createDeck(stage.canvas, [
 ${slides.join("\n")}
 ], ${deckOptions});
+const player = startPlayer(deck, ${playerOptions});
 ${hot ? hotCode(urls) : ""}`;
 }
 
@@ -61,7 +64,7 @@ if (import.meta.hot) {
       const nextSlide = modules[index * 2];
       const nextText = modules[index * 2 + 1];
       if (!nextSlide && !nextText) continue;
-      deck.update(index, {
+      player.update(index, {
         ...(nextSlide ? { module: nextSlide } : {}),
         ...(nextText ? { text: nextText.default } : {}),
       });

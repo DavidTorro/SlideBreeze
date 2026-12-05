@@ -22,4 +22,5 @@ export {
   type SlideEvent,
   type StepEvent,
 } from "./navigator.ts";
+export { type Player, type PlayerOptions, startPlayer } from "./player.ts";
 export { groupSections, type Section } from "./sections.ts";
