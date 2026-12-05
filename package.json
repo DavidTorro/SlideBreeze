@@ -13,6 +13,7 @@
     "format": "biome check --write .",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "vitest run --passWithNoTests",
+    "test:visual": "pnpm --filter showcase test:visual",
     "build": "pnpm -r --if-present build",
     "changeset": "changeset",
     "version-packages": "changeset version",

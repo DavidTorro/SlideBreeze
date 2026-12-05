@@ -9,5 +9,5 @@
     "allowArbitraryExtensions": true,
     "rootDirs": [".", ".slidebreeze/types"]
   },
-  "include": ["slides", ".slidebreeze/types", "vite.config.ts"]
+  "include": ["slides", ".slidebreeze/types", "vite.config.ts", "playwright.config.ts", "tests"]
 }
