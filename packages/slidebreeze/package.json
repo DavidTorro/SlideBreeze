@@ -10,13 +10,16 @@
     "./jsx-runtime": "./src/runtime/jsx-runtime.ts",
     "./jsx-dev-runtime": "./src/runtime/jsx-dev-runtime.ts",
     "./vite": "./src/build/vite-plugin.ts",
-    "./internal": "./src/runtime/internal.ts"
+    "./internal": "./src/runtime/internal.ts",
+    "./schema/presentation.schema.json": "./schema/presentation.schema.json"
   },
   "files": [
-    "src"
+    "src",
+    "schema"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "schema": "node src/cli/write-schema.ts"
   },
   "dependencies": {
     "yaml": "^2.9.1",

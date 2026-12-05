@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path of this JSON Schema, for editor autocompletion.",
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][\\w-]*$",
+      "description": "Names the output file: output/<id>.html. Letters, digits, - and _."
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Title of the document."
+    },
+    "lang": {
+      "default": "en",
+      "description": "Language of the document and of number formats.",
+      "type": "string"
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "colors": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][\\w-]*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "description": "Theme colors by name. Each one becomes a `--color-<name>` CSS variable. `bg` is the canvas background."
+        },
+        "fonts": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][\\w-]*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9 -]*$"
+          },
+          "description": "Font family by role (heading, body…). Files go in assets/fonts (spec §12.1)."
+        },
+        "letterbox": {
+          "description": "Color of the bands around the canvas. Derived from colors.bg when left out (spec §9).",
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": false
+    },
+    "transition": {
+      "default": "fade",
+      "description": "Default transition.",
+      "type": "string",
+      "enum": [
+        "none",
+        "fade",
+        "slide",
+        "zoom"
+      ]
+    },
+    "slides": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][\\w-]*$",
+            "description": "Stable id of the slide. Letters, digits, - and _."
+          },
+          "dir": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "Folder with slide.tsx and text.yaml, relative to the project."
+          },
+          "section": {
+            "description": "Consecutive slides with the same section form a group.",
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "transition": {
+            "type": "string",
+            "enum": [
+              "none",
+              "fade",
+              "slide",
+              "zoom"
+            ],
+            "description": "Transition into a slide (spec §11.1)."
+          }
+        },
+        "required": [
+          "id",
+          "dir"
+        ],
+        "additionalProperties": false
+      },
+      "description": "The slides, in presentation order."
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "slides"
+  ],
+  "additionalProperties": false,
+  "title": "SlideBreeze presentation",
+  "description": "presentation.json of a SlideBreeze presentation (spec §7.2)."
+}

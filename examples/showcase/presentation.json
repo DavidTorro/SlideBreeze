@@ -1,4 +1,5 @@
 {
+  "$schema": "./node_modules/slidebreeze/schema/presentation.schema.json",
   "id": "showcase",
   "title": "SlideBreeze showcase",
   "lang": "en",

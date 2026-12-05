@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!.changeset/*.md"]
+    "includes": ["**", "!.changeset/*.md", "!packages/slidebreeze/schema/presentation.schema.json"]
   },
   "formatter": {
     "enabled": true,

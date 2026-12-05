@@ -83,7 +83,7 @@ este esquema), comportamiento de las transiciones (`animations`), `validate` com
 - T2 — Formato de errores: archivo, ruta del campo, pista y «Did you mean» para claves desconocidas. (S2) — commit «Explain presentation.json errors with field paths and hints»
 - T3 — Comprobaciones del proyecto: IDs y carpetas únicos, carpetas dentro del proyecto con `slide.tsx` y `text.yaml`, secciones consecutivas. (S3, S6) — commit «Check slide ids, folders and sections of a presentation»
 - T4 — Sustituir `readManifest`/`readStageTheme` por el esquema sin romper las pruebas de la fase 0. (S1, S2) — commit «Load presentation.json through the schema in dev and build»
-- T5 — Generar `schema/presentation.schema.json` desde Zod, publicarlo en el paquete, prueba de sincronía y `$schema` en el showcase. (S4) — pending
+- T5 — Generar `schema/presentation.schema.json` desde Zod, publicarlo en el paquete, prueba de sincronía y `$schema` en el showcase. (S4) — commit «Publish presentation.json as a JSON Schema for editors»
 - T6 — Entrada y runtime con todas las slides: contenedores en orden, API para mostrar la slide `n`, lista de secciones, `lang` y recarga en caliente por slide. (S5, S6, S7) — pending
 - T7 — Fixture de tres slides y dos secciones; prueba de build que comprueba que el HTML único las contiene todas. (S5, S8) — pending
 - T8 — Especificación §7.2 (obligatorios, valores por defecto, formato de IDs, secciones, claves desconocidas) y changeset. (S1–S6) — pending
@@ -113,3 +113,10 @@ este esquema), comportamiento de las transiciones (`animations`), `validate` com
   - Arreglado un fallo de la fase 0: al guardar `presentation.json`, `dev` recargaba la página pero
     servía la entrada antigua de la caché de Vite. Ahora se invalida la entrada (también cuando
     aparece o desaparece un `slide.tsx` o `text.yaml`).
+- L4 — 2026-12-05 · T5: el JSON Schema se genera con `z.toJSONSchema` (Zod 4, sin herramienta
+  aparte), en draft 7 para que lo entiendan más editores, y describe lo que se puede escribir (los
+  valores por defecto no son obligatorios). Las reglas entre campos (IDs únicos, secciones
+  consecutivas) solo las comprueba SlideBreeze. Se regenera con `pnpm --filter slidebreeze schema`
+  y Biome no lo formatea (es un archivo generado). **Pendiente:** la revisión manual del
+  autocompletado en el editor con el `presentation.json` del showcase; no se pudo hacer desde la
+  sesión de implementación.
