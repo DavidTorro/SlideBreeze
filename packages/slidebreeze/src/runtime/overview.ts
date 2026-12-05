@@ -158,7 +158,10 @@ export function createOverview(deck: Deck, navigator: Navigator): Overview {
     button.type = "button";
     button.setAttribute("aria-label", labelOf(container, slide));
     if (slide === navigator.position.slide) button.setAttribute("aria-current", "true");
+    // `all: unset` drops the button's own font, color and centering, so the thumbnail inherits
+    // the canvas's text styles and looks like the slide.
     style(button, {
+      all: "unset",
       position: "relative",
       display: "block",
       width: `${THUMBNAIL_WIDTH}px`,

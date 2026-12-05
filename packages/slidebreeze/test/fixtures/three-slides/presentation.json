@@ -2,6 +2,7 @@
   "id": "three-slides",
   "title": "Three slides",
   "lang": "es",
+  "progress": true,
   "slides": [
     { "id": "intro", "dir": "slides/c-intro", "section": "Opening" },
     { "id": "data", "dir": "slides/a-data", "section": "Context" },
