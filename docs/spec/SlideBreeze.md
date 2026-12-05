@@ -165,6 +165,7 @@ mi-presentacion/
     "letterbox": "#0B0B12"
   },
   "transition": "fade",
+  "progress": true,
   "slides": [
     { "id": "intro", "dir": "slides/01-intro", "section": "Apertura" },
     { "id": "datos", "dir": "slides/02-datos", "section": "Contexto", "transition": "zoom" }
@@ -186,6 +187,8 @@ mi-presentacion/
   debe ser hexadecimal para derivar el color de las bandas; `theme.letterbox` es opcional (ver §9).
 - `transition` (por defecto `"fade"`) es la transición por defecto; cada slide puede tener la suya.
   Valores: `none`, `fade`, `slide` o `zoom` (§11.1).
+- `progress` (por defecto `false`): con `true` se ve una barra de progreso fina en el borde inferior
+  del lienzo (§10.2).
 - `section` agrupa diapositivas en la vista general. Cada slide indica su sección por su nombre; las
   slides consecutivas con el mismo nombre forman un grupo y una slide sin `section` no pertenece a
   ninguno. Una sección no puede volver a aparecer tras otras slides (A, B, A es un error), así que
@@ -289,9 +292,21 @@ export default defineSlide<Text>(({ text }) => (
 ### 10.1 Pasos
 
 - Un elemento con `step={n}` aparece al pulsar «siguiente». Sin `step`, se ve desde que entra la slide.
+- `n` es un entero mayor que 0. Otro valor (`step={0}`, `step={1.5}`) es un error que `dev` muestra
+  en lugar de la slide, con el archivo.
+- Los pasos de una slide son sus números distintos, en orden: con `step={1}`, `step={3}` y
+  `step={3}` hay dos pasos (1 y 3). Los huecos no cuentan.
 - Elementos con el mismo número aparecen a la vez.
-- «Siguiente» revela el próximo paso; cuando no quedan, pasa a la siguiente slide.
-- «Anterior» deshace pasos; **al volver a una slide anterior, aparece completa**.
+- Un paso oculto conserva su sitio: revelarlo no mueve nada de la slide. Un paso dentro de otro que
+  sigue oculto también se ve oculto.
+- «Siguiente» revela el próximo paso; cuando no quedan, pasa a la siguiente slide sin ningún paso
+  revelado. En el último paso de la última slide no hace nada (no vuelve al principio).
+- «Anterior» oculta el último paso revelado; sin pasos revelados, vuelve a la slide anterior:
+  **al volver a una slide anterior, aparece completa**. En el principio de la primera slide no hace
+  nada.
+- Cada pulsación se aplica al momento: la navegación nunca hace cola. El runtime avisa de cada
+  cambio a las animaciones (§11.3): entrar en una slide (hacia delante, hacia atrás o por salto) y
+  revelar u ocultar un paso.
 
 ### 10.2 Controles
 
@@ -302,10 +317,36 @@ export default defineSlide<Text>(({ text }) => (
 | Pantalla completa        | F                 | —                                                           |
 | Vista general            | H (abre y cierra) | Esc para cerrar · clic en una slide para ir a ella          |
 
-- **Sin anunciar:** AvPág / RePág también funcionan, para los mandos de presentación.
-- Los clics sobre elementos interactivos (enlaces, vídeo, botones) no navegan.
-- La dirección (`#/3/2` = slide 3, paso 2) guarda la posición al recargar o al compartir un enlace, también abriendo el archivo sin conexión.
-- Sin botones en pantalla que tapen el diseño; barra de progreso fina opcional.
+- **Sin anunciar:** AvPág / RePág también funcionan, para los mandos de presentación. Espacio,
+  Inicio y Fin no hacen nada.
+- Las teclas con Ctrl, Cmd o Alt no se interceptan (el navegador conserva sus atajos), y ninguna
+  tecla navega si el foco está en un campo de texto.
+- F entra y sale de pantalla completa; si el navegador lo impide, no pasa nada.
+- El clic cuenta por mitades de la ventana. Un deslizamiento cuenta si es sobre todo horizontal y de
+  al menos 50 px en pantalla.
+- Los clics sobre elementos interactivos (enlaces, botones, vídeo, audio, campos de formulario,
+  `summary`, contenido editable y lo que contienen) no navegan, ni el clic que termina una selección
+  de texto.
+- La dirección (`#/3/2` = slide 3, paso 2) guarda la posición al recargar o al compartir un enlace,
+  también abriendo el archivo sin conexión.
+  - La slide se cuenta desde 1 y el paso es cuántos pasos están revelados (0 = ninguno). `#/3`
+    equivale a `#/3/0`, y así se escribe el paso 0.
+  - Se actualiza sin crear entradas en el historial: el botón «atrás» del navegador sale de la
+    presentación en vez de deshacer pasos.
+  - Al abrir o recargar, la slide aparece en ese paso en su estado final, sin animación. Editar la
+    dirección a mano lleva a la nueva posición.
+  - Una posición que no existe se ajusta a la más cercana válida (`#/99` → última slide). Una
+    dirección que no se entiende abre el principio; si cambia a algo que no es una posición (un
+    ancla como `#notas`), la presentación no se mueve.
+- **Vista general:** todas las slides en miniatura, completas y sin animar, en una rejilla de cuatro
+  columnas dentro del lienzo, agrupadas por sección con su nombre (las slides sin sección van sin
+  título). Marca la slide actual y, si no caben, se desplaza en vertical.
+  - Un clic en una miniatura o Enter abre esa slide al principio (paso 0). H o Esc la cierran y
+    vuelven a la posición de antes, sin cambios.
+  - Teclado (§18): las flechas mueven la selección, que tiene un foco visible.
+  - Mientras está abierta, los clics y deslizamientos no navegan.
+- Sin botones en pantalla que tapen el diseño. Barra de progreso fina opcional (`"progress": true`,
+  §7.2): en el borde inferior del lienzo, crece al avanzar de slide.
 
 ## 11. Animaciones
 

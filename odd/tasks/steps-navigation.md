@@ -91,7 +91,7 @@ modo ponente con notas (después de la v0.1), PDF por pasos (fase 3).
 - T6 — Vista general: H/Esc, rejilla por secciones, miniaturas completas, clic, flechas y Enter, foco visible. (S6) — commit «Add the overview with thumbnails grouped by section»
 - T7 — Barra de progreso y campo `progress` en el esquema y su JSON Schema. (S7) — commit «Add the optional progress bar and the progress field»
 - T8 — Pruebas de Playwright sobre el HTML final del fixture de varias slides (ampliado con pasos, un enlace y un vídeo): controles, clics, deslizamiento, dirección por `file://` y vista general. (S3–S7) — commit «Test steps and navigation in the final HTML with Playwright»
-- T9 — Especificación §10 (numeración de pasos, dirección, historial, vista general por teclado) y §7.2 (`progress`), y changeset. (S1–S7) — pending
+- T9 — Especificación §10 (numeración de pasos, dirección, historial, vista general por teclado) y §7.2 (`progress`), y changeset. (S1–S7) — commit «Document steps and navigation in the spec»
 
 ## Log
 
@@ -104,3 +104,42 @@ modo ponente con notas (después de la v0.1), PDF por pasos (fase 3).
   posiciones inválidas, vista general que abre la slide en el paso 0 y se maneja con flechas y Enter,
   y la barra de progreso con `"progress": true`.
 - L2 — 2026-12-05 · «Sí, apruebo». El usuario aprueba el documento con todas las propuestas de L1.
+- L3 — 2026-12-05 · Decisiones de implementación dentro del alcance (T1–T8):
+  - La API de `presentation-schema` (`createDeck`, `show`, `update`) no cambia. Encima van
+    `runtime/navigation.ts` (estado puro), `steps.ts` (pasos en el DOM), `navigator.ts` (siguiente,
+    anterior, ir a, eventos), `keyboard.ts`, `pointer.ts`, `address.ts`, `overview.ts`,
+    `progress.ts` y `player.ts`. La entrada generada llama a `startPlayer(deck, { progress })` y la
+    recarga en caliente pasa por `player.update(n, …)`, que vuelve a leer los pasos de esa slide.
+  - Un paso oculto lleva `visibility: hidden` en su estilo en línea; revelarlo lo quita. Así un paso
+    dentro de otro oculto sigue oculto.
+  - Eventos para `animations` (S8): `navigator.on(listener)` recibe `{ type: "slide", slide, step,
+    direction: "forward" | "backward" | "jump", from, container }` o `{ type: "step", slide, step,
+    number, revealed, direction, elements }`. La posición inicial (también la de la dirección) se
+    aplica sin evento, en su estado final.
+  - Dirección: el paso 0 se escribe `#/3`. Al abrir con una posición se reescribe ya ajustada
+    (`#/99/99` → `#/3/1`). Un cambio a algo que no es una posición (un ancla como `#details`) no
+    mueve la presentación; solo al abrir se trata como «no se entiende» y abre el principio.
+  - Teclado: «campo de texto» incluye todos los `input`, `select`, `textarea` y el contenido
+    editable. Una tecla solo anula la acción del navegador si hizo algo (Enter y ↑/↓ solo actúan
+    con la vista general abierta).
+  - Clics: además de la lista de S4, no navegan `label`, `iframe`, `object`, `embed`,
+    `[role=button]`, `[role=link]`, el botón central o derecho y los clics con Ctrl, Cmd, Alt o
+    Mayús. El deslizamiento usa eventos táctiles pasivos; no cuenta si empieza en un elemento
+    interactivo o con más de un dedo.
+  - Vista general: cuatro columnas de miniaturas de 408 px (escala 0,2125) dentro del lienzo, que se
+    construyen al abrirla (reflejan la recarga en caliente) y se quitan al cerrarla. Cada miniatura
+    es un `<button>` con nombre accesible «n: primer título» y una copia `inert` de la slide con
+    todos los pasos visibles, sin `autoplay`; conserva `data-slide` (para el CSS aislado por slide
+    de `theme-styles`) pero no `data-slide-index`. La actual lleva `aria-current` y un anillo del
+    color `accent`; la selección, un contorno del color `text`. Las flechas ↑/↓ van a la fila de
+    arriba o de abajo, también entre grupos, manteniendo la columna si pueden.
+  - Barra de progreso: 6 px en el borde inferior, color `accent` (o el del texto si no hay), ancho
+    `(slide + 1) / slides` con `transform: scaleX`, `aria-hidden` y sin transición (la puede añadir
+    `animations`).
+  - T8 usa el fixture `three-slides` del paquete (ahora con pasos, un enlace, un vídeo sin fuente y
+    `"progress": true`); el `globalSetup` de Playwright construye su HTML junto al del showcase. Las
+    capturas descubrieron un fallo: las miniaturas heredaban la fuente y el centrado del botón; se
+    arregló con `all: unset` en el botón.
+  - Verificado solo en Chromium (Playwright); el deslizamiento se simula con eventos táctiles de
+    CDP. No hay prueba de la vista general con tantas slides que haga falta desplazarse.
+  - `docs/en` y `docs/es` aún no tienen guía de navegación (solo el índice), así que no cambian.
