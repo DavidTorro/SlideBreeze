@@ -1,0 +1,104 @@
+import { type Child, isVNode, type VNode } from "./jsx-runtime.ts";
+import { isRichText, type RichNode } from "./rich-text.ts";
+
+const HTML_NS = "http://www.w3.org/1999/xhtml";
+const SVG_NS = "http://www.w3.org/2000/svg";
+const MATHML_NS = "http://www.w3.org/1998/Math/MathML";
+
+/** Slide attributes kept as `data-*` until steps and animations get behaviour in phase 1. */
+const DATA_PROPS = new Set(["step", "animate", "stagger"]);
+
+/** Turns a JSX tree into DOM nodes inside a fragment. */
+export function render(child: Child, doc: Document = document): DocumentFragment {
+  const fragment = doc.createDocumentFragment();
+  append(fragment, child, HTML_NS, doc);
+  return fragment;
+}
+
+/** Replaces the content of `container` with the rendered tree. */
+export function mount(child: Child, container: Element): void {
+  container.replaceChildren(render(child, container.ownerDocument));
+}
+
+function append(parent: Node, child: Child, ns: string, doc: Document): void {
+  if (child === null || child === undefined || typeof child === "boolean") return;
+  if (Array.isArray(child)) {
+    for (const item of child as readonly Child[]) append(parent, item, ns, doc);
+  } else if (isVNode(child)) {
+    appendVNode(parent, child, ns, doc);
+  } else if (isRichText(child)) {
+    appendRich(parent, child.nodes, ns, doc);
+  } else if (typeof child === "object") {
+    parent.appendChild(child as Node);
+  } else {
+    parent.appendChild(doc.createTextNode(String(child)));
+  }
+}
+
+function appendVNode(parent: Node, vnode: VNode, ns: string, doc: Document): void {
+  const { type, props } = vnode;
+  if (typeof type === "function") {
+    append(parent, type(props), ns, doc);
+    return;
+  }
+
+  const elementNs = type === "svg" ? SVG_NS : type === "math" ? MATHML_NS : ns;
+  const element = doc.createElementNS(elementNs, type);
+  for (const [name, value] of Object.entries(props)) setProp(element, name, value);
+
+  const childNs = type === "foreignObject" ? HTML_NS : elementNs;
+  append(element, props.children as Child, childNs, doc);
+  parent.appendChild(element);
+}
+
+function setProp(element: Element, name: string, value: unknown): void {
+  if (name === "children" || name === "key") return;
+  if (name === "className") {
+    throw new Error(`Use \`class\` instead of \`className\` on <${element.localName}>.`);
+  }
+  if (value === null || value === undefined || value === false) return;
+
+  if (name.startsWith("on") && typeof value === "function") {
+    element.addEventListener(name.slice(2).toLowerCase(), value as EventListener);
+    return;
+  }
+  if (name === "style" && typeof value === "object" && !isRichText(value)) {
+    const style = (element as HTMLElement | SVGElement).style;
+    for (const [property, styleValue] of Object.entries(value as Record<string, unknown>)) {
+      style.setProperty(toKebabCase(property), String(styleValue));
+    }
+    return;
+  }
+
+  const attribute = DATA_PROPS.has(name) ? `data-${name}` : name;
+  // RichText becomes plain text here: attributes never contain markup.
+  element.setAttribute(attribute, value === true ? "" : String(value));
+}
+
+function toKebabCase(property: string): string {
+  return property.startsWith("--")
+    ? property
+    : property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+}
+
+function appendRich(parent: Node, nodes: readonly RichNode[], ns: string, doc: Document): void {
+  for (const node of nodes) {
+    if (typeof node === "string") {
+      parent.appendChild(doc.createTextNode(node));
+      continue;
+    }
+    let element: Element;
+    if (ns === SVG_NS) {
+      // <strong>/<em> do not exist in SVG text; a styled <tspan> does the same job.
+      element = doc.createElementNS(SVG_NS, "tspan");
+      element.setAttribute(
+        node.tag === "strong" ? "font-weight" : "font-style",
+        node.tag === "strong" ? "bold" : "italic",
+      );
+    } else {
+      element = doc.createElementNS(ns, node.tag);
+    }
+    appendRich(element, node.children, ns, doc);
+    parent.appendChild(element);
+  }
+}

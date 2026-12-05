@@ -1,0 +1,32 @@
+{
+  "name": "slidebreeze",
+  "version": "0.0.0",
+  "description": "Animated web presentations made with AI coding agents. One self-contained HTML file.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./jsx-runtime": "./src/runtime/jsx-runtime.ts",
+    "./jsx-dev-runtime": "./src/runtime/jsx-dev-runtime.ts",
+    "./vite": "./src/build/vite-plugin.ts",
+    "./internal": "./src/runtime/internal.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
+  "peerDependencies": {
+    "vite": "^8.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "happy-dom": "^21.0.4",
+    "vite": "^8.4.1"
+  }
+}
