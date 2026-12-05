@@ -84,8 +84,8 @@ este esquema), comportamiento de las transiciones (`animations`), `validate` com
 - T3 — Comprobaciones del proyecto: IDs y carpetas únicos, carpetas dentro del proyecto con `slide.tsx` y `text.yaml`, secciones consecutivas. (S3, S6) — commit «Check slide ids, folders and sections of a presentation»
 - T4 — Sustituir `readManifest`/`readStageTheme` por el esquema sin romper las pruebas de la fase 0. (S1, S2) — commit «Load presentation.json through the schema in dev and build»
 - T5 — Generar `schema/presentation.schema.json` desde Zod, publicarlo en el paquete, prueba de sincronía y `$schema` en el showcase. (S4) — commit «Publish presentation.json as a JSON Schema for editors»
-- T6 — Entrada y runtime con todas las slides: contenedores en orden, API para mostrar la slide `n`, lista de secciones, `lang` y recarga en caliente por slide. (S5, S6, S7) — pending
-- T7 — Fixture de tres slides y dos secciones; prueba de build que comprueba que el HTML único las contiene todas. (S5, S8) — pending
+- T6 — Entrada y runtime con todas las slides: contenedores en orden, API para mostrar la slide `n`, lista de secciones, `lang` y recarga en caliente por slide. (S5, S6, S7) — commit «Mount every slide of the presentation in manifest order»
+- T7 — Fixture de tres slides y dos secciones; prueba de build que comprueba que el HTML único las contiene todas. (S5, S8) — commit «Test a three-slide presentation with two sections»
 - T8 — Especificación §7.2 (obligatorios, valores por defecto, formato de IDs, secciones, claves desconocidas) y changeset. (S1–S6) — pending
 
 ## Log
@@ -120,3 +120,12 @@ este esquema), comportamiento de las transiciones (`animations`), `validate` com
   y Biome no lo formatea (es un archivo generado). **Pendiente:** la revisión manual del
   autocompletado en el editor con el `presentation.json` del showcase; no se pudo hacer desde la
   sesión de implementación.
+- L5 — 2026-12-05 · T6–T7: cada slide va en su contenedor `<div data-slide="<id>"
+  data-slide-index="<n>">` que ocupa todo el lienzo; las ocultas llevan el atributo `hidden`. La API
+  mínima es `createDeck()` en `runtime/deck.ts`: `slides`, `sections`, `lang`, `current`, `show(n)`
+  (un índice que no existe lanza `RangeError`) y `update(n, …)` para la recarga en caliente.
+  Comprobado en Chromium con un servidor `dev` sobre una copia del fixture de tres slides: monta las
+  tres en orden y solo la primera visible; guardar un `text.yaml` o un `slide.tsx` actualiza esa
+  slide sin recargar; un texto ausente se ve en su slide y las demás siguen; reordenar
+  `presentation.json` recarga la página con el orden nuevo; una errata sale en el overlay de Vite
+  («Did you mean `transition`?») y desaparece al arreglarla.

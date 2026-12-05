@@ -25,11 +25,12 @@ afterAll(async () => {
 });
 
 describe("vite plugin", () => {
-  it("generates an entry that mounts the first slide of presentation.json", async () => {
+  it("generates an entry that mounts the slides of presentation.json", async () => {
     const result = await server.transformRequest("/@slidebreeze/entry");
     expect(result?.code).toContain("/slides/01-intro/slide.tsx");
     expect(result?.code).toContain("/slides/01-intro/text.yaml");
-    expect(result?.code).toContain("mountSlide");
+    expect(result?.code).toContain("createDeck");
+    expect(result?.code).toContain('{"lang":"es"}');
   });
 
   it("mounts the slide inside the scaled canvas, with the theme's band color", async () => {

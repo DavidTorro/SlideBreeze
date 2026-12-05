@@ -15,37 +15,57 @@ const TEXT_FILE = /[\\/]text\.ya?ml$/;
 const FALLBACK_DOCUMENT = { lang: "en", title: "SlideBreeze" } as const;
 
 /**
- * Code of the entry: builds the scaled stage, imports the first slide and its text, and mounts it
- * on the canvas. In `dev` it also hot-updates the slide; the final HTML gets no HMR code.
+ * Code of the entry: builds the scaled stage, imports every slide and its text in the order of
+ * `presentation.json`, and mounts them all on the canvas. In `dev` it also hot-updates each slide on
+ * its own; the final HTML gets no HMR code.
  */
-function entryCode(presentation: Presentation, hot: boolean): string {
-  // biome-ignore lint/style/noNonNullAssertion: the schema guarantees at least one slide.
-  const slide = presentation.slides[0]!;
-  const dir = slideDir(slide.dir);
-  const slideUrl = JSON.stringify(`/${dir}/slide.tsx`);
-  const textUrl = JSON.stringify(`/${dir}/text.yaml`);
+export function entryCode(presentation: Presentation, hot: boolean): string {
+  const urls: string[] = [];
+  const imports: string[] = [];
+  const slides = presentation.slides.map((slide, index) => {
+    const dir = slideDir(slide.dir);
+    const slideUrl = JSON.stringify(`/${dir}/slide.tsx`);
+    const textUrl = JSON.stringify(`/${dir}/text.yaml`);
+    urls.push(slideUrl, textUrl);
+    imports.push(
+      `import * as slide${index} from ${slideUrl};`,
+      `import text${index} from ${textUrl};`,
+    );
+    const fields = [
+      `id: ${JSON.stringify(slide.id)}`,
+      `dir: ${JSON.stringify(dir)}`,
+      ...(slide.section === undefined ? [] : [`section: ${JSON.stringify(slide.section)}`]),
+      `module: slide${index}`,
+      `text: text${index}`,
+    ];
+    return `  { ${fields.join(", ")} },`;
+  });
   const stageOptions = JSON.stringify(stageTheme(presentation));
-  return `import { createStage, mountSlide } from "slidebreeze/internal";
-import * as slideModule from ${slideUrl};
-import textModule from ${textUrl};
+  const deckOptions = JSON.stringify({ lang: presentation.lang });
+  return `import { createDeck, createStage } from "slidebreeze/internal";
+${imports.join("\n")}
 
 const stage = createStage(document.getElementById("slidebreeze"), ${stageOptions});
-const container = stage.canvas;
-let current = { dir: ${JSON.stringify(dir)}, module: slideModule, text: textModule };
-mountSlide(current, container);
-${hot ? hotCode(slideUrl, textUrl) : ""}`;
+const deck = createDeck(stage.canvas, [
+${slides.join("\n")}
+], ${deckOptions});
+${hot ? hotCode(urls) : ""}`;
 }
 
-function hotCode(slideUrl: string, textUrl: string): string {
+/** Each slide accepts its own `slide.tsx` and `text.yaml`; only that slide is rendered again. */
+function hotCode(urls: readonly string[]): string {
   return `
 if (import.meta.hot) {
-  import.meta.hot.accept([${slideUrl}, ${textUrl}], ([nextSlide, nextText]) => {
-    current = {
-      ...current,
-      module: nextSlide ?? current.module,
-      text: nextText?.default ?? current.text,
-    };
-    mountSlide(current, container);
+  import.meta.hot.accept([${urls.join(", ")}], (modules) => {
+    for (let index = 0; index < modules.length / 2; index++) {
+      const nextSlide = modules[index * 2];
+      const nextText = modules[index * 2 + 1];
+      if (!nextSlide && !nextText) continue;
+      deck.update(index, {
+        ...(nextSlide ? { module: nextSlide } : {}),
+        ...(nextText ? { text: nextText.default } : {}),
+      });
+    }
   });
 }
 `;

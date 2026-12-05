@@ -1,0 +1,128 @@
+import { mount } from "./render.ts";
+import { groupSections, type Section } from "./sections.ts";
+import { createText, isSlideDefinition } from "./slide.ts";
+
+/** What the Vite plugin turns a `text.yaml` file into. */
+export interface TextModule {
+  /** Path of the YAML file relative to the presentation root, used in error messages. */
+  readonly file: string;
+  readonly data: unknown;
+}
+
+export interface SlideSource {
+  /** Path of the slide folder relative to the presentation root. */
+  readonly dir: string;
+  /** The module namespace of `slide.tsx`. */
+  readonly module: { readonly default?: unknown };
+  readonly text: TextModule;
+}
+
+/** A slide of the presentation, as listed in `presentation.json`. */
+export interface DeckSlide extends SlideSource {
+  readonly id: string;
+  readonly section?: string | undefined;
+}
+
+export interface DeckOptions {
+  /** Language of the presentation (`lang` in presentation.json), for number formats. */
+  readonly lang: string;
+}
+
+export interface Deck {
+  /** One container per slide, in presentation order, each with `data-slide="<id>"`. */
+  readonly slides: readonly HTMLElement[];
+  /** Consecutive slides that share a `section`, for the overview. */
+  readonly sections: readonly Section[];
+  readonly lang: string;
+  /** Position of the visible slide. */
+  readonly current: number;
+  /** Shows the slide at `index` and hides the others. */
+  show(index: number): void;
+  /** Renders one slide again with new code or text (hot updates in `dev`). */
+  update(index: number, source: Partial<Pick<SlideSource, "module" | "text">>): void;
+}
+
+/** Renders one slide into `container`. Errors are shown in place so they are visible in `dev`. */
+export function mountSlide(source: SlideSource, container: Element): void {
+  try {
+    const slide = source.module.default;
+    if (!isSlideDefinition(slide)) {
+      throw new Error(`${source.dir}/slide.tsx must \`export default defineSlide(...)\`.`);
+    }
+    mount(slide.render({ text: createText(source.text.data, source.text.file) }), container);
+  } catch (error) {
+    showError(error, container);
+  }
+}
+
+function showError(error: unknown, container: Element): void {
+  console.error(error);
+  const doc = container.ownerDocument;
+  const box = doc.createElement("pre");
+  box.setAttribute("data-slidebreeze-error", "");
+  box.setAttribute(
+    "style",
+    "margin:0;padding:32px;font:16px/1.5 ui-monospace,monospace;white-space:pre-wrap;color:#ffd7d7;background:#3b0d0d",
+  );
+  box.textContent = error instanceof Error ? error.message : String(error);
+  container.replaceChildren(box);
+}
+
+/**
+ * Mounts every slide on the canvas when the presentation starts, each in its own full-canvas
+ * container, in the order of `presentation.json` (spec §7.1). Only the first one is visible. A slide
+ * that fails shows its error in its own container; the others are mounted all the same.
+ */
+export function createDeck(
+  canvas: HTMLElement,
+  slides: readonly DeckSlide[],
+  options: DeckOptions,
+): Deck {
+  const doc = canvas.ownerDocument;
+  const sources = [...slides];
+  const containers = sources.map((slide, index) => {
+    const container = doc.createElement("div");
+    container.setAttribute("data-slide", slide.id);
+    container.setAttribute("data-slide-index", String(index));
+    container.style.setProperty("position", "absolute");
+    container.style.setProperty("inset", "0");
+    return container;
+  });
+  canvas.replaceChildren(...containers);
+  sources.forEach((slide, index) => {
+    mountSlide(slide, containers[index] as HTMLElement);
+  });
+
+  let current = 0;
+  const checkIndex = (index: number): void => {
+    if (!Number.isInteger(index) || index < 0 || index >= containers.length) {
+      throw new RangeError(
+        `There is no slide ${index}: the presentation has slides 0 to ${containers.length - 1}.`,
+      );
+    }
+  };
+  const show = (index: number): void => {
+    checkIndex(index);
+    current = index;
+    containers.forEach((container, position) => {
+      container.hidden = position !== index;
+    });
+  };
+  show(0);
+
+  return {
+    slides: containers,
+    sections: groupSections(sources),
+    lang: options.lang,
+    get current() {
+      return current;
+    },
+    show,
+    update(index, source) {
+      checkIndex(index);
+      const next = { ...(sources[index] as DeckSlide), ...source };
+      sources[index] = next;
+      mountSlide(next, containers[index] as HTMLElement);
+    },
+  };
+}
