@@ -4,6 +4,7 @@ import { deriveLetterbox } from "./letterbox.ts";
 
 /** The part of `presentation.json` that phase 0 reads. The full Zod schema arrives in phase 1. */
 export interface PresentationManifest {
+  id?: string;
   title?: string;
   lang?: string;
   slides: { id: string; dir: string }[];

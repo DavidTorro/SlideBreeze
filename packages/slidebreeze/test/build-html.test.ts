@@ -1,0 +1,58 @@
+// @vitest-environment node
+import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { type BuildResult, buildHtml } from "../src/build/build-html.ts";
+
+const root = fileURLToPath(new URL("./fixtures/deck", import.meta.url));
+const outDir = `${root}/output`;
+const slides = [{ id: "intro", dir: "slides/01-intro" }];
+let result: BuildResult;
+
+beforeAll(async () => {
+  rmSync(outDir, { recursive: true, force: true });
+  result = await buildHtml(root);
+}, 60_000);
+
+afterAll(() => {
+  rmSync(outDir, { recursive: true, force: true });
+});
+
+describe("single HTML build", () => {
+  it("writes output/<id>.html and nothing else", () => {
+    expect(result.file).toBe(`${outDir}/fixture.html`);
+    expect(readdirSync(outDir)).toEqual(["fixture.html"]);
+  });
+
+  it("inlines the bundled runtime and slide in one module script", () => {
+    expect(result.html.match(/<script\b[^>]*>/g)).toEqual(['<script type="module">']);
+    expect(result.html).not.toMatch(/<script[^>]+src=/);
+    expect(result.html).toContain("data-slidebreeze-canvas");
+  });
+
+  it("inlines the slide image as a data URI", () => {
+    expect(result.html).toContain("data:image/jpeg;base64,");
+    expect(result.html).not.toContain("hero.jpg");
+  });
+
+  it("brings the YAML as data, without the YAML parser or HMR code", () => {
+    expect(result.html).toContain("Hello **fixture**");
+    expect(result.html).not.toContain("YAMLParseError");
+    expect(result.html).not.toContain("import.meta.hot");
+  });
+
+  it("refuses an id that cannot name a file", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "slidebreeze-build-"));
+    try {
+      for (const id of [undefined, "../escape", "a b"]) {
+        writeFileSync(join(dir, "presentation.json"), JSON.stringify({ id, slides }));
+        await expect(buildHtml(dir)).rejects.toThrow("presentation.json needs an `id`");
+      }
+      expect(existsSync(join(dir, "output"))).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

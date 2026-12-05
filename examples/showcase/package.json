@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "build": "node ../../packages/slidebreeze/src/cli/build.ts",
     "typecheck": "node ../../packages/slidebreeze/src/cli/write-text-types.ts && tsc --noEmit",
     "test:visual": "playwright test"
   },

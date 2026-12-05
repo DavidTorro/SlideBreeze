@@ -1,40 +1,20 @@
 import { relative, resolve } from "node:path";
 import type { Plugin, ResolvedConfig } from "vite";
+import { pageHtml } from "./html.ts";
 import { type PresentationManifest, readManifest, readStageTheme, slideDir } from "./manifest.ts";
 import { writeTextTypes } from "./text-types.ts";
 import { yamlToModule } from "./yaml-module.ts";
 
-const ENTRY_URL = "/@slidebreeze/entry";
+/** The generated entry module: builds the stage and mounts the slide. Also the build input. */
+export const ENTRY_URL = "/@slidebreeze/entry";
 const ENTRY_ID = "\0slidebreeze:entry";
 const TEXT_FILE = /[\\/]text\.ya?ml$/;
 
-const escapeHtml = (value: string): string =>
-  value.replace(
-    /[&<>"]/g,
-    (char) => `&${{ "&": "amp", "<": "lt", ">": "gt", '"': "quot" }[char]};`,
-  );
-
-function indexHtml(manifest: PresentationManifest): string {
-  return `<!doctype html>
-<html lang="${escapeHtml(manifest.lang ?? "en")}">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${escapeHtml(manifest.title ?? "SlideBreeze")}</title>
-  </head>
-  <body>
-    <div id="slidebreeze"></div>
-    <script type="module" src="${ENTRY_URL}"></script>
-  </body>
-</html>
-`;
-}
-
 /**
- * Code of the dev entry: builds the scaled stage, imports the first slide and its text, mounts it
- * on the canvas, and hot-updates it.
+ * Code of the entry: builds the scaled stage, imports the first slide and its text, and mounts it
+ * on the canvas. In `dev` it also hot-updates the slide; the final HTML gets no HMR code.
  */
-function entryCode(manifest: PresentationManifest): string {
+function entryCode(manifest: PresentationManifest, hot: boolean): string {
   // biome-ignore lint/style/noNonNullAssertion: readManifest guarantees at least one slide.
   const slide = manifest.slides[0]!;
   const dir = slideDir(slide.dir);
@@ -49,7 +29,11 @@ const stage = createStage(document.getElementById("slidebreeze"), ${stageOptions
 const container = stage.canvas;
 let current = { dir: ${JSON.stringify(dir)}, module: slideModule, text: textModule };
 mountSlide(current, container);
+${hot ? hotCode(slideUrl, textUrl) : ""}`;
+}
 
+function hotCode(slideUrl: string, textUrl: string): string {
+  return `
 if (import.meta.hot) {
   import.meta.hot.accept([${slideUrl}, ${textUrl}], ([nextSlide, nextText]) => {
     current = {
@@ -116,7 +100,9 @@ export default function slidebreeze(): Plugin {
         const url = req.url?.split("?")[0];
         if (url !== "/" && url !== "/index.html") return next();
         try {
-          const html = await server.transformIndexHtml(url, indexHtml(readManifest(config.root)));
+          const manifest = readManifest(config.root);
+          const page = pageHtml(manifest, { script: { src: ENTRY_URL } });
+          const html = await server.transformIndexHtml(url, page);
           res.setHeader("Content-Type", "text/html; charset=utf-8");
           res.end(html);
         } catch (error) {
@@ -131,7 +117,7 @@ export default function slidebreeze(): Plugin {
 
     load(id) {
       if (id !== ENTRY_ID) return undefined;
-      return entryCode(readManifest(config.root));
+      return entryCode(readManifest(config.root), config.command === "serve");
     },
 
     transform(code, id) {
