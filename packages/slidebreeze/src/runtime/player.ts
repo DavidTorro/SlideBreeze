@@ -2,6 +2,7 @@ import { bindAddress, startPosition } from "./address.ts";
 import type { Deck, SlideSource } from "./deck.ts";
 import { bindKeyboard, type KeyAction, toggleFullscreen } from "./keyboard.ts";
 import { createNavigator, type Navigator } from "./navigator.ts";
+import { createOverview } from "./overview.ts";
 import { bindPointer } from "./pointer.ts";
 import { collectSteps } from "./steps.ts";
 
@@ -29,19 +30,33 @@ export function startPlayer(deck: Deck, _options: PlayerOptions = {}): Player {
   const steps = deck.slides.map((container) => collectSteps(container).levels.length);
   const navigator = createNavigator(deck, startPosition(win, steps));
 
+  const overview = createOverview(deck, navigator);
+
   const onKey = (action: KeyAction): boolean => {
     switch (action) {
       case "next":
-        navigator.next();
+        if (!overview.move("right")) navigator.next();
         return true;
       case "previous":
-        navigator.previous();
+        if (!overview.move("left")) navigator.previous();
+        return true;
+      case "up":
+        return overview.move("up");
+      case "down":
+        return overview.move("down");
+      case "enter":
+        return overview.choose();
+      case "overview":
+        if (overview.isOpen) overview.close();
+        else overview.open();
+        return true;
+      case "close":
+        if (!overview.isOpen) return false;
+        overview.close();
         return true;
       case "fullscreen":
         toggleFullscreen(doc);
         return true;
-      default:
-        return false;
     }
   };
   const cleanups = [
@@ -50,8 +65,9 @@ export function startPlayer(deck: Deck, _options: PlayerOptions = {}): Player {
     bindPointer(
       win,
       (action) => navigator[action](),
-      () => false,
+      () => overview.isOpen,
     ),
+    () => overview.close(),
   ];
 
   return {
