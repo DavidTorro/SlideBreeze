@@ -1,0 +1,681 @@
+# SlideBreeze
+
+> **Framework open source para crear presentaciones web visuales, animadas y portables con ayuda de agentes de IA.**
+>
+> **Dominio:** [slidebreeze.com](https://slidebreeze.com) (adquirido por el fundador).
+> **Estado:** especificación — todavía sin implementación.
+> **Versión del documento:** 0.2 · 5 de diciembre de 2026.
+
+---
+
+## 1. Resumen del proyecto
+
+**SlideBreeze** es un **framework**, no una aplicación tradicional, un _skill_ ni un servidor MCP. Permite que agentes de programación como **Claude Code** y **Codex** creen, modifiquen y empaqueten presentaciones web de alta calidad a partir de instrucciones en lenguaje natural y, cuando estén disponibles, fuentes como PDF, páginas web o documentos.
+
+La premisa: **la IA diseña y genera; SlideBreeze aporta la estructura, el motor, las convenciones y las herramientas para ver, comprobar, empaquetar y exportar.**
+
+El resultado final es **un único archivo HTML autocontenido** que se abre con doble clic en cualquier ordenador, sin internet y sin instalar nada. También se puede exportar a **PDF** o subir a cualquier hosting como web estática.
+
+### Propuesta de valor
+
+- **Diseño con libertad:** presentaciones únicas, no una colección rígida de plantillas.
+- **Animación como parte del sistema:** pasos, entradas y transiciones coherentes con una sola palabra.
+- **Textos editables por cualquiera:** el contenido vive en archivos YAML separados del diseño.
+- **Editable por diapositiva:** cambios locales sin regenerar el proyecto y con menos consumo de contexto.
+- **La IA comprueba su propio trabajo:** `check` hace capturas y mide errores visuales.
+- **Distribución trivial:** un solo archivo HTML para enviar por email, copiar a un USB o subir a una web.
+- **Open source:** licencia MIT, extensible y documentado en inglés y español.
+
+## 2. Qué es y qué no es
+
+| SlideBreeze **sí es**                                  | SlideBreeze **no es**                                      |
+| ------------------------------------------------------ | ---------------------------------------------------------- |
+| Un framework y motor para presentaciones web           | Un editor visual tipo PowerPoint                           |
+| Una base técnica que los agentes pueden utilizar       | Un _skill_ obligatorio o dependiente de un agente concreto |
+| Un formato de proyecto y una biblioteca de capacidades | Un MCP obligatorio                                         |
+| Un sistema de comprobación, empaquetado y exportación  | Una plataforma SaaS                                        |
+| Una forma de generar presentaciones distintas          | Un generador que impone una única plantilla                |
+
+**Distinción fundamental:** la generación inteligente vive en el agente que escribe los archivos del proyecto. SlideBreeze no incorpora un modelo de IA propio.
+
+## 3. Público y escenarios
+
+### Público inicial
+
+- Personas que encargan presentaciones a Claude Code o Codex.
+- Desarrolladores que quieren presentaciones HTML de nivel profesional.
+- Estudiantes, docentes, ponentes y equipos técnicos que necesitan resultados cuidados sin maquetar a mano.
+- Personas no técnicas que solo retocan textos de una presentación ya creada.
+
+### Escenarios representativos
+
+1. «Crea una presentación de 12 diapositivas sobre el proyecto a partir de este PDF, con estética editorial y transiciones suaves».
+2. «Convierte esta URL y estas notas en una exposición de 10 minutos».
+3. «Rediseña solo la diapositiva 4; no toques las demás».
+4. «Añade un gráfico animado a la diapositiva 7».
+5. Una persona no técnica corrige una cifra y un título directamente en el `text.yaml`.
+6. «Genera el HTML para enviarlo por email y un PDF con mis notas para ensayar».
+
+## 4. Principios de diseño
+
+1. **El contenido manda:** narración y jerarquía antes que efectos ornamentales.
+2. **Libertad visual por diapositiva:** composiciones distintas dentro de un sistema coherente.
+3. **Convenciones legibles para la IA:** estructura predecible, archivos pequeños y contratos claros.
+4. **Edición localizada:** una carpeta por diapositiva; contenido y diseño separados.
+5. **Se ve igual en todas partes:** lienzo fijo, fuentes incluidas, mismo resultado en portátil, proyector y PDF.
+6. **Portable y offline:** el archivo final no depende de internet ni de nada instalado.
+7. **Accesibilidad y degradación elegante:** movimiento reducido cuando se pide y contenido legible sin animaciones.
+8. **Mínima fricción para quien presenta:** abrir, avanzar, retroceder y cerrar.
+9. **Verificable:** todo lo que la IA hace se puede comprobar con una herramienta, no solo suponer.
+
+## 5. Experiencia de uso
+
+### 5.1 Creación mediante un agente
+
+1. El usuario da una instrucción y, opcionalmente, materiales de referencia.
+2. El agente analiza fuentes, organiza la historia y decide el lenguaje visual.
+3. El agente crea el proyecto (`pnpm create slidebreeze`) y añade diapositivas.
+4. El agente ejecuta `validate` y `check`, mira las capturas y corrige hasta que todo sale en verde.
+5. El usuario pide cambios concretos («cambia el diseño de la 3»).
+6. El agente modifica únicamente los archivos de esa diapositiva y vuelve a comprobarla.
+7. Se genera el HTML único y, si se quiere, el PDF.
+
+**Aclaración:** la lectura de PDFs y URLs la realiza el agente. El motor no implementa OCR, extracción web ni generación de contenido.
+
+### 5.2 Edición de textos por personas no técnicas
+
+- Los textos, rutas de imagen y notas viven en `text.yaml`, uno por diapositiva.
+- Se edita con cualquier editor de texto; admite **negrita** y _cursiva_ sencillas.
+- Tras editar, se regenera el HTML (con `slidebreeze dev` abierto se actualiza solo, o se le pide a la IA).
+- El HTML final nunca se edita a mano.
+
+### 5.3 Reproducción
+
+- Se abre el archivo HTML con doble clic en cualquier navegador moderno.
+- Se navega con teclado, clic, gestos táctiles o un mando de presentación.
+- No hay instalación, servidor ni proceso que cerrar: es un archivo.
+
+### 5.4 Publicación online
+
+El mismo archivo HTML puede subirse a cualquier hosting estático. El hosting **no** es requisito.
+
+## 6. Decisiones técnicas
+
+| Área                      | Decisión                                                                      |
+| ------------------------- | ----------------------------------------------------------------------------- |
+| Lenguaje                  | **TypeScript**                                                                |
+| Renderizado               | **HTML y CSS** sobre un lienzo fijo de 1920×1080                              |
+| Sintaxis de diapositivas  | **TSX con un runtime JSX propio que genera DOM**, sin React                   |
+| Contenido                 | **YAML** por diapositiva (`text.yaml`)                                        |
+| Estilos                   | **Tailwind v4** de serie + tema en `presentation.json` + CSS aislado opcional |
+| Animaciones               | **Web Animations API (WAAPI)**                                                |
+| Desarrollo y build        | **Vite**                                                                      |
+| Formato de salida         | **Un único HTML autocontenido** + PDF                                         |
+| Comprobación visual y PDF | **Playwright + Chromium** (solo al construir, nunca en el archivo final)      |
+| CLI                       | **Node.js / TypeScript**                                                      |
+| Plataforma                | **Windows, macOS y Linux**                                                    |
+| Idioma                    | Código en inglés; documentación en inglés y español                           |
+| Licencia                  | **MIT**                                                                       |
+
+## 7. El proyecto de una presentación
+
+### 7.1 Estructura
+
+```text
+mi-presentacion/
+├── presentation.json        ← orden, tema y datos generales
+├── slides/
+│   ├── 01-intro/
+│   │   ├── slide.tsx        ← diseño (lo escribe la IA)
+│   │   ├── text.yaml        ← textos, imágenes y notas (lo edita cualquiera)
+│   │   ├── style.css        ← opcional, aislado a esta slide
+│   │   └── images/          ← opcional
+│   └── 02-datos/
+│       └── ...
+├── styles/
+│   └── global.css           ← opcional, piezas compartidas
+├── assets/
+│   └── fonts/               ← opcional, fuentes propias
+├── AGENTS.md                ← instrucciones para la IA que hace la presentación
+└── output/                  ← todo lo generado (no se edita)
+    ├── mi-presentacion.html
+    └── pdf/
+        ├── mi-presentacion.pdf
+        ├── mi-presentacion-pasos.pdf
+        └── mi-presentacion-notas.pdf
+```
+
+- **`slide.tsx` y `text.yaml` siempre existen**; `style.css` e `images/` solo si hacen falta.
+- **El orden lo decide `presentation.json`**, no el nombre de las carpetas.
+- **`output/`** se puede borrar y regenerar en cualquier momento; se ignora en git.
+- Las capturas de `check` se guardan aparte, en la carpeta oculta `.slidebreeze/check/`.
+
+### 7.2 `presentation.json`
+
+```json
+{
+  "$schema": "./node_modules/slidebreeze/schema/presentation.schema.json",
+  "id": "demo-slidebreeze",
+  "title": "Una nueva forma de presentar",
+  "lang": "es",
+  "theme": {
+    "colors": { "bg": "#14141F", "text": "#F1EFE8", "accent": "#5DCAA5", "muted": "#B4B2A9" },
+    "fonts": { "heading": "Fraunces", "body": "Inter" },
+    "letterbox": "#0B0B12"
+  },
+  "transition": "fade",
+  "slides": [
+    { "id": "intro", "dir": "slides/01-intro", "section": "Apertura" },
+    { "id": "datos", "dir": "slides/02-datos", "section": "Contexto", "transition": "zoom" }
+  ]
+}
+```
+
+- `lang` decide el formato de números de `count` y el idioma del documento.
+- `theme.letterbox` es opcional (ver §9).
+- `transition` es la transición por defecto; cada slide puede tener la suya.
+- `section` agrupa diapositivas en la vista general.
+- El esquema se define con Zod y se publica como JSON Schema para autocompletado en el editor.
+
+### 7.3 Identidad y estabilidad
+
+- Cada diapositiva tiene un **ID estable**.
+- Se pueden reordenar, cambiar y añadir diapositivas sin reescribir las restantes.
+
+## 8. Escribir una diapositiva
+
+### 8.1 `text.yaml`
+
+```yaml
+title: Presentamos **SlideBreeze**
+subtitle: Slides que *respiran*
+points:
+  - Diseño libre
+  - Animación integrada
+  - Un solo archivo HTML
+photo: images/hero.jpg
+notes: |
+  Saludar y explicar en 30 segundos de qué va.
+```
+
+### 8.2 `slide.tsx`
+
+```tsx
+import { defineSlide } from "slidebreeze";
+
+export default defineSlide(({ text }) => (
+  <section class="grid grid-cols-[1.3fr_1fr] gap-24 p-32 bg-bg text-text">
+    <div>
+      <h1 animate="fade-up" class="font-heading text-8xl">
+        {text.title}
+      </h1>
+      <p class="text-muted">{text.subtitle}</p>
+      <ul stagger={80}>
+        {text.points.map((p, i) => (
+          <li step={i + 1} animate="fade-up">
+            {p}
+          </li>
+        ))}
+      </ul>
+    </div>
+    <img step={3} src={text.photo} alt="" />
+  </section>
+));
+```
+
+### 8.3 Reglas
+
+- El framework lee el `text.yaml` de la carpeta y lo pasa a la slide como `text`.
+- `**negrita**` y `*cursiva*` del YAML se convierten solas al colocar el valor en JSX.
+- Las listas del YAML llegan como listas.
+- Las rutas de imagen se resuelven desde la carpeta de la slide y se incrustan en el HTML final.
+- Se escribe `class`, no `className`.
+- `defineSlide` da tipado: el editor y `validate` saben qué textos existen.
+- Si el diseño usa un texto que no está en el YAML, `validate` da error indicando archivo y clave.
+- `notes` son las notas del ponente: no se pintan en la slide.
+
+## 9. Lienzo y escalado
+
+- Cada diapositiva se diseña **para un lienzo fijo de 1920×1080 píxeles**.
+- El framework escala el lienzo entero para que quepa en la ventana, lo centra y recalcula al cambiar el tamaño. El texto no se recoloca: lo que se ve al preparar es lo que verá el público.
+- Dentro de la slide se mide en píxeles normales. **No se usan unidades relativas a la ventana** (`vw`, `vh`) ni _media queries_; `validate` avisa si aparecen.
+- **Bandas (_letterbox_):** el espacio sobrante se rellena con un color derivado automáticamente de `theme.colors.bg` (mismo tono, algo más oscuro y apagado). Se puede fijar con `theme.letterbox`. Un único color para toda la presentación.
+- Formato único en la v0.1: **16:9**.
+- Se recomienda que las imágenes tengan algo más de resolución de la que ocupan, para verse nítidas en pantallas 4K.
+
+## 10. Pasos y navegación
+
+### 10.1 Pasos
+
+- Un elemento con `step={n}` aparece al pulsar «siguiente». Sin `step`, se ve desde que entra la slide.
+- Elementos con el mismo número aparecen a la vez.
+- «Siguiente» revela el próximo paso; cuando no quedan, pasa a la siguiente slide.
+- «Anterior» deshace pasos; **al volver a una slide anterior, aparece completa**.
+
+### 10.2 Controles
+
+| Acción                   | Teclado           | Otros                                                       |
+| ------------------------ | ----------------- | ----------------------------------------------------------- |
+| Siguiente (paso o slide) | →                 | Clic en la mitad derecha · deslizar a la izquierda en móvil |
+| Anterior                 | ←                 | Clic en la mitad izquierda · deslizar a la derecha          |
+| Pantalla completa        | F                 | —                                                           |
+| Vista general            | H (abre y cierra) | Esc para cerrar · clic en una slide para ir a ella          |
+
+- **Sin anunciar:** AvPág / RePág también funcionan, para los mandos de presentación.
+- Los clics sobre elementos interactivos (enlaces, vídeo, botones) no navegan.
+- La dirección (`#/3/2` = slide 3, paso 2) guarda la posición al recargar o al compartir un enlace, también abriendo el archivo sin conexión.
+- Sin botones en pantalla que tapen el diseño; barra de progreso fina opcional.
+
+## 11. Animaciones
+
+### 11.1 Tres niveles
+
+1. **Catálogo con nombre:** `animate="fade-up"`. `animate` dice **cómo** aparece; `step` dice **cuándo** (sin `step`, al entrar la slide).
+   - Básicas: `fade`, `fade-up`, `fade-down`, `fade-left`, `fade-right`, `zoom`, `blur`, `pop`.
+   - Especiales: `draw`, `count`, `grow` (ver 11.2).
+   - `stagger={ms}` en un elemento hace que sus hijos entren uno tras otro.
+2. **Transiciones entre slides:** en `presentation.json`, por defecto y por slide: `none`, `fade` (por defecto), `slide`, `zoom`.
+3. **A medida:** `animate={{ from: { opacity: 0, rotate: -8, scale: 1.2 }, duration: 800 }}`.
+
+### 11.2 Especiales para datos
+
+- **`draw`:** dibuja trazos SVG del principio al final. En un `<svg>`, dibuja todos sus trazos (combinable con `stagger`).
+- **`count`:** un número sube desde 0 hasta su valor. El número vive en el `text.yaml` escrito tal como debe verse (`"+12.500"`, `"4,8"`, `"98 %"`); se respetan prefijo, sufijo y decimales, con el formato del `lang`. Los dígitos tienen ancho fijo y se reserva el ancho final para que nada se mueva. Si el valor no se entiende, se muestra sin animar y `validate` avisa.
+- **`grow`:** barras que crecen desde su base.
+
+### 11.3 Comportamiento automático
+
+- Sobrias por defecto: duraciones cortas (~500 ms) y una curva de aceleración común.
+- Si se navega rápido, la animación en curso salta a su final; nunca se acumulan.
+- Con `prefers-reduced-motion`, todo pasa a un fundido breve.
+- Al volver atrás y en el PDF no se anima: se ve el estado final.
+- Solo se animan propiedades baratas (`transform`, `opacity`, `filter`).
+
+## 12. Estilos
+
+- **Tema** en `presentation.json` (`theme.colors`, `theme.fonts`): se convierte en variables CSS (`--color-accent`, `--font-heading`…) y en clases de Tailwind (`text-accent`, `bg-bg`, `font-heading`…). Cambiarlo en un sitio cambia todas las slides.
+- **Tailwind v4 de serie**, con dos ajustes: sin prefijos de pantalla (`md:`, `lg:` desactivados y vigilados por `validate`) y escala de tamaños y espacios pensada para el lienzo de 1920 px. Solo se incluye el CSS de las clases usadas.
+- **`styles/global.css`** (opcional) para piezas compartidas.
+- **`style.css` por slide** (opcional): CSS normal que el build aísla automáticamente a su slide, prefijando cada regla. Para lo que Tailwind no cubre bien.
+- Una slide no puede tocar `body`, `html` ni `:root`; `validate` lo impide.
+- `validate` sugiere mover al tema los colores escritos a mano repetidos en varias slides (aviso).
+- El framework incluye una base mínima (márgenes a cero, tamaños de título razonables a 1920 px).
+
+### 12.1 Tipografías
+
+- Se incrustan en el HTML final.
+- En el tema basta el nombre: el build la descarga una vez de Google Fonts y la guarda en el proyecto. Fuentes propias en `assets/fonts/`.
+- Solo fuentes con licencia libre.
+- Nunca se usa la fuente del sistema por defecto (cambia entre ordenadores); si el tema no indica nada, se usa una fuente por defecto incluida.
+
+## 13. Build a un solo HTML
+
+`slidebreeze build` genera `output/<nombre>.html`:
+
+1. Lee `presentation.json`.
+2. Compila cada `slide.tsx`, lee su `text.yaml` y aísla su `style.css`.
+3. Genera el CSS de Tailwind con las clases usadas.
+4. Optimiza imágenes (tamaño máximo nítido en 4K, formato ligero tipo WebP).
+5. Recorta las fuentes a los rangos de caracteres de los idiomas usados.
+6. Incrusta todo: código, estilos, imágenes y fuentes.
+
+Reglas:
+
+- **Nada de internet:** los recursos remotos se descargan e incrustan; si no se pueden descargar, el build falla.
+- **Aviso por tamaño** a partir de 25 MB, con desglose de lo que más pesa (no bloquea).
+- El vídeo se permite, con aviso si es largo; se recomiendan clips cortos en bucle.
+- En el HTML solo viaja el runtime (escalado, navegación, animaciones); las herramientas de build nunca acaban en el archivo.
+
+## 14. CLI
+
+| Comando                          | Qué hace                                                                    |
+| -------------------------------- | --------------------------------------------------------------------------- |
+| `pnpm create slidebreeze`        | Crea un proyecto con slide de ejemplo, tema, Tailwind y AGENTS.md           |
+| `slidebreeze dev`                | Previsualización con recarga al guardar; errores sobre la propia slide      |
+| `slidebreeze add slide <nombre>` | Crea la carpeta con `slide.tsx` y `text.yaml` base y la añade al manifiesto |
+| `slidebreeze validate`           | Revisión estática, sin navegador (~1 s)                                     |
+| `slidebreeze check`              | Renderiza cada slide en cada paso, hace capturas y mide problemas visuales  |
+| `slidebreeze build`              | Genera el HTML único                                                        |
+| `slidebreeze pdf`                | Genera el PDF                                                               |
+
+### 14.1 `validate`
+
+Esquema del manifiesto, IDs únicos, rutas, claves de YAML frente a las usadas en el diseño, imágenes inexistentes, `vw`/`vh`, prefijos de pantalla de Tailwind, enlaces externos, selectores globales en `style.css`, números de `count` no interpretables.
+
+### 14.2 `check`
+
+- Abre la presentación en Chromium sin interfaz, pinta cada slide en cada paso y guarda capturas en `.slidebreeze/check/<slide>@<paso>.png`.
+- Detecta: texto que se sale de su caja o del lienzo, contraste insuficiente, imágenes que no cargan, errores de consola.
+- Cada problema indica archivo, clave del YAML si aplica y una pista de solución.
+- `--slide <id>` comprueba una sola slide; `--json` da salida para agentes (por defecto, texto legible con colores).
+- Los errores terminan con código de salida distinto de cero; los avisos no.
+- **Bucle de autocorrección:** el agente escribe → `validate` → `check` → lee el informe y mira las capturas → corrige → repite.
+- La primera ejecución de `check` o `pdf` descarga Chromium (~150 MB). `dev` y `build` no lo necesitan.
+
+## 15. Exportación PDF
+
+- `slidebreeze pdf` imprime el HTML con Chromium en un modo de impresión y genera `output/pdf/<nombre>.pdf`.
+- **PDF vectorial por defecto:** texto seleccionable y buscable, nítido con zoom, ligero, enlaces que funcionan y fuentes incrustadas.
+- Cada slide en su **estado final**, en página 16:9 sin bandas.
+- Opciones:
+  - `--steps`: una página por paso → `<nombre>-pasos.pdf`.
+  - `--notes`: A4 vertical con la slide arriba y las notas debajo → `<nombre>-notas.pdf`.
+  - `--slides 1-5`: solo un rango.
+  - `--raster`: PDF a partir de capturas, como plan B para efectos que no se imprimen bien.
+- Vídeo → imagen de portada o primer fotograma. `draw`, `count` y `grow` → estado final.
+- El HTML final incluye estilos de impresión: **Ctrl+P / Cmd+P** produce un PDF razonable sin herramientas (óptimo en Chrome y Edge).
+
+## 16. Guía para agentes de IA
+
+Cada proyecto creado con `pnpm create slidebreeze` incluye un `AGENTS.md` orientado a la IA que hace presentaciones: breve, concreto y con la referencia de la API.
+
+### Comportamiento recomendado
+
+1. Leer `presentation.json`, el `AGENTS.md` y la referencia de API.
+2. Inspeccionar el contenido fuente relevante.
+3. Plantear una narrativa y una dirección visual.
+4. Crear una composición distinta por diapositiva, evitando repetición mecánica.
+5. Poner todo el texto en `text.yaml`; nunca texto suelto en `slide.tsx`.
+6. Usar Tailwind y el tema; `style.css` solo si hace falta.
+7. Pasar `validate` y `check`, revisar las capturas y corregir.
+8. Ante una edición puntual, tocar solo la slide afectada y comprobarla con `check --slide`.
+9. No añadir dependencias por capricho ni recursos de licencia dudosa.
+10. No presentar como disponibles capacidades que no existen.
+
+### Ejemplo de prompt
+
+```text
+Crea una presentación con SlideBreeze sobre [TEMA], basada en [FUENTES].
+
+Objetivo: [informar / convencer / enseñar].
+Audiencia: [TIPO DE PÚBLICO].
+Duración: [MINUTOS].
+Tono y estética: [REFERENCIAS VISUALES].
+
+Requisitos:
+- Diseña una narrativa clara, no una sucesión de párrafos.
+- Usa composiciones visuales distintas y consistentes entre sí.
+- Introduce animaciones donde mejoren la comprensión.
+- Emplea imágenes y gráficos pertinentes, con recursos locales.
+- Pasa validate y check hasta que todo salga en verde.
+- Genera el HTML final y el PDF.
+```
+
+### Edición quirúrgica
+
+```text
+En SlideBreeze, cambia únicamente la diapositiva con ID "datos":
+quiero una comparación visual en dos columnas y una animación de entrada.
+No modifiques la narrativa, el tema global ni las demás diapositivas.
+Comprueba el resultado con check --slide datos.
+```
+
+## 17. Diseño visual y consistencia
+
+El framework debe facilitar:
+
+- Tipografía jerárquica, márgenes deliberados y contraste suficiente.
+- Paletas configurables, incluidos tonos no puros.
+- Composiciones editoriales, visualización de datos, imágenes inmersivas y diagramas.
+- Secciones con identidad reconocible.
+- Cuadrículas y herramientas de alineación, sin imponer un layout fijo.
+- Animaciones sobrias por defecto y más expresivas cuando el propósito lo justifique.
+
+### Recursos gráficos
+
+- Iconos de una librería abierta (Lucide o Iconify, por decidir), incrustando solo los usados.
+- SVG nativos y elementos HTML/CSS.
+- Fotografías e ilustraciones propias o con licencia compatible, con atribución cuando proceda.
+- Gráficos con SVG o Canvas, sin dependencia obligatoria de una librería concreta.
+
+**No objetivo:** ofrecer cientos de plantillas prediseñadas. Se prioriza un motor flexible y algunos ejemplos excelentes.
+
+## 18. Accesibilidad
+
+Mínimos para la v0.1:
+
+- Navegación por teclado.
+- Foco visible en controles interactivos.
+- Semántica HTML adecuada y un título por diapositiva.
+- Texto alternativo en imágenes informativas.
+- Respeto de `prefers-reduced-motion`.
+- Contraste suficiente (vigilado por `check`).
+- Sin trampas de foco ni animaciones que bloqueen el contenido.
+
+**Mejora posterior:** modo ponente accesible y formatos alternativos de exportación.
+
+## 19. Seguridad, licencias y privacidad
+
+- El archivo final no hace ninguna petición a internet.
+- Ninguna subida automática del contenido de una presentación.
+- Recursos descargados durante el build tratados como no confiables.
+- Rutas del manifiesto y del YAML validadas para impedir acceso fuera del proyecto.
+- Contenido de terceros usado conforme a su licencia; solo fuentes con licencia libre.
+- No ejecutar código procedente de un PDF o URL sin revisión.
+- Dependencias fijadas y analizadas en CI.
+- **Sin telemetría.**
+- La compra del dominio `slidebreeze.com` **no garantiza disponibilidad de marca**: revisar OEPM, EUIPO y otras jurisdicciones antes de un lanzamiento comercial relevante. La licencia MIT cubre el código, no el nombre ni el logo.
+
+## 20. Testing y calidad
+
+### Pruebas automatizadas (Vitest)
+
+- Esquema de `presentation.json`, IDs duplicados y rutas inexistentes.
+- Lectura del YAML, texto enriquecido y formato de `count`.
+- Cálculo del escalado y del color de las bandas.
+- Navegación en ambos sentidos, pasos, vista general y secciones.
+- Limpieza de animaciones al cambiar de slide.
+
+### Pruebas visuales (Playwright)
+
+- Capturas de referencia de la demo, comparadas en cada cambio.
+- Distintos tamaños de ventana sobre el lienzo 16:9.
+- Desbordamientos y texto ilegible (el propio `check` sobre la demo).
+- Reproducción sin red del HTML final.
+- Movimiento reducido.
+- PDF con el número correcto de páginas.
+
+### Integración continua
+
+GitHub Actions: formato y errores (Biome), tipos, pruebas y build de la demo en Windows, macOS y Linux.
+
+## 21. Repositorio del framework
+
+```text
+slidebreeze/
+├── packages/
+│   ├── slidebreeze/             ← el paquete que se instala
+│   │   └── src/
+│   │       ├── runtime/         ← lo que viaja en el HTML: JSX→DOM, escalado, navegación, animaciones
+│   │       ├── build/           ← YAML, Tailwind, imágenes, fuentes, empaquetado
+│   │       ├── check/           ← capturas y mediciones con Chromium
+│   │       ├── pdf/
+│   │       ├── schema/          ← esquema de presentation.json (Zod)
+│   │       └── cli/
+│   └── create-slidebreeze/      ← pnpm create slidebreeze
+├── templates/default/           ← lo que copia create (incluye su AGENTS.md)
+├── examples/showcase/           ← la demo de 5 slides
+├── docs/
+│   ├── en/
+│   ├── es/
+│   └── spec/                    ← este documento
+├── odd/tasks/                   ← documentos de feature (ver §22)
+├── AGENTS.md                    ← contexto para la IA que programa SlideBreeze
+└── CLAUDE.md                    ← importa AGENTS.md y añade lo propio de Claude
+```
+
+- **Un paquete principal** (`slidebreeze`) más el de creación (`create-slidebreeze`), publicados siempre con el mismo número de versión.
+- Plantilla y demo viven en el repo: cada cambio se prueba contra ellas.
+- Los comandos de la documentación se escriben con **pnpm**. Quien use SlideBreeze puede instalarlo con cualquier gestor.
+
+### Herramientas
+
+| Herramienta                          | Uso                                                                 |
+| ------------------------------------ | ------------------------------------------------------------------- |
+| pnpm                                 | Gestor del monorepo y de publicación                                |
+| TypeScript · Node 22+                | Lenguaje y versión mínima                                           |
+| Vite                                 | Modo `dev` y empaquetado de slides                                  |
+| Tailwind v4                          | Estilos                                                             |
+| Zod                                  | Esquema de `presentation.json`, errores de `validate` y JSON Schema |
+| cac                                  | Lectura de argumentos de la CLI                                     |
+| yaml · sharp · recortador de fuentes | Contenido, imágenes y fuentes                                       |
+| Playwright                           | `check`, `pdf` y pruebas visuales                                   |
+| tsdown                               | Preparar el código del framework para publicarlo                    |
+| Vitest                               | Pruebas automáticas                                                 |
+| Biome                                | Formato y errores típicos                                           |
+| Changesets                           | Versiones y lista de cambios                                        |
+| GitHub Actions                       | Integración continua                                                |
+
+### Archivos de proyecto open source
+
+`README.md` y `README.es.md`, `LICENSE` (MIT), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, configuración (`package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `biome.json`, `.changeset/`, `.node-version`, `.gitignore`, `.gitattributes`, `.editorconfig`) y `.github/` (flujos de CI y publicación, plantillas de issues y pull requests, `CODEOWNERS`, `dependabot.yml`). Cada paquete incluye su propio `README.md` y `LICENSE`. Los archivos de comunidad, en inglés; README y documentación, en inglés y español.
+
+## 22. Método de trabajo: ODD
+
+El desarrollo con agentes sigue **ODD (Organic Driven Development)**: el proceso crece con el riesgo del cambio, no por costumbre. Las reglas operativas viven en `AGENTS.md`; aquí se fija lo esencial.
+
+- **Pequeño:** se entiende y podría retomarse solo con la petición y el diff → se hace directamente, sin documentos.
+- **Grande:** varias sesiones, riesgo o requisitos que no sobrevivirían a un resumen del contexto → antes de programar se crea **un único documento** `odd/tasks/<feature>.md` con:
+  - **Specs:** S1, S2… con las palabras literales del usuario y criterios de aceptación.
+  - **Tasks:** una línea por tarea, con los S# que cubre y su commit.
+  - **Log:** L1 es la petición original; los cambios se añaden como entradas nuevas.
+- **Siempre grande en SlideBreeze**, aunque sea una línea:
+  - el formato de `presentation.json` y `text.yaml`;
+  - la API de diapositivas (`defineSlide`, `step`, `animate`, `stagger`…);
+  - la garantía de que el HTML final no usa internet;
+  - la publicación de versiones.
+
+  Estos cambios actualizan también esta especificación en el mismo cambio.
+- **Prueba primero** cuando hay prueba ejecutable (Vitest); lo visual se verifica con capturas de la demo.
+- Commits en trozos revisables (~400 líneas) y un changeset por cada cambio visible.
+- Al cerrar: qué se comprobó, qué falló y cuál es el siguiente paso.
+- Los documentos de feature remiten a secciones de esta especificación en lugar de copiarlas.
+
+## 23. Hoja de ruta
+
+### Preparación A — Contexto y método
+
+- Esta especificación (v0.2) en `docs/spec/`.
+- `AGENTS.md` y `CLAUDE.md` del repositorio.
+- Adaptación de ODD y documentos de feature de la fase 0.
+
+### Preparación B — Repositorio open source
+
+- Archivos de comunidad, licencia y configuración (§21).
+- Ajustes de GitHub: aviso privado de vulnerabilidades, Discussions, protección de la rama principal, temas e imagen social.
+
+### Fase 0 — Prueba de concepto
+
+**Hito: una slide real que se abre con doble clic.**
+
+- Runtime JSX → DOM, `defineSlide` y `text` desde YAML.
+- Lienzo 1920×1080, escalado y bandas.
+- Una carpeta de slide funcionando en `dev`.
+- Build mínimo a un solo HTML.
+
+### Fase 1 — Motor completo
+
+**Hito: la demo de 5 slides.**
+
+- `presentation.json` con Zod, varias slides y secciones.
+- Pasos, controles, dirección con posición y vista general.
+- Animaciones: catálogo, `stagger`, a medida, `draw`/`count`/`grow`, transiciones.
+- Tema, Tailwind ajustado, `style.css` aislado y fuentes.
+
+Demo sugerida: portada editorial con entrada animada · problema con composición asimétrica · datos con métricas y gráfico animados · demostración con escena visual o diagrama · cierre con transición cuidada.
+
+### Fase 2 — Herramientas para la IA
+
+**Hito: una IA crea una presentación sola, solo con la documentación.**
+
+- `pnpm create slidebreeze`, plantilla y su `AGENTS.md`.
+- `dev` con errores sobre la slide y `add slide`.
+- `validate` y `check` con capturas y `--json`.
+- Build completo: imágenes, fuentes, sin internet, aviso de 25 MB.
+
+### Fase 3 — PDF y pulido
+
+**Hito: PDF de la demo sin errores.**
+
+- `pdf` vectorial con `--steps`, `--notes`, `--raster` y `--slides`.
+- Impresión con Ctrl+P desde el HTML.
+- Pruebas visuales en los tres sistemas operativos.
+- Accesibilidad básica y rendimiento.
+
+### Fase 4 — Primera versión pública (v0.1)
+
+**Hito: cualquiera puede ejecutar `pnpm create slidebreeze`.**
+
+- README y guía de contribución pulidos.
+- Changesets y publicación de los dos paquetes.
+- Documentación en inglés y español en slidebreeze.com.
+- Galería con la demo y algún ejemplo más.
+
+### Después de la v0.1
+
+- Modo ponente: notas, temporizador y siguiente slide en otra ventana.
+- «Morph»: un elemento viaja entre dos slides consecutivas.
+- Otros formatos de lienzo (4:3, vertical).
+- Color de bandas por slide, con fundido.
+- Edición de textos desde el navegador.
+
+## 24. Qué significa «terminado» para la v0.1
+
+Una persona o un agente puede:
+
+1. Crear una presentación siguiendo la documentación.
+2. Generar o modificar una sola diapositiva sin tocar las demás.
+3. Editar textos a mano en `text.yaml` y regenerar.
+4. Previsualizarla con `slidebreeze dev`.
+5. Pasar `validate` y `check` en verde.
+6. Reproducir correctamente pasos, animaciones, navegación y vista general.
+7. Generar un único HTML que funciona sin conexión con doble clic.
+8. Exportar un PDF sin errores de contenido.
+
+## 25. Identidad y comunicación
+
+**Nombre:** SlideBreeze
+**Dominio principal:** [slidebreeze.com](https://slidebreeze.com) — adquirido.
+**Categoría:** framework open source de presentaciones HTML animadas.
+**Lema provisional:** _Presentations made effortless._
+
+### Descripción corta (borrador)
+
+> SlideBreeze is an open-source framework for creating expressive, animated web presentations with AI coding agents. Design freely, edit slide by slide, and ship a single HTML file that works anywhere — or export it to PDF.
+
+### Mensaje clave
+
+**No se trata de sustituir PowerPoint por otro editor.** Se trata de dar a las IA y a los desarrolladores un lenguaje, un motor y una forma reproducible de crear presentaciones web excelentes, sin sacrificar la facilidad de uso de quien las recibe.
+
+## 26. Registro de decisiones
+
+### Decidido
+
+- Marca **SlideBreeze**; dominio **slidebreeze.com** adquirido.
+- Proyecto **framework** open source con licencia **MIT**.
+- Los agentes producen archivos; el framework los reproduce, comprueba y exporta.
+- Salida: **un único HTML autocontenido** + PDF; web estática opcional.
+- Lienzo fijo **1920×1080**, escalado con bandas de color derivado del tema.
+- TypeScript, runtime JSX propio sin React, Vite, WAAPI, Tailwind v4, Playwright/Chromium.
+- Una carpeta por slide: `slide.tsx` (diseño) + `text.yaml` (contenido) + `style.css` opcional aislado.
+- API: `defineSlide`, `text`, `step`, `animate`, `stagger`.
+- Controles: →/←, clic por mitades, deslizar, F, H, Esc; AvPág/RePág sin anunciar.
+- Catálogo de animaciones y transiciones de §11.
+- CLI en Node: `create`, `dev`, `add slide`, `validate`, `check`, `build`, `pdf`.
+- Todo lo generado en `output/`; PDF en `output/pdf/`.
+- Monorepo pnpm con dos paquetes publicados con la misma versión.
+- Código en inglés; documentación en inglés y español; comandos documentados con pnpm.
+- Método de trabajo **ODD**.
+
+### Pendiente
+
+- Nombre del titular del copyright en `LICENSE`.
+- Librería de iconos (Lucide o Iconify).
+- Fuente por defecto incluida.
+- Valores concretos de la escala de Tailwind para 1920 px (fase 1).
+- Detalles finos de la API que confirme la prueba de concepto (fase 0).
+- Revisión de marca antes de un lanzamiento comercial relevante.
+
+---
+
+_Este documento fija la visión y sirve como punto de partida para la implementación. Los fragmentos de código son la API prevista; la prueba de concepto de la fase 0 puede ajustar detalles, que se reflejarán aquí._

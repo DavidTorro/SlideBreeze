@@ -1,0 +1,15 @@
+version: 2
+updates:
+  # "npm" is Dependabot's name for the JavaScript ecosystem. It covers npm, yarn and pnpm:
+  # Dependabot sees pnpm-lock.yaml and updates dependencies with pnpm. There is no "pnpm" value.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      dev-dependencies:
+        dependency-type: development
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
