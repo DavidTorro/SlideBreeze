@@ -257,6 +257,9 @@ export default defineSlide<Text>(({ text }) => (
 - El framework escala el lienzo entero para que quepa en la ventana, lo centra y recalcula al cambiar el tamaño. El texto no se recoloca: lo que se ve al preparar es lo que verá el público.
 - Dentro de la slide se mide en píxeles normales. **No se usan unidades relativas a la ventana** (`vw`, `vh`) ni _media queries_; `validate` avisa si aparecen.
 - **Bandas (_letterbox_):** el espacio sobrante se rellena con un color derivado automáticamente de `theme.colors.bg` (mismo tono, algo más oscuro y apagado). Se puede fijar con `theme.letterbox`. Un único color para toda la presentación.
+  - La derivación se hace en OKLCH al construir: luminosidad `L' = max(L × (0,7 + 0,22 × L), 0,12)`, croma `C' = 0,75 × C` y el mismo tono. Los fondos oscuros dan un casi negro con el tono del tema y los claros, una versión algo más apagada. Nunca da negro puro: con fondos casi negros, las bandas quedan un poco más claras que el fondo.
+  - Para derivar, `theme.colors.bg` debe ser un color hexadecimal (`#14141F` o `#FFF`). Con otro formato hay que indicar `theme.letterbox`, que admite cualquier color CSS.
+  - Sin `theme.colors.bg`, el lienzo es blanco y las bandas se derivan del blanco.
 - Formato único en la v0.1: **16:9**.
 - Se recomienda que las imágenes tengan algo más de resolución de la que ocupan, para verse nítidas en pantallas 4K.
 

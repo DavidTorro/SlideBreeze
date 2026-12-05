@@ -32,6 +32,15 @@ describe("vite plugin", () => {
     expect(result?.code).toContain("mountSlide");
   });
 
+  it("mounts the slide inside the scaled canvas, with the theme's band color", async () => {
+    const result = await server.transformRequest("/@slidebreeze/entry");
+    expect(result?.code).toContain("createStage");
+    expect(result?.code).toContain("stage.canvas");
+    // The fixture has no theme: white canvas, bands derived from white.
+    expect(result?.code).toContain('"letterbox":"#E4E4E4"');
+    expect(result?.code).toContain('"bg":"#FFFFFF"');
+  });
+
   it("turns text.yaml into a module with resolved image imports", async () => {
     const result = await server.transformRequest("/slides/01-intro/text.yaml");
     expect(result?.code).toContain('"slides/01-intro/text.yaml"');

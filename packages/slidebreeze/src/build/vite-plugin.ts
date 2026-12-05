@@ -1,6 +1,6 @@
 import { relative, resolve } from "node:path";
 import type { Plugin, ResolvedConfig } from "vite";
-import { type PresentationManifest, readManifest, slideDir } from "./manifest.ts";
+import { type PresentationManifest, readManifest, readStageTheme, slideDir } from "./manifest.ts";
 import { writeTextTypes } from "./text-types.ts";
 import { yamlToModule } from "./yaml-module.ts";
 
@@ -30,18 +30,23 @@ function indexHtml(manifest: PresentationManifest): string {
 `;
 }
 
-/** Code of the dev entry: imports the first slide and its text, mounts it, and hot-updates it. */
+/**
+ * Code of the dev entry: builds the scaled stage, imports the first slide and its text, mounts it
+ * on the canvas, and hot-updates it.
+ */
 function entryCode(manifest: PresentationManifest): string {
   // biome-ignore lint/style/noNonNullAssertion: readManifest guarantees at least one slide.
   const slide = manifest.slides[0]!;
   const dir = slideDir(slide.dir);
   const slideUrl = JSON.stringify(`/${dir}/slide.tsx`);
   const textUrl = JSON.stringify(`/${dir}/text.yaml`);
-  return `import { mountSlide } from "slidebreeze/internal";
+  const stageOptions = JSON.stringify(readStageTheme(manifest));
+  return `import { createStage, mountSlide } from "slidebreeze/internal";
 import * as slideModule from ${slideUrl};
 import textModule from ${textUrl};
 
-const container = document.getElementById("slidebreeze");
+const stage = createStage(document.getElementById("slidebreeze"), ${stageOptions});
+const container = stage.canvas;
 let current = { dir: ${JSON.stringify(dir)}, module: slideModule, text: textModule };
 mountSlide(current, container);
 

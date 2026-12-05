@@ -5,6 +5,8 @@
 import { mount } from "./render.ts";
 import { createText, isSlideDefinition } from "./slide.ts";
 
+export { createStage, type Stage, type StageOptions } from "./canvas.ts";
+
 /** What the Vite plugin turns a `text.yaml` file into. */
 export interface TextModule {
   /** Path of the YAML file relative to the presentation root, used in error messages. */
