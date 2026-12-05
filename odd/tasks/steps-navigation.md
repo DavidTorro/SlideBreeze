@@ -87,7 +87,7 @@ modo ponente con notas (después de la v0.1), PDF por pasos (fase 3).
 - T2 — Aplicar el estado al DOM: visibilidad de pasos sin mover nada, slide visible, eventos para las animaciones. (S1, S2, S8, S9) — commit «Reveal steps in the DOM and announce every navigation change»
 - T3 — Teclado: flechas, AvPág/RePág, F; sin interceptar modificadores ni campos de texto. (S3) — commit «Navigate with the arrow keys, PageUp/PageDown and F for fullscreen»
 - T4 — Clic por mitades y deslizamiento; ignorar elementos interactivos y selecciones de texto. (S3, S4) — commit «Navigate with clicks on either half and with swipes»
-- T5 — Dirección `#/slide/paso`: lectura al abrir, escritura sin historial, cambios a mano, ajuste. (S5) — pending
+- T5 — Dirección `#/slide/paso`: lectura al abrir, escritura sin historial, cambios a mano, ajuste. (S5) — commit «Keep the position in the address as #/slide/step»
 - T6 — Vista general: H/Esc, rejilla por secciones, miniaturas completas, clic, flechas y Enter, foco visible. (S6) — pending
 - T7 — Barra de progreso y campo `progress` en el esquema y su JSON Schema. (S7) — pending
 - T8 — Pruebas de Playwright sobre el HTML final del fixture de varias slides (ampliado con pasos, un enlace y un vídeo): controles, clics, deslizamiento, dirección por `file://` y vista general. (S3–S7) — pending

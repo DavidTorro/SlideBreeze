@@ -48,6 +48,8 @@ afterEach(() => {
   player = undefined;
   document.body.replaceChildren();
   vi.restoreAllMocks();
+  // The player writes the position into the address; start every test without one.
+  history.replaceState(null, "", location.pathname);
 });
 
 describe("startPlayer: controls", () => {

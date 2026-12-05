@@ -1,7 +1,9 @@
+import { bindAddress, startPosition } from "./address.ts";
 import type { Deck, SlideSource } from "./deck.ts";
 import { bindKeyboard, type KeyAction, toggleFullscreen } from "./keyboard.ts";
 import { createNavigator, type Navigator } from "./navigator.ts";
 import { bindPointer } from "./pointer.ts";
+import { collectSteps } from "./steps.ts";
 
 export interface PlayerOptions {
   /** Shows the thin progress bar (`"progress": true` in presentation.json, spec §10.2). */
@@ -24,7 +26,8 @@ export function startPlayer(deck: Deck, _options: PlayerOptions = {}): Player {
   const canvas = deck.slides[0]?.parentElement;
   const doc = canvas?.ownerDocument ?? document;
   const win = doc.defaultView ?? window;
-  const navigator = createNavigator(deck);
+  const steps = deck.slides.map((container) => collectSteps(container).levels.length);
+  const navigator = createNavigator(deck, startPosition(win, steps));
 
   const onKey = (action: KeyAction): boolean => {
     switch (action) {
@@ -42,6 +45,7 @@ export function startPlayer(deck: Deck, _options: PlayerOptions = {}): Player {
     }
   };
   const cleanups = [
+    bindAddress(win, navigator),
     bindKeyboard(win, onKey),
     bindPointer(
       win,
