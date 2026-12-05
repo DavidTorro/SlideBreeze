@@ -1,0 +1,114 @@
+# theme-styles
+
+Fase 1 · Motor completo · Orden: 3 de 5, en paralelo con `steps-navigation` (necesita
+`presentation-schema`; la necesitan `animations` y `showcase-demo`).
+
+El tema de `presentation.json` convertido en variables CSS y clases de Tailwind v4, la escala de
+Tailwind ajustada al lienzo de 1920 px, `style.css` aislado por slide, `styles/global.css`, la fuente
+por defecto incluida e iconos de Lucide. Sustituye al CSS escrito a mano de la fase 0 (variables
+`--color-*` en el lienzo y clases `.font-<rol>` de `build/fonts.ts`).
+
+**Trampa ODD:** añade API de diapositivas (`slidebreeze/icons`, S9) y fija reglas que afectan a las
+presentaciones existentes (escala, variantes desactivadas, restricciones de `style.css` y
+`global.css`). Todo se refleja en `docs/spec/SlideBreeze.md` (§12, §12.1, §17 y §26) en el mismo
+cambio.
+
+**En paralelo con `steps-navigation`:** las dos tocan la entrada generada y el plugin de Vite
+(`build/vite-plugin.ts`). La que se fusione segunda resuelve los conflictos y vuelve a pasar todas las
+pruebas.
+
+## Specs
+
+- **S1 — Tema → variables CSS y clases** (§12). Decisión de la planificación del 2026-12-05 (punto 7).
+  Cada `theme.colors.<nombre>` crea `--color-<nombre>` y todas las clases de color de Tailwind con ese
+  nombre (`text-accent`, `bg-bg`, `border-muted`…); cada `theme.fonts.<rol>` crea `--font-<rol>` y
+  `font-<rol>`. La paleta propia de Tailwind sigue disponible; un nombre del tema que coincide con uno
+  de Tailwind lo sustituye.
+  - Acepta (Playwright): `class="bg-accent text-bg font-heading"` pinta los valores del tema.
+  - Acepta: cambiar `theme.colors.accent` en `presentation.json` con `dev` abierto cambia todas las
+    slides que lo usan, sin reiniciar `dev`.
+- **S2 — Tailwind v4 de serie** (§12, §13 paso 3). Funciona en `dev` y en el build, lee las clases de
+  todos los `slide.tsx` y de `styles/global.css`, y solo genera el CSS de las clases usadas, que va
+  incrustado en el `<style>` del HTML único.
+  - Acepta: una clase que no se usa en ninguna slide no aparece en el HTML final.
+  - Acepta: las pruebas de la fase 0 siguen en verde: HTML sin conexión y capturas de `dev` iguales a
+    las del HTML final.
+  - Dependencias nuevas: `tailwindcss` y `@tailwindcss/vite` (MIT), solo al construir.
+- **S3 — Escala ×2 para 1920 px** (§12, §26). El usuario eligió «Todo ×2» el 2026-12-05. Las clases se
+  llaman igual que en Tailwind y miden el doble: todo lo que Tailwind mide en `rem` (espacios, tamaños
+  de texto, radios, anchos de contenedor) usa 1 rem = 32 px. Regla para el agente: «diseña como una
+  web de 960 px». Los valores escritos a mano (`text-[40px]`) se respetan tal cual.
+  - Acepta (Playwright, tamaños calculados): `text-base` = 32 px, `text-8xl` = 192 px, `p-1` = 8 px,
+    `gap-24` = 192 px.
+  - El mecanismo (raíz del documento a 32 px, o tema de Tailwind en px) se decide en la
+    implementación y se anota en el Log.
+- **S4 — Sin variantes que dependan del equipo** (§9, §12). Las variantes de pantalla (`sm:`, `md:`,
+  `lg:`, `xl:`, `2xl:`) no generan CSS. También se desactiva `dark:`, porque haría que la presentación
+  cambiase según el modo del sistema de quien la abre (§4, principio 5). Se mantienen `motion-safe:`
+  y `motion-reduce:`. El aviso de `validate` es de la fase 2.
+  - Acepta: `md:text-9xl` y `dark:bg-white` en una slide no cambian nada ni generan CSS.
+- **S5 — Base mínima** (§12). Reinicio de Tailwind (márgenes a cero, `box-sizing`), fuente `body` y
+  color `text` en el lienzo, y tamaños razonables para títulos sin clases: `h1` 96 px, `h2` 72 px,
+  `h3` 48 px; texto normal 32 px. Cualquier clase los sustituye.
+  - Acepta (Playwright): un `<h1>` sin clases mide 96 px y un `<p>` sin clases, 32 px.
+- **S6 — `style.css` aislado por slide** (§12). CSS normal y opcional que el build aplica solo a su
+  slide, anteponiendo a cada selector el de su contenedor (`[data-slide="<id>"]`). Los nombres de
+  `@keyframes` también se aíslan para que dos slides no choquen.
+  - Una regla que apunta a `html`, `body` o `:root` es un error en `dev` y en el build, con archivo y
+    línea (§12).
+  - Las reglas de la slide ganan a las clases de Tailwind del mismo elemento (el prefijo les da más
+    especificidad); se documenta.
+  - Acepta (Playwright): dos slides con una regla `.card` distinta en su `style.css` no se afectan.
+  - Acepta (Vitest): `body { color: red }` en un `style.css` da error con archivo y línea.
+  - Si hace falta una dependencia para reescribir selectores, con licencia compatible con MIT; anotar
+    la elección en el Log.
+- **S7 — `styles/global.css`** (§12). Opcional, para piezas compartidas. Se procesa con Tailwind, así
+  que puede definir componentes con `@apply` y `@utility`, y se aplica dentro del lienzo.
+  - Como el `style.css` de una slide, no puede tocar `html`, `body` ni `:root`.
+  - `@theme` en `global.css` es un error que pide llevar el valor a `presentation.json`: el tema vive
+    en un solo sitio (§12).
+  - Acepta: una clase `.badge` definida con `@apply` en `global.css` funciona en dos slides.
+- **S8 — Fuente por defecto: Inter** (§12.1, §26). El usuario eligió Inter el 2026-12-05. Va dentro del
+  paquete, con su licencia OFL, en los pesos 400, 600 y 700 y la cursiva 400. Si el tema no tiene
+  `fonts.body`, el lienzo usa Inter; los demás roles solo existen si el tema los define.
+  - Acepta (Playwright): una presentación sin `theme.fonts` se ve en Inter en `dev` y en el HTML
+    final, sin peticiones de red (`document.fonts.load()`, por el hallazgo de la fase 0).
+  - Recortar la fuente a los caracteres usados y descargar fuentes de Google Fonts siguen en la fase 2
+    (§12.1, §13).
+- **S9 — Iconos de Lucide** (§17, §26). El usuario eligió Lucide el 2026-12-05. Se importan por nombre:
+  `import { ArrowRight } from "slidebreeze/icons"` y `<ArrowRight class="size-12 text-accent" />`.
+  - Dibujan un `<svg>` en línea con el trazo en `currentColor`, así que toman el color del texto.
+  - Son decorativos por defecto (`aria-hidden`); con `aria-label` pasan a ser informativos (§18).
+  - Solo los iconos importados llegan al HTML final.
+  - Acepta: el editor autocompleta los nombres; el HTML de una slide con un icono no contiene los
+    datos de otro que no se usa.
+  - Dependencia nueva: `lucide` (ISC). Si sus datos tienen que viajar en el HTML, la prueba de
+    frontera del runtime se adapta para permitir solo eso; anotar la decisión en el Log.
+
+Fuera de alcance: avisos de `validate` (variantes, colores repetidos, `vw`/`vh`; fase 2), descarga de
+fuentes de Google Fonts y recorte de fuentes (fase 2), estilos de impresión (fase 3).
+
+## Tasks
+
+- T1 — Tailwind v4 en `dev` y en el build, solo clases usadas e incrustado; pruebas de la fase 0 en verde. (S2) — pending
+- T2 — Tema → `@theme`: colores y fuentes como variables y clases; retirar el CSS a mano de la fase 0. (S1) — pending
+- T3 — Escala ×2, variantes de pantalla y `dark:` desactivadas; medidas en Playwright. (S3, S4) — pending
+- T4 — Base mínima: reinicio, fuente y color del lienzo, tamaños de `h1`–`h3` y texto. (S5) — pending
+- T5 — `style.css` aislado por slide: prefijo, `@keyframes`, error por `html`/`body`/`:root`. (S6) — pending
+- T6 — `styles/global.css` procesado con Tailwind, dentro del lienzo, con sus restricciones. (S7) — pending
+- T7 — Inter incluida en el paquete con su licencia, como fuente por defecto. (S8) — pending
+- T8 — `slidebreeze/icons` con Lucide: importación por nombre, solo los usados, accesibilidad. (S9) — pending
+- T9 — Especificación §12, §12.1, §17 y §26 (fuente, escala e iconos pasan a «Decidido») y changeset. (S1–S9) — pending
+
+## Log
+
+- L1 — 2026-12-05 · «si» (el usuario aprueba, en la sesión de planificación, partir la fase 1 en cinco
+  features en este orden: presentation-schema → steps-navigation + theme-styles → animations →
+  showcase-demo). Encargo de esa sesión: preparar los documentos de feature de la fase 1 siguiendo ODD.
+- L2 — 2026-12-05 · Decisiones abiertas de §26, preguntadas de una en una antes de escribir este
+  documento: fuente por defecto → «Inter (Recomendado)»; escala de Tailwind → «Todo ×2
+  (Recomendado)»; iconos → «Lucide (Recomendado)». Son propuesta de este documento, pendiente de la
+  aprobación del usuario: desactivar `dark:`, tamaños de la base (S5), `@keyframes` aislados,
+  `global.css` con Tailwind y sin `@theme`, pesos de Inter incluidos y la API
+  `slidebreeze/icons`.
+- L3 — 2026-12-05 · «Sí, apruebo». El usuario aprueba el documento con todas las propuestas de L2.
