@@ -1,15 +1,20 @@
 import { basename, relative, resolve } from "node:path";
+import tailwindcss from "@tailwindcss/vite";
 import type { Plugin, ResolvedConfig } from "vite";
 import type { Presentation } from "../schema/presentation.ts";
 import { findFontFaces, fontDevUrl, themeFontCss, themeFonts } from "./fonts.ts";
 import { pageHtml } from "./html.ts";
 import { loadPresentation, SLIDE_FILES, slideDir, stageTheme } from "./project.ts";
+import { stylesCss } from "./styles.ts";
 import { writeTextTypes } from "./text-types.ts";
 import { yamlToModule } from "./yaml-module.ts";
 
 /** The generated entry module: builds the stage and mounts the slide. Also the build input. */
 export const ENTRY_URL = "/@slidebreeze/entry";
 const ENTRY_ID = "\0slidebreeze:entry";
+/** The generated Tailwind stylesheet, imported by the entry (spec §12). */
+export const STYLES_URL = "/@slidebreeze/styles.css";
+const STYLES_ID = "\0slidebreeze:styles.css";
 const TEXT_FILE = /[\\/]text\.ya?ml$/;
 /** Title and language of the page shown while presentation.json has errors. */
 const FALLBACK_DOCUMENT = { lang: "en", title: "SlideBreeze" } as const;
@@ -44,7 +49,8 @@ export function entryCode(presentation: Presentation, hot: boolean): string {
   const stageOptions = JSON.stringify(stageTheme(presentation));
   const deckOptions = JSON.stringify({ lang: presentation.lang });
   const playerOptions = JSON.stringify({ progress: presentation.progress });
-  return `import { createDeck, createStage, startPlayer } from "slidebreeze/internal";
+  return `import ${JSON.stringify(STYLES_URL)};
+import { createDeck, createStage, startPlayer } from "slidebreeze/internal";
 ${imports.join("\n")}
 
 const stage = createStage(document.getElementById("slidebreeze"), ${stageOptions});
@@ -75,11 +81,15 @@ if (import.meta.hot) {
 }
 
 /**
- * Vite plugin for SlideBreeze presentations: compiles JSX with the SlideBreeze runtime, loads each
- * slide's `text.yaml`, keeps its types in `.slidebreeze/types` up to date, and serves the
- * presentation in `dev` without an `index.html` file.
+ * Vite plugins for SlideBreeze presentations: compiles JSX with the SlideBreeze runtime, loads each
+ * slide's `text.yaml`, keeps its types in `.slidebreeze/types` up to date, generates the Tailwind
+ * stylesheet of the slides, and serves the presentation in `dev` without an `index.html` file.
  */
-export default function slidebreeze(): Plugin {
+export default function slidebreeze(): Plugin[] {
+  return [core(), ...tailwindcss()];
+}
+
+function core(): Plugin {
   let config: ResolvedConfig;
 
   /** Regenerates text types. A broken YAML keeps its old types; the transform reports the error. */
@@ -115,8 +125,10 @@ export default function slidebreeze(): Plugin {
       /** The entry is generated from presentation.json: drop the cached one and reload the page. */
       const reloadEntry = (): void => {
         const graph = server.environments.client.moduleGraph;
-        const entry = graph.getModuleById(ENTRY_ID);
-        if (entry) graph.invalidateModule(entry);
+        for (const id of [ENTRY_ID, STYLES_ID]) {
+          const module = graph.getModuleById(id);
+          if (module) graph.invalidateModule(module);
+        }
         server.ws.send({ type: "full-reload" });
       };
       const onFileEvent = (event: "add" | "change" | "unlink", path: string): void => {
@@ -163,13 +175,17 @@ export default function slidebreeze(): Plugin {
     },
 
     resolveId(id) {
-      return id === ENTRY_URL ? ENTRY_ID : undefined;
+      if (id === ENTRY_URL) return ENTRY_ID;
+      if (id === STYLES_URL) return STYLES_ID;
+      return undefined;
     },
 
     load(id) {
-      if (id !== ENTRY_ID) return undefined;
+      if (id !== ENTRY_ID && id !== STYLES_ID) return undefined;
       try {
-        return entryCode(loadPresentation(config.root), config.command === "serve");
+        const presentation = loadPresentation(config.root);
+        if (id === STYLES_ID) return stylesCss(config.root, presentation);
+        return entryCode(presentation, config.command === "serve");
       } catch (error) {
         // Only the message: the stack of the plugin is noise for someone fixing their JSON.
         this.error((error as Error).message);

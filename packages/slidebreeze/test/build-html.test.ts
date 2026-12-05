@@ -43,6 +43,18 @@ describe("single HTML build", () => {
     expect(result.html).not.toContain("import.meta.hot");
   });
 
+  it("embeds the CSS of the Tailwind classes the slides use, and nothing else", () => {
+    const css = result.html.match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? "";
+    expect(css).toMatch(/\.flex\{display:flex\}/);
+    expect(css).toMatch(/\.p-4\{padding:/);
+    expect(css).toMatch(/\.text-5xl\{/);
+    // Classes no slide uses are not generated, and the slide's text is not read as classes.
+    expect(css).not.toMatch(/\.grid\{/);
+    expect(css).not.toMatch(/\.text-9xl\{/);
+    expect(css).not.toMatch(/\.fixture\{/);
+    expect(result.html).not.toMatch(/<link\b/);
+  });
+
   it("refuses an id that cannot name a file", async () => {
     const dir = mkdtempSync(join(tmpdir(), "slidebreeze-build-"));
     try {

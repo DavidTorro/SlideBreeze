@@ -10,6 +10,9 @@ const NAMESPACES = new Set([
   "http://www.w3.org/1998/Math/MathML",
 ]);
 
+/** License comments the HTML keeps on purpose: text the browser never loads. */
+const LICENSE_COMMENT = /\/\*![^*]*\*\//g;
+
 /**
  * Takes the browser offline, blocks every request except the document itself (file:// included),
  * and records every request the page makes.
@@ -56,7 +59,8 @@ test("the request recorder notices a file the HTML would load next to it", async
 test("everything is inlined: no URLs, no external files, no build tools", () => {
   const html = readHtml();
 
-  const urls = (html.match(/https?:\/\/[^\s"'`)<>]+/g) ?? []).filter((url) => !NAMESPACES.has(url));
+  const code = html.replace(LICENSE_COMMENT, "");
+  const urls = (code.match(/https?:\/\/[^\s"'`)<>]+/g) ?? []).filter((url) => !NAMESPACES.has(url));
   expect(urls).toEqual([]);
 
   const references = [

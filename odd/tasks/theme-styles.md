@@ -90,7 +90,7 @@ fuentes de Google Fonts y recorte de fuentes (fase 2), estilos de impresión (fa
 
 ## Tasks
 
-- T1 — Tailwind v4 en `dev` y en el build, solo clases usadas e incrustado; pruebas de la fase 0 en verde. (S2) — pending
+- T1 — Tailwind v4 en `dev` y en el build, solo clases usadas e incrustado; pruebas de la fase 0 en verde. (S2) — commit «Generate the slides' Tailwind CSS in dev and in the single HTML»
 - T2 — Tema → `@theme`: colores y fuentes como variables y clases; retirar el CSS a mano de la fase 0. (S1) — pending
 - T3 — Escala ×2, variantes de pantalla y `dark:` desactivadas; medidas en Playwright. (S3, S4) — pending
 - T4 — Base mínima: reinicio, fuente y color del lienzo, tamaños de `h1`–`h3` y texto. (S5) — pending
@@ -112,3 +112,10 @@ fuentes de Google Fonts y recorte de fuentes (fase 2), estilos de impresión (fa
   `global.css` con Tailwind y sin `@theme`, pesos de Inter incluidos y la API
   `slidebreeze/icons`.
 - L3 — 2026-12-05 · «Sí, apruebo». El usuario aprueba el documento con todas las propuestas de L2.
+- L4 — 2026-12-05 · «Sí, arranca» (el usuario pide empezar esta feature, camino del MVP = demo de
+  5 slides). Decisiones de T1: la hoja de Tailwind es un módulo virtual (`/@slidebreeze/styles.css`)
+  que importa la entrada y procesa `@tailwindcss/vite`; importa `theme.css` y `utilities.css` del
+  propio paquete por ruta absoluta (el usuario no instala Tailwind) con `source(none)` y un
+  `@source` por carpeta de slide limitado al código (`**/*.{tsx,ts,jsx,js}`), así que el texto de
+  `text.yaml` nunca genera clases. El HTML conserva el comentario de licencia de Tailwind
+  (`/*! … */`, con su URL): no es una petición, y la prueba sin conexión ignora esos comentarios.

@@ -43,6 +43,16 @@ describe("vite plugin", () => {
     expect(result?.code).toContain('"bg":"#FFFFFF"');
   });
 
+  it("serves the Tailwind CSS of the classes the slides use", async () => {
+    const entry = await server.transformRequest("/@slidebreeze/entry");
+    expect(entry?.code).toContain("slidebreeze:styles.css");
+    const result = await server.transformRequest("/@slidebreeze/styles.css");
+    // In dev the CSS travels inside a JavaScript string, with its line breaks escaped.
+    expect(result?.code).toContain(".flex {");
+    expect(result?.code).toContain(".text-5xl {");
+    expect(result?.code).not.toContain(".grid {");
+  });
+
   it("turns text.yaml into a module with resolved image imports", async () => {
     const result = await server.transformRequest("/slides/01-intro/text.yaml");
     expect(result?.code).toContain('"slides/01-intro/text.yaml"');
