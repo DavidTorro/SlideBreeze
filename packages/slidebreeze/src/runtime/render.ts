@@ -1,11 +1,21 @@
 import { type Child, isVNode, type VNode } from "./jsx-runtime.ts";
+import { isStepNumber } from "./navigation.ts";
 import { isRichText, type RichNode } from "./rich-text.ts";
 
 const HTML_NS = "http://www.w3.org/1999/xhtml";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MATHML_NS = "http://www.w3.org/1998/Math/MathML";
 
-/** Slide attributes kept as `data-*` until steps and animations get behaviour in phase 1. */
+/** Thrown for a `step` value that is not a whole number above 0 (spec §10.1). */
+export class StepError extends Error {
+  constructor(value: unknown, tag: string) {
+    const written = typeof value === "string" ? JSON.stringify(value) : `{${String(value)}}`;
+    super(`\`step=${written}\` on <${tag}> must be a whole number above 0, like step={1}.`);
+    this.name = "StepError";
+  }
+}
+
+/** Slide attributes kept as `data-*`: the runtime reads them back (steps, later animations). */
 const DATA_PROPS = new Set(["step", "animate", "stagger"]);
 
 /** Turns a JSX tree into DOM nodes inside a fragment. */
@@ -57,6 +67,7 @@ function setProp(element: Element, name: string, value: unknown): void {
     throw new Error(`Use \`class\` instead of \`className\` on <${element.localName}>.`);
   }
   if (value === null || value === undefined || value === false) return;
+  if (name === "step" && !isStepNumber(value)) throw new StepError(value, element.localName);
 
   if (name.startsWith("on") && typeof value === "function") {
     element.addEventListener(name.slice(2).toLowerCase(), value as EventListener);

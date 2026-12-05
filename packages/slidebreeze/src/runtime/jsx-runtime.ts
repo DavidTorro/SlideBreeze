@@ -64,7 +64,7 @@ export interface IntrinsicProps extends EventProps {
   /** SlideBreeze uses `class`, as in HTML. */
   className?: never;
   style?: string | Record<string, string | number>;
-  /** Step that reveals this element (behaviour arrives in phase 1). */
+  /** Step that reveals this element: a whole number above 0 (spec §10.1). */
   step?: number;
   /** Animation preset (behaviour arrives in phase 1). */
   animate?: string;

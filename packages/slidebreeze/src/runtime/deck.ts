@@ -1,4 +1,4 @@
-import { mount } from "./render.ts";
+import { mount, StepError } from "./render.ts";
 import { groupSections, type Section } from "./sections.ts";
 import { createText, isSlideDefinition } from "./slide.ts";
 
@@ -51,7 +51,10 @@ export function mountSlide(source: SlideSource, container: Element): void {
     }
     mount(slide.render({ text: createText(source.text.data, source.text.file) }), container);
   } catch (error) {
-    showError(error, container);
+    showError(
+      error instanceof StepError ? new Error(`${source.dir}/slide.tsx: ${error.message}`) : error,
+      container,
+    );
   }
 }
 

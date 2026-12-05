@@ -12,4 +12,14 @@ export {
   type SlideSource,
   type TextModule,
 } from "./deck.ts";
+export type { Position } from "./navigation.ts";
+export {
+  createNavigator,
+  type Direction,
+  type NavigationEvent,
+  type NavigationListener,
+  type Navigator,
+  type SlideEvent,
+  type StepEvent,
+} from "./navigator.ts";
 export { groupSections, type Section } from "./sections.ts";
