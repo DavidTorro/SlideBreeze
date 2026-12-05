@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "slidebreeze",
+    "allowImportingTsExtensions": true,
+    "types": [],
+    "noEmit": true
+  },
+  "include": ["slides", "vite.config.ts"]
+}

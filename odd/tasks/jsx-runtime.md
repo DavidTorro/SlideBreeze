@@ -42,16 +42,46 @@ Fuera de alcance: comportamiento de pasos y animaciones (fase 1), `validate` (fa
 
 ## Tasks
 
-- T1 — Paquete mínimo `packages/slidebreeze` con `jsxImportSource` configurado y Vitest. (S1) — pendiente
-- T2 — Fábrica `jsx`/`jsxs`/`Fragment` → DOM: elementos, atributos, `class`, hijos, arrays, `data-*` para `step`/`animate`/`stagger`. (S1) — pendiente
-- T3 — Parser de texto enriquecido a nodos, con sus casos de prueba. (S3) — pendiente
-- T4 — Plugin de Vite que carga el `text.yaml` de la carpeta y `defineSlide` que lo pasa como `text`. (S2, S4) — pendiente
-- T5 — Error claro por clave ausente, con archivo y clave. (S2) — pendiente
-- T6 — Resolución de rutas de imagen relativas a la carpeta en `dev`. (S5) — pendiente
-- T7 — Tipado de claves del YAML en el editor. (S6) — pendiente
-- T8 — Fixture `examples/showcase/slides/01-intro/` con `slide.tsx` y `text.yaml` de ejemplo. (S2–S5) — pendiente
+- T1 — Paquete mínimo `packages/slidebreeze` con `jsxImportSource` configurado y Vitest. (S1) — `4f2cd5c`
+- T2 — Fábrica `jsx`/`jsxs`/`Fragment` → DOM: elementos, atributos, `class`, hijos, arrays, `data-*` para `step`/`animate`/`stagger`. (S1) — `4f2cd5c`
+- T3 — Parser de texto enriquecido a nodos, con sus casos de prueba. (S3) — `4f2cd5c`
+- T4 — Plugin de Vite que carga el `text.yaml` de la carpeta y `defineSlide` que lo pasa como `text`. (S2, S4) — `b18f24c`
+- T5 — Error claro por clave ausente, con archivo y clave. (S2) — `b18f24c`
+- T6 — Resolución de rutas de imagen relativas a la carpeta en `dev`. (S5) — `b18f24c`
+- T7 — Tipado de claves del YAML en el editor. (S6) — pendiente: esperando decisión del usuario sobre el mecanismo (ver L3)
+- T8 — Fixture `examples/showcase/slides/01-intro/` con `slide.tsx` y `text.yaml` de ejemplo. (S2–S5) — commit «Add showcase intro slide fixture»
 
 ## Log
 
 - L1 — 2026-12-05 · «Sí, prepáralos» (preparar los documentos de feature de la fase 0 a partir de
   lo decidido en la sesión de planificación; ver especificación v0.2, §8 y §23).
+- L2 — 2026-12-05 · Implementación de T1–T6 y T8 (encargo de la sesión de planificación: «Implementa
+  la feature `odd/tasks/jsx-runtime.md` (fase 0 de SlideBreeze), tarea por tarea siguiendo ODD»).
+  Decisiones tomadas dentro del alcance:
+  - JSX crea `VNode`s ligeros y `render()` los convierte en DOM de arriba abajo; así los hijos de
+    `<svg>` se crean en el namespace SVG y vuelven a HTML dentro de `<foreignObject>`.
+  - `className` da error en tipos y en ejecución («Use `class` instead of `className`»).
+  - Los strings del YAML se envuelven en `RichText` al montar la slide. Como hijo se pinta con
+    `<strong>`/`<em>` (o `<tspan>` con estilo dentro de SVG); en atributos se usa el texto sin marcas.
+    Nunca se usa `innerHTML`.
+  - Texto enriquecido: algoritmo de pares de delimitadores tipo CommonMark simplificado; un asterisco
+    solo es marca si toca el texto. Reflejado en la especificación, §8.3.
+  - Clave ausente: un `Proxy` lanza `MissingTextError` con archivo y ruta de clave (p. ej.
+    `stats.users`); en `dev` el mensaje se pinta en lugar de la slide.
+  - Imágenes: el plugin convierte en import de asset cada valor relativo que acaba en extensión de
+    imagen; si el archivo no existe, error de Vite con archivo y clave. Reflejado en §8.3.
+  - Mensajes de error en inglés, como el resto del código.
+  - El plugin sirve la página en `dev` sin `index.html` y genera la entrada
+    `/@slidebreeze/entry`, que monta la primera slide de `presentation.json` y se actualiza en
+    caliente al editar `text.yaml` o `slide.tsx`.
+  - El paquete exporta el código fuente TypeScript mientras no haya build con tsdown. Subrutas:
+    `slidebreeze`, `slidebreeze/jsx-runtime`, `slidebreeze/jsx-dev-runtime`, `slidebreeze/vite` y
+    `slidebreeze/internal` (solo para código generado).
+  - Dependencias nuevas: `yaml` (ISC, lectura del YAML), `happy-dom` (MIT, DOM de pruebas) y
+    `@types/node`; `vite` como peer.
+  - Verificado: 39 pruebas de Vitest; en `pnpm --filter showcase dev` la slide se ve, añadir un
+    elemento a `points` añade un `<li>` sin recargar la página, una clave ausente muestra el error y
+    una imagen inexistente abre el overlay de Vite.
+- L3 — 2026-12-05 · T7 pendiente de decisión. Sin tipos por slide, `text` es de tipo laxo (`any`)
+  y en modo estricto `text.points.map((p, i) => …)` exige anotar `p` e `i`; el fixture lo anota de
+  momento. Mecanismo a proponer al usuario antes de tocar la API de `defineSlide`.

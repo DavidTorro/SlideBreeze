@@ -1,0 +1,10 @@
+{
+  "id": "showcase",
+  "title": "SlideBreeze showcase",
+  "lang": "en",
+  "theme": {
+    "colors": { "bg": "#14141F", "text": "#F1EFE8", "accent": "#5DCAA5", "muted": "#B4B2A9" },
+    "fonts": { "heading": "Fraunces", "body": "Inter" }
+  },
+  "slides": [{ "id": "intro", "dir": "slides/01-intro", "section": "Opening" }]
+}

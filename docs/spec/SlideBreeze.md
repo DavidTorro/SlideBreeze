@@ -227,11 +227,18 @@ export default defineSlide(({ text }) => (
 
 - El framework lee el `text.yaml` de la carpeta y lo pasa a la slide como `text`.
 - `**negrita**` y `*cursiva*` del YAML se convierten solas al colocar el valor en JSX.
+  - Un asterisco solo es marca si toca el texto que envuelve: `5 * 3` y cualquier asterisco sin
+    pareja se muestran tal cual.
+  - El texto nunca se interpreta como HTML: un `<script>` escrito en el YAML se ve como texto.
+  - En atributos (`alt`, `title`…) el valor se usa sin marcas.
 - Las listas del YAML llegan como listas.
 - Las rutas de imagen se resuelven desde la carpeta de la slide y se incrustan en el HTML final.
+  Un valor es ruta de imagen si es relativo y acaba en `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`,
+  `.avif` o `.svg`; si el archivo no existe, `dev` da error indicando archivo y clave.
 - Se escribe `class`, no `className`.
 - `defineSlide` da tipado: el editor y `validate` saben qué textos existen.
-- Si el diseño usa un texto que no está en el YAML, `validate` da error indicando archivo y clave.
+- Si el diseño usa un texto que no está en el YAML, `validate` da error indicando archivo y clave;
+  en `dev` el mismo error aparece en lugar de la slide.
 - `notes` son las notas del ponente: no se pintan en la slide.
 
 ## 9. Lienzo y escalado

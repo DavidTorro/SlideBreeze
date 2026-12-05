@@ -1,0 +1,17 @@
+{
+  "name": "showcase",
+  "private": true,
+  "description": "SlideBreeze demo deck and visual test fixture.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "slidebreeze": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}
