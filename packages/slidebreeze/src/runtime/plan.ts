@@ -37,14 +37,50 @@ export function triggerOf(element: Element, container: Element): number {
   return step && container.contains(step) ? Number(step.getAttribute("data-step")) : 0;
 }
 
-/** Every animation of a slide, in document order. */
+/** The `stagger={ms}` of an element, if it has one. */
+export function readStagger(element: Element): number | undefined {
+  const value = element.getAttribute("data-stagger");
+  if (value === null) return undefined;
+  const ms = Number(value);
+  return Number.isFinite(ms) && ms >= 0 ? ms : undefined;
+}
+
+/**
+ * Every animation of a slide, in document order (spec §11.1).
+ *
+ * `stagger={ms}` delays the direct children that appear together (when the slide is entered, or in
+ * the same step): the first starts at once, the next `ms` later, and so on. When the staggered
+ * element also has `animate`, that animation plays on each child instead of on the element, which
+ * stays visible; a child with its own `animate` keeps it. A delay carries on to what is inside.
+ */
 export function planSlide(container: Element): Target[] {
   const targets: Target[] = [];
-  for (const element of container.querySelectorAll("[data-animate], [data-step]")) {
-    const animation =
-      readAnimation(element) ?? (element.hasAttribute("data-step") ? STEP_ANIMATION : undefined);
-    if (!animation) continue;
-    targets.push({ element, animation, trigger: triggerOf(element, container), delay: 0 });
-  }
+  const visit = (parent: Element, base: number): void => {
+    const stagger = readStagger(parent);
+    const inherited =
+      stagger !== undefined && parent !== container ? readAnimation(parent) : undefined;
+    // Position of each child among the staggered ones that start with the same trigger.
+    const counters = new Map<number, number>();
+    for (const child of parent.children) {
+      const own = readAnimation(child);
+      const forChildren = own !== undefined && passesAnimation(child);
+      const animation =
+        own ?? inherited ?? (child.hasAttribute("data-step") ? STEP_ANIMATION : undefined);
+      const trigger = triggerOf(child, container);
+      let delay = base;
+      if (stagger !== undefined && animation) {
+        const index = counters.get(trigger) ?? 0;
+        counters.set(trigger, index + 1);
+        delay += index * stagger;
+      }
+      if (animation && !forChildren) targets.push({ element: child, animation, trigger, delay });
+      visit(child, delay);
+    }
+  };
+  visit(container, 0);
   return targets;
 }
+
+/** An element with `animate` and `stagger` hands its animation to its children, if it has any. */
+const passesAnimation = (element: Element): boolean =>
+  readStagger(element) !== undefined && element.children.length > 0;

@@ -97,7 +97,7 @@ Fuera de alcance: «morph» entre slides (después de la v0.1), PDF y `check` en
 ## Tasks
 
 - T1 — Motor sobre WAAPI: curva y duración comunes, terminar al navegar, limpieza al salir de la slide, estado final. (S8) — 0ae8d80
-- T2 — Catálogo básico, error por nombre desconocido, entrada con la slide o con el paso, `fade` por defecto en los pasos, sin parpadeo. (S1) — pending
+- T2 — Catálogo básico, error por nombre desconocido, entrada con la slide o con el paso, `fade` por defecto en los pasos, sin parpadeo. (S1) — cec34ba
 - T3 — `stagger`, incluido `animate` del padre aplicado a los hijos. (S2) — pending
 - T4 — Animaciones a medida: tipos, traducción a fotogramas y errores. (S3) — pending
 - T5 — `draw` en trazos y en `<svg>`, con `stagger`. (S4) — pending
@@ -129,3 +129,7 @@ Fuera de alcance: «morph» entre slides (después de la v0.1), PDF y `check` en
   - Recorridos: los `fade-*` se desplazan 48 px del lienzo; `fade-left` se mueve hacia la izquierda
     (entra desde la derecha) y `fade-right` al revés. `zoom` parte de escala 0,9 y `blur` de 16 px.
   - Un elemento sin `step` dentro de un paso se anima al revelarse ese paso (antes no se ve).
+  - `stagger`: el retraso de un hijo se suma a lo que contiene, así que un `stagger` anidado continúa
+    la secuencia del de fuera. Los hijos que no se animan no cuentan. Un elemento con `animate` y
+    `stagger` pero sin hijos elemento se anima él mismo. Un `stagger` que no es un número de 0 o más
+    es un error en lugar de la slide, como `step`.

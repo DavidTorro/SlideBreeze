@@ -1,6 +1,6 @@
 import { type Child, isVNode, type VNode } from "./jsx-runtime.ts";
 import { isStepNumber } from "./navigation.ts";
-import { checkPresetName } from "./presets.ts";
+import { AnimateError, checkPresetName } from "./presets.ts";
 import { isRichText, type RichNode } from "./rich-text.ts";
 
 const HTML_NS = "http://www.w3.org/1999/xhtml";
@@ -70,6 +70,11 @@ function setProp(element: Element, name: string, value: unknown): void {
   if (value === null || value === undefined || value === false) return;
   if (name === "step" && !isStepNumber(value)) throw new StepError(value, element.localName);
   if (name === "animate" && typeof value === "string") checkPresetName(value, element.localName);
+  if (name === "stagger" && !(typeof value === "number" && Number.isFinite(value) && value >= 0)) {
+    throw new AnimateError(
+      `\`stagger={${String(value)}}\` on <${element.localName}> must be a delay in ms of 0 or more, like stagger={80}.`,
+    );
+  }
 
   if (name.startsWith("on") && typeof value === "function") {
     element.addEventListener(name.slice(2).toLowerCase(), value as EventListener);
