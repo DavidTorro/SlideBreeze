@@ -96,7 +96,7 @@ fuentes de Google Fonts y recorte de fuentes (fase 2), estilos de impresión (fa
 - T4 — Base mínima: reinicio, fuente y color del lienzo, tamaños de `h1`–`h3` y texto. (S5) — commit «Add Tailwind's reset and base sizes for titles and text»
 - T5 — `style.css` aislado por slide: prefijo, `@keyframes`, error por `html`/`body`/`:root`. (S6) — commit «Scope each slide's style.css to its own slide»
 - T6 — `styles/global.css` procesado con Tailwind, dentro del lienzo, con sus restricciones. (S7) — commit «Process styles/global.css with Tailwind inside the canvas»
-- T7 — Inter incluida en el paquete con su licencia, como fuente por defecto. (S8) — pending
+- T7 — Inter incluida en el paquete con su licencia, como fuente por defecto. (S8) — commit «Bundle Inter as the default font»
 - T8 — `slidebreeze/icons` con Lucide: importación por nombre, solo los usados, accesibilidad. (S9) — pending
 - T9 — Especificación §12, §12.1, §17 y §26 (fuente, escala e iconos pasan a «Decidido») y changeset. (S1–S9) — pending
 
@@ -165,3 +165,14 @@ fuentes de Google Fonts y recorte de fuentes (fase 2), estilos de impresión (fa
   es un error con archivo y línea en `global.css` y también en el `style.css` de una slide. Crear,
   cambiar o borrar `global.css` con `dev` abierto regenera la hoja y recarga la página. Fuera de
   alcance: un `@import` dentro de `global.css` queda detrás de otras reglas y no se resuelve.
+- L10 — 2026-12-06 · «Sí, sigue». Decisiones de T7: los archivos salen de `@fontsource/inter`
+  5.3.0 (OFL-1.1) sin cambios y se copian a `packages/slidebreeze/fonts/inter/` con `OFL.txt` y un
+  `README.md` de procedencia; el paquete no depende de Fontsource. Se incluyen los subconjuntos
+  `latin` y `latin-ext` de cada cara (400, 600, 700 y cursiva 400), cada `@font-face` con su
+  `unicode-range`, para que ningún carácter europeo caiga en una fuente del sistema: unos 245 KB de
+  fuente (≈330 KB en base64) en cada HTML sin fuente propia, hasta el recorte de la fase 2.
+  `themeFonts` devuelve siempre `body` (Inter si el tema no lo pone), así que el tema genera
+  `--font-body: "Inter"`. Propuesta no pedida en S8: un tema que nombra Inter sin archivos propios
+  en `assets/fonts/` usa también la copia incluida en vez de dar error; los archivos propios ganan.
+  `dev` sirve solo esos archivos en `/@slidebreeze/fonts/`. Playwright arranca un segundo `dev`
+  (puerto 5198) con el fixture de estilos como raíz para probar `dev` sin fuentes del tema.

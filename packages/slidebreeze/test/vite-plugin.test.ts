@@ -91,4 +91,18 @@ describe("vite plugin", () => {
     expect(html).toContain("<title>Fixture &lt;deck&gt;</title>");
     expect(html).toContain('src="/@slidebreeze/entry"');
   });
+
+  it("serves the bundled Inter when the theme sets no body font", async () => {
+    const base = server.resolvedUrls?.local[0];
+    const html = await (await fetch(new URL("/", base))).text();
+    expect(html).toContain(
+      'font-family:"Inter";src:url("/@slidebreeze/fonts/inter-latin-400-normal.woff2")',
+    );
+    const font = await fetch(new URL("/@slidebreeze/fonts/inter-latin-400-normal.woff2", base));
+    expect(font.status).toBe(200);
+    expect(font.headers.get("content-type")).toBe("font/woff2");
+    expect((await font.arrayBuffer()).byteLength).toBeGreaterThan(10_000);
+    const outside = await fetch(new URL("/@slidebreeze/fonts/OFL.txt", base));
+    expect(outside.status).toBe(404);
+  });
 });

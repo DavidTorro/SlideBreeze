@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import type { Presentation } from "../schema/presentation.ts";
+import { themeFonts } from "./fonts.ts";
 import { slideDir, stageTheme } from "./project.ts";
 import { scopeCss } from "./slide-css.ts";
 
@@ -59,7 +60,7 @@ function themeCss(presentation: Pick<Presentation, "theme">): string {
     return [`  --color-${name}-*: initial;`, `  --color-${name}: ${value.trim()};`];
   });
   // The schema keeps font names to letters, digits, spaces and "-": safe inside quotes.
-  for (const [role, family] of Object.entries(presentation.theme?.fonts ?? {})) {
+  for (const [role, family] of Object.entries(themeFonts(presentation))) {
     lines.push(`  --font-${role}: "${family}";`);
   }
   return ["@theme static {", ...lines, "}"].join("\n");

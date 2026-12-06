@@ -15,7 +15,8 @@
   },
   "files": [
     "src",
-    "schema"
+    "schema",
+    "fonts"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",

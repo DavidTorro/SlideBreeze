@@ -23,8 +23,9 @@ describe("presentation stylesheet", () => {
     expect(block).toContain('--font-body: "Inter";');
   });
 
-  it("always declares the canvas background, white by default", () => {
+  it("always declares the canvas background, white by default, and the body font, Inter", () => {
     expect(themeBlock()).toContain("--color-bg: #FFFFFF;");
+    expect(themeBlock()).toContain('--font-body: "Inter";');
   });
 
   it("lets a theme color replace a Tailwind color of the same name, shades included", () => {

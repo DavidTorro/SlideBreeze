@@ -1,9 +1,17 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { basename, relative, resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import type { Plugin, ResolvedConfig } from "vite";
 import type { Presentation } from "../schema/presentation.ts";
-import { findFontFaces, fontDevUrl, themeFontCss, themeFonts } from "./fonts.ts";
+import {
+  BUNDLED_FONTS_DIR,
+  BUNDLED_FONTS_URL,
+  findFontFaces,
+  fontDevUrl,
+  isBundledFontFile,
+  themeFontCss,
+  themeFonts,
+} from "./fonts.ts";
 import { pageHtml } from "./html.ts";
 import { loadPresentation, SLIDE_FILES, slideDir, stageTheme } from "./project.ts";
 import { SLIDE_STYLE_FILE, scopeSlideCss } from "./slide-css.ts";
@@ -201,6 +209,14 @@ function core(): Plugin {
       server.watcher.on("change", (path) => onFileEvent("change", path));
       server.watcher.on("add", (path) => onFileEvent("add", path));
       server.watcher.on("unlink", (path) => onFileEvent("unlink", path));
+
+      // The default font lives inside this package: serve its files, and nothing else from there.
+      server.middlewares.use(BUNDLED_FONTS_URL, (req, res, next) => {
+        const name = decodeURIComponent(req.url?.split("?")[0]?.replace(/^\//, "") ?? "");
+        if (!isBundledFontFile(name)) return next();
+        res.setHeader("Content-Type", "font/woff2");
+        res.end(readFileSync(resolve(BUNDLED_FONTS_DIR, name)));
+      });
 
       server.middlewares.use(async (req, res, next) => {
         const url = req.url?.split("?")[0];

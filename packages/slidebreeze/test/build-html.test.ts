@@ -55,6 +55,14 @@ describe("single HTML build", () => {
     expect(result.html).not.toMatch(/<link\b/);
   });
 
+  it("embeds the bundled Inter when the theme sets no body font", () => {
+    expect(result.html).toMatch(
+      /@font-face\{font-family:"Inter";src:url\("data:font\/woff2;base64,/,
+    );
+    expect(result.html).toContain("unicode-range:U+0000-00FF,");
+    expect(result.html).not.toContain("/@slidebreeze/fonts/");
+  });
+
   it("embeds each slide's style.css, applied only to its own slide", () => {
     expect(result.html).toMatch(/\[data-slide="?intro"?\] \.photo\{border-radius:8px\}/);
   });
