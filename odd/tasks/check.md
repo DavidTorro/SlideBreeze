@@ -88,7 +88,7 @@ repositorio, §20), `pdf` (fase 3), revisar en varios sistemas operativos (fase 
 
 ## Tasks
 
-- T1 — Comando `check`: servidor de `dev` en el proceso, Chromium a 1920×1080, recorrido por posiciones, red bloqueada, `--slide`. (S1) — pending
+- T1 — Comando `check`: servidor de `dev` en el proceso, Chromium a 1920×1080, recorrido por posiciones, red bloqueada, `--slide`. (S1) — 51b6582
 - T2 — Capturas en `.slidebreeze/check/`, limpieza e informe con `--json` y `screenshots`. (S2, S3) — pending
 - T3 — Marcas de archivo y clave en `dev`, ausentes en el HTML final. (S4) — pending
 - T4 — Texto que se sale del lienzo o de su caja. (S5) — pending
@@ -112,3 +112,20 @@ repositorio, §20), `pdf` (fase 3), revisar en varios sistemas operativos (fase 
   fondos que cambian (S6); `console.warn` como aviso (S7); Chromium en la caché compartida de
   Playwright y `playwright-core` como dependencia (S8).
 - L2 — 2026-12-06 · «Sí, apruebo». El usuario aprueba el documento con todas las propuestas de L1.
+- L3 — 2026-12-06 · T1 y T2, decisiones de implementación. `check` arranca el servidor de `dev` en el
+  propio proceso con una opción `quiet` de `startDevServer`: Vite no imprime nada y no reenvía la
+  consola de la página a la terminal (si la reenvía, envuelve `console.*` y Playwright ve todos los
+  mensajes como escritos por `/@vite/client`, sin el archivo de la slide). Para medir cada posición en
+  su estado final, `check` cambia la dirección (`#/3/2`) como quien la edita a mano y luego lleva al
+  final cada animación finita y quita las infinitas, como hace Playwright con sus capturas. La red se
+  bloquea con una ruta de Playwright: solo pasa lo que va al origen del servidor local. El informe
+  vive en `src/cli/report.ts` (`Issue`, `createReport`, `formatReport`, `reportExitCode`), con el
+  formato de S2 de `validate.md`; un comando puede devolver su propio código de salida desde su
+  `action` (`main.ts`), así no imprime «Error:» cuando el informe ya lo cuenta. En texto, `check`
+  dice al final cuántas capturas hay y dónde, en vez de listar las rutas una a una; con `--json`, las
+  lista en `screenshots`, relativas a la raíz del proyecto. Las reglas de consola de S7
+  (`console-error`, `console-warning`, `uncaught-error`) se adelantan a T2 porque la prueba de S3
+  necesita un error y un aviso; cada problema se informa una vez aunque se repita en varias
+  posiciones. Un mensaje de la consola se atribuye al archivo de la slide que lo escribe si la consola
+  lo sabe y, si no, a la slide que está en pantalla; lo que se escribe al cargar, a la primera slide
+  que se comprueba, que es donde se abre la página.

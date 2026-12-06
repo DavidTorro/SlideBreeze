@@ -1,8 +1,10 @@
 import { loadPresentation } from "../../build/project.ts";
+import { runCheck, SCREENSHOTS_DIR } from "../../check/run.ts";
 import { didYouMean } from "../../schema/errors.ts";
 import type { CommandDefinition } from "../command.ts";
 import { CliError } from "../errors.ts";
 import { resolveProject } from "../project.ts";
+import { createReport, formatReport, reportExitCode, useColor } from "../report.ts";
 
 /** `--slide` as typed: the id of a slide of the presentation, with a hint for a typo. */
 function checkSlideId(root: string, id: unknown): string | undefined {
@@ -26,14 +28,22 @@ export const checkCommand: CommandDefinition = {
     cli
       .command("check [folder]", "Render every slide in every step and look for visual problems")
       .option("--slide <id>", "Only check this slide")
+      .option("--json", "Print the report as one JSON object, for agents")
       .example("slidebreeze check --slide intro")
-      .action(async (folder: string | undefined, options: { slide?: unknown }) => {
+      .action(async (folder: string | undefined, options: { slide?: unknown; json?: boolean }) => {
         const root = resolveProject(cwd, folder);
         const slide = checkSlideId(root, options.slide);
-        // Loaded only here: dev and build never load Playwright (spec §14.2).
-        const { runCheck } = await import("../../check/run.ts");
         const result = await runCheck(root, slide === undefined ? {} : { slide });
-        console.log(`slidebreeze: checked ${result.positions.length} positions.`);
+        const report = createReport(result.issues);
+        if (options.json) {
+          console.log(JSON.stringify({ ...report, screenshots: result.screenshots }, null, 2));
+        } else {
+          console.log(formatReport(report, { color: useColor(process.stdout) }));
+          console.log(
+            `${result.screenshots.length} screenshots in ${SCREENSHOTS_DIR}/ (<slide>@<step>.png): open them to see each step.`,
+          );
+        }
+        return reportExitCode(report);
       });
   },
 };

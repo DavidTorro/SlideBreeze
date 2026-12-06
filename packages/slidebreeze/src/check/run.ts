@@ -1,8 +1,12 @@
-import type { Browser, Page } from "playwright-core";
+import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { resolve } from "node:path";
+import type { Browser, ConsoleMessage, Page } from "playwright-core";
 import { startDevServer } from "../build/dev-server.ts";
 import { loadPresentation } from "../build/project.ts";
-import { launchChromium } from "./chromium.ts";
+import type { Issue } from "../cli/report.ts";
+import type { Presentation } from "../schema/presentation.ts";
 import { goToPosition, type PageDeck, readDeck } from "./page.ts";
+import { fileInStack, projectFile, slideFile, slideOfFile } from "./sources.ts";
 
 /** The canvas of every slide (spec §9): `check` looks at it at its real size. */
 export const CANVAS = { width: 1920, height: 1080 } as const;
@@ -29,6 +33,27 @@ export interface CheckResult {
   readonly positions: readonly Position[];
   /** Requests to anything but the local server, which were blocked and never left (spec §19). */
   readonly blocked: readonly string[];
+  /** The problems found, in the order they were found. */
+  readonly issues: readonly Issue[];
+  /** One screenshot per position, relative to the root: `.slidebreeze/check/intro@0.png`. */
+  readonly screenshots: readonly string[];
+}
+
+/** Where the screenshots go, relative to the presentation root (spec §7.1). */
+export const SCREENSHOTS_DIR = ".slidebreeze/check";
+
+/** The screenshot of a position: `.slidebreeze/check/<slide>@<step>.png`. */
+export const screenshotPath = ({ slide, step }: Pick<Position, "slide" | "step">): string =>
+  `${SCREENSHOTS_DIR}/${slide}@${step}.png`;
+
+/** Deletes the screenshots of the slides about to be checked, so none is ever left over. */
+function clearScreenshots(root: string, slides: readonly string[]): void {
+  const dir = resolve(root, SCREENSHOTS_DIR);
+  if (!existsSync(dir)) return;
+  for (const name of readdirSync(dir)) {
+    const slide = /^(.*)@\d+\.png$/.exec(name)?.[1];
+    if (slide !== undefined && slides.includes(slide)) rmSync(resolve(dir, name));
+  }
 }
 
 /** The address of a position (spec §10.2): `#/3/2`, or `#/3` for step 0. */
@@ -56,12 +81,14 @@ export async function runCheck(root: string, options: CheckOptions = {}): Promis
   if (options.slide !== undefined && !presentation.slides.some((s) => s.id === options.slide)) {
     throw new Error(`There is no slide \`${options.slide}\` in presentation.json.`);
   }
-  const server = await startDevServer(root, { port: 0, logLevel: "silent" });
+  const server = await startDevServer(root, { port: 0, quiet: true });
   let browser: Browser | undefined;
   try {
     const url = server.resolvedUrls?.local[0];
     if (!url) throw new Error("The dev server of check did not start.");
-    browser = await (options.launch ?? launchChromium)();
+    // Loaded only here: dev and build never load Playwright (spec §14.2).
+    const launch = options.launch ?? (await import("./chromium.ts")).launchChromium;
+    browser = await launch();
     const context = await browser.newContext({
       viewport: CANVAS,
       deviceScaleFactor: 1,
@@ -75,20 +102,59 @@ export async function runCheck(root: string, options: CheckOptions = {}): Promis
       return route.abort("blockedbyclient");
     });
     const page = await context.newPage();
-    const deck = await openDeck(
-      page,
-      url,
+    const issues = createIssues();
+    let current: Position | undefined;
+    /** Where a problem of the page belongs: its own file, else the slide on screen. */
+    const place = (file: string | undefined): Pick<Issue, "file" | "slide" | "step"> => {
+      const slide = file === undefined ? current?.slide : slideOfFile(presentation, file);
+      const step = current !== undefined && slide === current.slide ? current.step : undefined;
+      return {
+        file: file ?? (slide === undefined ? "presentation.json" : slideFile(presentation, slide)),
+        ...(slide === undefined ? {} : { slide }),
+        ...(step === undefined ? {} : { step }),
+      };
+    };
+    page.on("console", (message) => {
+      const issue = consoleIssue(message, (url) => place(projectFile(url, origin, root)));
+      if (issue) issues.add(issue);
+    });
+    page.on("pageerror", (error) => {
+      issues.add({
+        severity: "error",
+        rule: "uncaught-error",
+        ...place(fileInStack(error.stack ?? "", origin, root)),
+        message: `Uncaught ${error.name}: ${error.message}`,
+        hint: "Fix the code that throws it; the stack trace is in the browser console of dev.",
+      });
+    });
+
+    // The page opens on the first slide to check, so what it logs while loading belongs there.
+    const first = Math.max(
       presentation.slides.findIndex((s) => s.id === options.slide),
+      0,
     );
+    current = { slide: presentation.slides[first]?.id ?? "", index: first, step: 0 };
+    const deck = await openDeck(page, url, first);
     const positions = deckPositions(deck, options.slide);
+    clearScreenshots(root, checkedSlides(presentation, options.slide));
+    mkdirSync(resolve(root, SCREENSHOTS_DIR), { recursive: true });
+    const screenshots: string[] = [];
     for (const position of positions) {
+      current = position;
       const shown = await page.evaluate(goToPosition, {
         hash: positionHash(position),
         index: position.index,
       });
       if (!shown) throw new Error(`check could not show slide \`${position.slide}\`.`);
+      const screenshot = screenshotPath(position);
+      await page.screenshot({
+        path: resolve(root, screenshot),
+        animations: "disabled",
+        caret: "hide",
+      });
+      screenshots.push(screenshot);
     }
-    return { positions, blocked };
+    return { positions, blocked, issues: issues.list, screenshots };
   } finally {
     await browser?.close();
     await server.close();
@@ -97,6 +163,50 @@ export async function runCheck(root: string, options: CheckOptions = {}): Promis
 
 /** Opens the presentation at the first slide to check, in its final state (spec §10.2). */
 async function openDeck(page: Page, url: string, first: number): Promise<PageDeck> {
-  await page.goto(new URL(positionHash({ index: Math.max(first, 0), step: 0 }), url).href);
+  await page.goto(new URL(positionHash({ index: first, step: 0 }), url).href);
   return page.evaluate(readDeck);
+}
+
+/** The ids of the slides a run checks. */
+const checkedSlides = (presentation: Presentation, only?: string): string[] =>
+  presentation.slides.map((slide) => slide.id).filter((id) => only === undefined || id === only);
+
+/** The problems of a run, each reported once even if the page repeats it at every position. */
+function createIssues(): { add(issue: Issue): void; readonly list: Issue[] } {
+  const list: Issue[] = [];
+  const seen = new Set<string>();
+  return {
+    list,
+    add(issue) {
+      const key = JSON.stringify([issue.rule, issue.file, issue.key, issue.slide, issue.message]);
+      if (seen.has(key)) return;
+      seen.add(key);
+      list.push(issue);
+    },
+  };
+}
+
+/**
+ * A message the page wrote in its console: `console.error` is an error and `console.warn` a
+ * warning (spec §14.2); the rest is left alone.
+ */
+function consoleIssue(
+  message: ConsoleMessage,
+  place: (url: string) => Pick<Issue, "file" | "slide" | "step">,
+): Issue | undefined {
+  const type = message.type();
+  if (type !== "error" && type !== "warning") return undefined;
+  const text = message.text();
+  // Requests that fail are reported by their own rules, with the file and key they come from.
+  if (/^Failed to load resource\b/.test(text)) return undefined;
+  return {
+    severity: type === "error" ? "error" : "warning",
+    rule: type === "error" ? "console-error" : "console-warning",
+    ...place(message.location().url),
+    message: `console.${type === "error" ? "error" : "warn"}: ${text}`,
+    hint:
+      type === "error"
+        ? "Something in the slide failed while it played; fix the code that logs it."
+        : "Read the warning: it usually names what to change.",
+  };
 }
