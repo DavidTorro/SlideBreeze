@@ -20,14 +20,23 @@ export interface RichElement {
 
 export type RichNode = string | RichElement;
 
+/** Where a YAML value comes from: its file, relative to the root, and its key path (`points.0`). */
+export interface TextOrigin {
+  readonly file: string;
+  readonly key: string;
+}
+
 /** A YAML string value. Renders as rich text in JSX children and as plain text in attributes. */
 export class RichText {
   readonly [RICH_TEXT] = true;
   readonly source: string;
+  /** Only in `dev`: the element that shows this value is marked with it, for `check`. */
+  readonly origin: TextOrigin | undefined;
   #nodes: readonly RichNode[] | undefined;
 
-  constructor(source: string) {
+  constructor(source: string, origin?: TextOrigin) {
     this.source = source;
+    this.origin = origin;
   }
 
   /** The parsed rich text, computed once. */

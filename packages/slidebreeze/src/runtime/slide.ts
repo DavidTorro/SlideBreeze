@@ -48,22 +48,33 @@ const PROBED_KEYS = new Set(["then", "toJSON", "$$typeof", "asymmetricMatch", "n
 
 /**
  * Wraps plain YAML data for a slide: strings become `RichText`, and reading a key that does not
- * exist throws a `MissingTextError` naming the file and the key path.
+ * exist throws a `MissingTextError` naming the file and the key path. With `marks` (in `dev`), each
+ * string remembers its file and key, so the element that shows it can be marked for `check`.
  */
-export function createText(data: unknown, file: string): SlideText {
-  const root = wrap(data ?? {}, file, "");
+export function createText(
+  data: unknown,
+  file: string,
+  { marks = false }: { marks?: boolean } = {},
+): SlideText {
+  const root = wrap(data ?? {}, file, "", marks);
   return root as SlideText;
 }
 
-function wrap(value: unknown, file: string, path: string): unknown {
-  if (typeof value === "string") return new RichText(value);
+function wrap(value: unknown, file: string, path: string, marks: boolean): unknown {
+  if (typeof value === "string") {
+    return marks ? new RichText(value, { file, key: path }) : new RichText(value);
+  }
   if (Array.isArray(value)) {
-    return Object.freeze(value.map((item, index) => wrap(item, file, join(path, String(index)))));
+    return Object.freeze(
+      value.map((item, index) => wrap(item, file, join(path, String(index)), marks)),
+    );
   }
   if (typeof value !== "object" || value === null) return value;
 
   const wrapped: Record<string, unknown> = {};
-  for (const [key, item] of Object.entries(value)) wrapped[key] = wrap(item, file, join(path, key));
+  for (const [key, item] of Object.entries(value)) {
+    wrapped[key] = wrap(item, file, join(path, key), marks);
+  }
   Object.freeze(wrapped);
 
   return new Proxy(wrapped, {

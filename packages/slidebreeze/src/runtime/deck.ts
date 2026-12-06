@@ -32,6 +32,11 @@ export interface DeckSlide extends SlideSource {
 export interface DeckOptions {
   /** Language of the presentation (`lang` in presentation.json), for number formats. */
   readonly lang: string;
+  /**
+   * Marks each element that shows a YAML value with its file and key (`data-slidebreeze-file`,
+   * `data-slidebreeze-key`), for `check`. Only `dev` asks for it; the final HTML never has them.
+   */
+  readonly marks?: boolean;
 }
 
 export interface Deck {
@@ -49,7 +54,11 @@ export interface Deck {
 }
 
 /** Renders one slide into `container`. Errors are shown in place so they are visible in `dev`. */
-export function mountSlide(source: SlideSource, container: Element): void {
+export function mountSlide(
+  source: SlideSource,
+  container: Element,
+  { marks = false }: { marks?: boolean } = {},
+): void {
   if (source.error !== undefined) {
     // dev already printed it in its terminal.
     showError(new Error(source.error), container, { log: false });
@@ -60,7 +69,8 @@ export function mountSlide(source: SlideSource, container: Element): void {
     if (!isSlideDefinition(slide)) {
       throw new Error(`${source.dir}/slide.tsx must \`export default defineSlide(...)\`.`);
     }
-    mount(slide.render({ text: createText(source.text.data, source.text.file) }), container);
+    const text = createText(source.text.data, source.text.file, { marks });
+    mount(slide.render({ text }), container);
   } catch (error) {
     showError(
       error instanceof StepError || error instanceof AnimateError
@@ -114,8 +124,9 @@ export function createDeck(
     return container;
   });
   canvas.replaceChildren(...containers);
+  const marks = { marks: options.marks ?? false };
   sources.forEach((slide, index) => {
-    mountSlide(slide, containers[index] as HTMLElement);
+    mountSlide(slide, containers[index] as HTMLElement, marks);
   });
 
   let current = 0;
@@ -147,7 +158,7 @@ export function createDeck(
       checkIndex(index);
       const next = { ...(sources[index] as DeckSlide), ...source };
       sources[index] = next;
-      mountSlide(next, containers[index] as HTMLElement);
+      mountSlide(next, containers[index] as HTMLElement, marks);
     },
   };
 }

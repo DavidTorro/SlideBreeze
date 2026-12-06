@@ -87,7 +87,8 @@ export function entryCode(
     return { dir, urls, fields };
   });
   const stageOptions = JSON.stringify({ letterbox: stageTheme(presentation).letterbox });
-  const deckOptions = JSON.stringify({ lang: presentation.lang });
+  // dev marks each element that shows a YAML value with its file and key, for check (spec §14.2).
+  const deckOptions = JSON.stringify({ lang: presentation.lang, ...(hot ? { marks: true } : {}) });
   const playerOptions = JSON.stringify({
     progress: presentation.progress,
     transitions: presentation.slides.map((slide) => slide.transition ?? presentation.transition),

@@ -89,7 +89,7 @@ repositorio, §20), `pdf` (fase 3), revisar en varios sistemas operativos (fase 
 ## Tasks
 
 - T1 — Comando `check`: servidor de `dev` en el proceso, Chromium a 1920×1080, recorrido por posiciones, red bloqueada, `--slide`. (S1) — 51b6582
-- T2 — Capturas en `.slidebreeze/check/`, limpieza e informe con `--json` y `screenshots`. (S2, S3) — pending
+- T2 — Capturas en `.slidebreeze/check/`, limpieza e informe con `--json` y `screenshots`. (S2, S3) — 1eb7adb
 - T3 — Marcas de archivo y clave en `dev`, ausentes en el HTML final. (S4) — pending
 - T4 — Texto que se sale del lienzo o de su caja. (S5) — pending
 - T5 — Contraste medido en la captura, error o aviso según el fondo. (S6) — pending
@@ -129,3 +129,10 @@ repositorio, §20), `pdf` (fase 3), revisar en varios sistemas operativos (fase 
   posiciones. Un mensaje de la consola se atribuye al archivo de la slide que lo escribe si la consola
   lo sabe y, si no, a la slide que está en pantalla; lo que se escribe al cargar, a la primera slide
   que se comprueba, que es donde se abre la página.
+- L4 — 2026-12-06 · T3, decisiones de implementación. Las marcas son dos atributos,
+  `data-slidebreeze-file` (el `text.yaml`, relativo a la raíz) y `data-slidebreeze-key` (la clave
+  con puntos, `points.0`; si un elemento muestra varias, separadas por espacios). Las pide la entrada
+  de `dev` con `marks: true` en las opciones de `createDeck`; cada texto del YAML recuerda entonces de
+  dónde viene y marca el elemento donde se pinta, también cuando va en un atributo (`src`, `alt`). La
+  entrada del HTML final no pasa la opción, así que su DOM no lleva marcas (prueba de Vitest sobre la
+  entrada y sobre el DOM). El código que marca sí viaja en el runtime del HTML final, sin usarse.
