@@ -26,8 +26,7 @@ export async function buildHtml(root: string): Promise<BuildResult> {
   const presentation = loadPresentation(root);
   const { id } = presentation;
 
-  const fonts = themeFonts(presentation);
-  const fontCss = themeFontCss(fonts, findFontFaces(root, fonts), (face) =>
+  const fontCss = themeFontCss(findFontFaces(root, themeFonts(presentation)), (face) =>
     fontDataUri(root, face),
   );
 

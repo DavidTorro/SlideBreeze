@@ -91,16 +91,13 @@ describe("findFontFaces", () => {
 });
 
 describe("theme font CSS", () => {
-  it("declares each file, the role variables, the canvas font and the font-<role> classes", () => {
+  it("declares each file; the role variables and classes come from Tailwind's theme", () => {
     addFont("Inter-400.woff2");
     const fonts = { heading: "Inter", body: "Inter" };
-    const css = themeFontCss(fonts, findFontFaces(root, fonts), fontDevUrl);
+    const css = themeFontCss(findFontFaces(root, fonts), fontDevUrl);
     expect(css).toBe(
       [
         '@font-face{font-family:"Inter";src:url("/assets/fonts/Inter-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:block}',
-        '[data-slidebreeze-canvas]{--font-heading:"Inter";--font-body:"Inter";font-family:var(--font-body)}',
-        "[data-slidebreeze-canvas] .font-heading{font-family:var(--font-heading)}",
-        "[data-slidebreeze-canvas] .font-body{font-family:var(--font-body)}",
       ].join("\n"),
     );
   });
@@ -112,6 +109,6 @@ describe("theme font CSS", () => {
   });
 
   it("is empty without theme fonts", () => {
-    expect(themeFontCss({}, [], fontDevUrl)).toBe("");
+    expect(themeFontCss([], fontDevUrl)).toBe("");
   });
 });

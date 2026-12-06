@@ -79,4 +79,15 @@ describe("dev with a broken presentation.json", () => {
     expect(second?.code).toContain('"letterbox":"#090911"');
     update(original);
   });
+
+  it("regenerates the theme stylesheet when presentation.json changes, without a restart", async () => {
+    const theme = { colors: { accent: "#5DCAA5" } };
+    update(JSON.stringify({ ...JSON.parse(original), theme }));
+    const first = await server.transformRequest("/@slidebreeze/styles.css");
+    expect(first?.code).toContain("--color-accent: #5DCAA5;");
+    update(JSON.stringify({ ...JSON.parse(original), theme: { colors: { accent: "#E24B4A" } } }));
+    const second = await server.transformRequest("/@slidebreeze/styles.css");
+    expect(second?.code).toContain("--color-accent: #E24B4A;");
+    update(original);
+  });
 });

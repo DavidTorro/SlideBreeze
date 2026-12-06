@@ -82,30 +82,17 @@ export function fontDataUri(root: string, face: FontFace): string {
 export const fontDevUrl = (face: FontFace): string => `/${FONTS_DIR}/${face.file}`;
 
 /**
- * The theme's font CSS: one `@font-face` per file, a `--font-<role>` variable per theme font on the
- * canvas, the `body` font as the canvas font, and a `font-<role>` class per role (the same names
- * Tailwind's theme classes will use in phase 1, spec §12).
+ * The `@font-face` rules of the theme fonts, one per file. The `--font-<role>` variables and the
+ * `font-<role>` classes come from Tailwind's theme (spec §12).
  *
  * @param url Gives the `src` of each file: a dev URL or a data URI.
  */
-export function themeFontCss(
-  fonts: Record<string, string>,
-  faces: readonly FontFace[],
-  url: (face: FontFace) => string,
-): string {
-  const rules = faces.map(
-    (face) =>
-      `@font-face{font-family:"${face.family}";src:url("${url(face)}") format("${FORMATS[face.extension].format}");` +
-      `font-weight:${face.weight};font-style:${face.style};font-display:block}`,
-  );
-  const roles = Object.entries(fonts);
-  if (roles.length > 0) {
-    const variables = roles.map(([role, family]) => `--font-${role}:"${family}"`);
-    if ("body" in fonts) variables.push("font-family:var(--font-body)");
-    rules.push(`[data-slidebreeze-canvas]{${variables.join(";")}}`);
-    for (const [role] of roles) {
-      rules.push(`[data-slidebreeze-canvas] .font-${role}{font-family:var(--font-${role})}`);
-    }
-  }
-  return rules.join("\n");
+export function themeFontCss(faces: readonly FontFace[], url: (face: FontFace) => string): string {
+  return faces
+    .map(
+      (face) =>
+        `@font-face{font-family:"${face.family}";src:url("${url(face)}") format("${FORMATS[face.extension].format}");` +
+        `font-weight:${face.weight};font-style:${face.style};font-display:block}`,
+    )
+    .join("\n");
 }

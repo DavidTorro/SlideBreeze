@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import type { Presentation } from "../schema/presentation.ts";
-import { slideDir } from "./project.ts";
+import { slideDir, stageTheme } from "./project.ts";
 
 /** Folder of the `tailwindcss` package this one depends on, so users never install it. */
 const TAILWIND_DIR = dirname(createRequire(import.meta.url).resolve("tailwindcss/package.json"));
@@ -12,15 +12,44 @@ const cssPath = (path: string): string => JSON.stringify(path.replaceAll("\\", "
 /** Files Tailwind reads classes from in each slide folder: the code, never the text. */
 const SLIDE_CODE = "**/*.{tsx,ts,jsx,js}";
 
+/** Text that could end a declaration or a rule, or open a comment, inside the stylesheet. */
+const UNSAFE_VALUE = /[;{}\\\r\n]|\/\*/;
+
 /**
- * The presentation's Tailwind stylesheet (spec §12): Tailwind's theme and utilities, with the
- * classes read only from the code of every slide folder in `presentation.json`. Automatic source
- * detection is off, so classes from other files (the YAML texts, `node_modules`, the output) never
- * add CSS, and Tailwind only generates the classes the slides use.
+ * The theme of `presentation.json` as Tailwind theme variables (spec §12): `--color-<name>` for
+ * each color, which also makes `text-<name>`, `bg-<name>`, `border-<name>`…, and `--font-<role>`
+ * for each font, which makes `font-<role>`. `static` keeps every variable in the CSS even when no
+ * class uses it, because the canvas paints itself with `--color-bg`, `--color-text` and
+ * `--font-body`. A theme color named like a Tailwind color replaces it, shades included.
+ */
+function themeCss(presentation: Pick<Presentation, "theme">): string {
+  const { colors } = stageTheme(presentation);
+  const lines = Object.entries(colors).flatMap(([name, value]) => {
+    if (UNSAFE_VALUE.test(value)) {
+      throw new Error(`presentation.json: \`theme.colors.${name}\` is not a CSS color: "${value}"`);
+    }
+    return [`  --color-${name}-*: initial;`, `  --color-${name}: ${value.trim()};`];
+  });
+  // The schema keeps font names to letters, digits, spaces and "-": safe inside quotes.
+  for (const [role, family] of Object.entries(presentation.theme?.fonts ?? {})) {
+    lines.push(`  --font-${role}: "${family}";`);
+  }
+  return ["@theme static {", ...lines, "}"].join("\n");
+}
+
+/**
+ * The presentation's Tailwind stylesheet (spec §12): Tailwind's theme and utilities plus the
+ * presentation theme, with the classes read only from the code of every slide folder in
+ * `presentation.json`. Automatic source detection is off, so classes from other files (the YAML
+ * texts, `node_modules`, the output) never add CSS, and Tailwind only generates the classes the
+ * slides use.
  *
  * @param root Absolute path of the presentation root.
  */
-export function stylesCss(root: string, presentation: Pick<Presentation, "slides">): string {
+export function stylesCss(
+  root: string,
+  presentation: Pick<Presentation, "slides" | "theme">,
+): string {
   const sources = presentation.slides.map(
     (slide) => `@source ${cssPath(`${resolve(root, slideDir(slide.dir))}/${SLIDE_CODE}`)};`,
   );
@@ -29,6 +58,7 @@ export function stylesCss(root: string, presentation: Pick<Presentation, "slides
     `@import ${cssPath(`${TAILWIND_DIR}/theme.css`)} layer(theme);`,
     `@import ${cssPath(`${TAILWIND_DIR}/utilities.css`)} layer(utilities) source(none);`,
     ...sources,
+    themeCss(presentation),
     "",
   ].join("\n");
 }

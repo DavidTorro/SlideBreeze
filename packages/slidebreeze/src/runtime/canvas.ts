@@ -10,8 +10,6 @@ export function computeScale(width: number, height: number): number {
 export interface StageOptions {
   /** Color of the bands around the canvas (spec §9). One color for the whole presentation. */
   readonly letterbox: string;
-  /** Theme colors, exposed on the canvas as `--color-<name>` CSS variables. */
-  readonly colors?: Readonly<Record<string, string>>;
 }
 
 export interface Stage {
@@ -52,9 +50,6 @@ export function createStage(container: HTMLElement, options: StageOptions): Stag
 
   const canvas = doc.createElement("div");
   canvas.setAttribute("data-slidebreeze-canvas", "");
-  for (const [name, value] of Object.entries(options.colors ?? {})) {
-    canvas.style.setProperty(`--color-${name}`, value);
-  }
   setStyles(canvas, {
     position: "absolute",
     left: "0",
@@ -64,7 +59,9 @@ export function createStage(container: HTMLElement, options: StageOptions): Stag
     overflow: "hidden",
     "transform-origin": "0 0",
     background: "var(--color-bg)",
+    // Theme variables from the presentation stylesheet (spec §12).
     color: "var(--color-text)",
+    "font-family": "var(--font-body)",
   });
   container.replaceChildren(canvas);
 

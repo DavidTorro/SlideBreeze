@@ -40,7 +40,8 @@ describe("vite plugin", () => {
     expect(result?.code).toContain("stage.canvas");
     // The fixture has no theme: white canvas, bands derived from white.
     expect(result?.code).toContain('"letterbox":"#E4E4E4"');
-    expect(result?.code).toContain('"bg":"#FFFFFF"');
+    // The theme colors travel in the stylesheet, not in the script.
+    expect(result?.code).not.toContain('"bg":"#FFFFFF"');
   });
 
   it("serves the Tailwind CSS of the classes the slides use", async () => {

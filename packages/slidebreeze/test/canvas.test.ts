@@ -40,10 +40,7 @@ describe("createStage", () => {
     resizeWindow(1920, 1080);
     container = document.createElement("div");
     document.body.replaceChildren(container);
-    stage = createStage(container, {
-      letterbox: "#0B0B12",
-      colors: { bg: "#14141F", text: "#F1EFE8" },
-    });
+    stage = createStage(container, { letterbox: "#0B0B12" });
   });
 
   afterEach(() => {
@@ -68,11 +65,12 @@ describe("createStage", () => {
     expect(document.documentElement.style.background).toBe("#0B0B12");
   });
 
-  it("exposes the theme colors as CSS variables on the canvas", () => {
-    expect(stage.canvas.style.getPropertyValue("--color-bg")).toBe("#14141F");
-    expect(stage.canvas.style.getPropertyValue("--color-text")).toBe("#F1EFE8");
+  it("paints the canvas with the theme variables of the stylesheet", () => {
+    // The variables themselves come from Tailwind's theme (spec §12), not from the stage.
+    expect(stage.canvas.style.getPropertyValue("--color-bg")).toBe("");
     expect(stage.canvas.style.background).toBe("var(--color-bg)");
     expect(stage.canvas.style.color).toBe("var(--color-text)");
+    expect(stage.canvas.style.fontFamily).toBe("var(--font-body)");
   });
 
   it("scales the canvas 1:1 when the window is 1920×1080", () => {

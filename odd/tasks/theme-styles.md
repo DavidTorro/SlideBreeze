@@ -91,7 +91,7 @@ fuentes de Google Fonts y recorte de fuentes (fase 2), estilos de impresión (fa
 ## Tasks
 
 - T1 — Tailwind v4 en `dev` y en el build, solo clases usadas e incrustado; pruebas de la fase 0 en verde. (S2) — commit «Generate the slides' Tailwind CSS in dev and in the single HTML»
-- T2 — Tema → `@theme`: colores y fuentes como variables y clases; retirar el CSS a mano de la fase 0. (S1) — pending
+- T2 — Tema → `@theme`: colores y fuentes como variables y clases; retirar el CSS a mano de la fase 0. (S1) — commit «Turn the presentation theme into Tailwind theme variables»
 - T3 — Escala ×2, variantes de pantalla y `dark:` desactivadas; medidas en Playwright. (S3, S4) — pending
 - T4 — Base mínima: reinicio, fuente y color del lienzo, tamaños de `h1`–`h3` y texto. (S5) — pending
 - T5 — `style.css` aislado por slide: prefijo, `@keyframes`, error por `html`/`body`/`:root`. (S6) — pending
@@ -119,3 +119,11 @@ fuentes de Google Fonts y recorte de fuentes (fase 2), estilos de impresión (fa
   `@source` por carpeta de slide limitado al código (`**/*.{tsx,ts,jsx,js}`), así que el texto de
   `text.yaml` nunca genera clases. El HTML conserva el comentario de licencia de Tailwind
   (`/*! … */`, con su URL): no es una petición, y la prueba sin conexión ignora esos comentarios.
+- L5 — 2026-12-06 · «Sí, sigue». Decisiones de T2: el tema va en un bloque `@theme static` (todas
+  las variables salen en el CSS aunque ninguna clase las use, porque el lienzo se pinta con
+  `--color-bg`, `--color-text` y `--font-body`); viven en `:root` dentro de la capa `theme` de
+  Tailwind. Un color del tema con el nombre de uno de Tailwind lo sustituye con sus tonos
+  (`--color-<nombre>-*: initial`). Un valor de color con `;`, `{`, `}`, `\`, saltos de línea o `/*`
+  es un error del build («is not a CSS color»): el esquema no cambia. El lienzo ya no recibe los
+  colores del tema en el script; usa `font-family: var(--font-body)`, y `themeFontCss` solo da los
+  `@font-face`. Un cambio del tema en `dev` regenera la hoja y recarga la página, sin reiniciar.

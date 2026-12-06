@@ -46,7 +46,7 @@ export function entryCode(presentation: Presentation, hot: boolean): string {
     ];
     return `  { ${fields.join(", ")} },`;
   });
-  const stageOptions = JSON.stringify(stageTheme(presentation));
+  const stageOptions = JSON.stringify({ letterbox: stageTheme(presentation).letterbox });
   const deckOptions = JSON.stringify({ lang: presentation.lang });
   const playerOptions = JSON.stringify({ progress: presentation.progress });
   return `import ${JSON.stringify(STYLES_URL)};
@@ -157,8 +157,10 @@ function core(): Plugin {
           let page: string;
           try {
             const presentation = loadPresentation(config.root);
-            const fonts = themeFonts(presentation);
-            const css = themeFontCss(fonts, findFontFaces(config.root, fonts), fontDevUrl);
+            const css = themeFontCss(
+              findFontFaces(config.root, themeFonts(presentation)),
+              fontDevUrl,
+            );
             page = pageHtml(presentation, { css, script: { src: ENTRY_URL } });
           } catch {
             // A broken presentation still gets a page: loading the entry fails with the same
