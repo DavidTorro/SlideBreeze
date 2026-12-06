@@ -180,8 +180,8 @@ mi-presentacion/
 - `dir`: carpeta de la slide, relativa al proyecto y dentro de él (sin `..` ni rutas absolutas, ni
   enlaces hacia fuera; §19). Debe existir y contener `slide.tsx` y `text.yaml` (§7.1). Dos slides no
   pueden compartir carpeta.
-- `lang` (por defecto `"en"`) decide el formato de números de `count` y el idioma del documento;
-  debe ser una etiqueta de idioma válida (`es`, `es-ES`, `pt-BR`…).
+- `lang` (por defecto `"en"`) decide el formato de números de `count` (§11.2) y el idioma del
+  documento; debe ser una etiqueta de idioma válida (`es`, `es-ES`, `pt-BR`…).
 - `theme.colors` y `theme.fonts` usan claves con nombres simples (`accent`, `body`); los nombres de
   fuente, solo letras, cifras, espacios y `-` (§12.1). Si no hay `theme.letterbox`, `theme.colors.bg`
   debe ser hexadecimal para derivar el color de las bandas; `theme.letterbox` es opcional (ver §9).
@@ -333,8 +333,9 @@ export default defineSlide<Text>(({ text }) => (
     equivale a `#/3/0`, y así se escribe el paso 0.
   - Se actualiza sin crear entradas en el historial: el botón «atrás» del navegador sale de la
     presentación en vez de deshacer pasos.
-  - Al abrir o recargar, la slide aparece en ese paso en su estado final, sin animación. Editar la
-    dirección a mano lleva a la nueva posición.
+  - Al abrir o recargar con una dirección, la slide aparece en ese paso en su estado final, sin
+    animación (sin dirección, la primera slide reproduce su entrada; §11.3). Editar la dirección a
+    mano lleva a la nueva posición.
   - Una posición que no existe se ajusta a la más cercana válida (`#/99` → última slide). Una
     dirección que no se entiende abre el principio; si cambia a algo que no es una posición (un
     ancla como `#notas`), la presentación no se mueve.
@@ -352,26 +353,95 @@ export default defineSlide<Text>(({ text }) => (
 
 ### 11.1 Tres niveles
 
-1. **Catálogo con nombre:** `animate="fade-up"`. `animate` dice **cómo** aparece; `step` dice **cuándo** (sin `step`, al entrar la slide).
-   - Básicas: `fade`, `fade-up`, `fade-down`, `fade-left`, `fade-right`, `zoom`, `blur`, `pop`.
-   - Especiales: `draw`, `count`, `grow` (ver 11.2).
-   - `stagger={ms}` en un elemento hace que sus hijos entren uno tras otro.
-2. **Transiciones entre slides:** en `presentation.json`, por defecto y por slide: `none`, `fade` (por defecto), `slide`, `zoom`.
+1. **Catálogo con nombre:** `animate="fade-up"`. `animate` dice **cómo** aparece; `step` dice **cuándo**.
+   - Básicas: `fade`, `fade-up`, `fade-down`, `fade-left`, `fade-right`, `zoom`, `blur`, `pop`. Los
+     `fade-*` llevan el nombre de hacia dónde se mueven (`fade-left` entra desde la derecha) y
+     recorren 48 px del lienzo.
+   - Especiales para datos: `draw`, `count`, `grow` y `grow-x` (ver 11.2).
+   - Cada animación empieza en su primer fotograma y termina exactamente en el diseño de la slide.
+   - **Cuándo empieza:** sin `step`, al entrar en la slide hacia delante; con `step`, al revelar su
+     paso. Un elemento sin `step` dentro de un paso empieza con ese paso, porque antes no se ve.
+   - Un paso sin `animate` aparece con `fade`.
+   - Antes de empezar, el elemento ya está en su primer fotograma: nunca se ve un instante en su
+     estado final (sin parpadeo), tampoco mientras espera su retraso.
+   - Un nombre que no existe es un error que `dev` muestra en lugar de la slide, con el archivo y una
+     sugerencia («Did you mean `fade-up`?»). El editor también lo marca, porque `animate` solo
+     admite los nombres del catálogo o un objeto a medida.
+   - **`stagger={ms}`** en un elemento retrasa a sus hijos directos que aparecen a la vez (al entrar
+     la slide o en el mismo paso): el primero empieza sin retraso, el segundo `ms` después, y así en
+     el orden del documento. Los hijos que no se animan no cuentan, y el retraso de un hijo pasa a lo
+     que contiene (un `stagger` anidado continúa la secuencia).
+     - Si el elemento también tiene `animate`, esa animación se aplica a cada hijo en vez de a él, que
+       queda visible: `<ul animate="fade-up" stagger={80}>` hace entrar los `<li>` uno tras otro. Un
+       hijo con su propio `animate` conserva el suyo. Sin hijos elemento, se anima él mismo.
+     - `ms` es un número de 0 o más; otro valor es un error en lugar de la slide.
+2. **Transiciones entre slides:** en `presentation.json`, por defecto y por slide (§7.2): `none`,
+   `fade` (por defecto), `slide`, `zoom`.
+   - Se usa la transición de la slide a la que se llega. `fade` es un fundido cruzado; `slide`
+     desplaza el lienzo entero y se invierte al ir hacia atrás (en un salto, va hacia delante si la
+     slide de destino está después); `zoom` entra creciendo y la otra sale ampliándose.
+   - Durante la transición conviven la slide que sale y la que entra (esta, encima); la que sale no
+     responde a clics ni foco. Solo se animan `transform` y `opacity`.
+   - Al abrir la presentación, o al recargar, no hay transición.
 3. **A medida:** `animate={{ from: { opacity: 0, rotate: -8, scale: 1.2 }, duration: 800 }}`.
+   - Claves de `from`: `opacity`, `x` e `y` (px del lienzo), `scale`, `rotate` (grados) y `blur` (px).
+     Todas se traducen a `transform` (en el orden `translate`, `scale`, `rotate`), `opacity` o
+     `filter`.
+   - Opciones: `duration` y `delay` en ms (el `delay` se suma al de `stagger`) y `easing` (una curva
+     CSS, como `"ease-in-out"`).
+   - Cualquier otra clave (p. ej. `width`) es un error de tipos en el editor y un error en lugar de la
+     slide en `dev`, porque solo se animan propiedades baratas (§11.3). También lo son un valor que no
+     es un número o una `easing` que el navegador no entiende.
 
 ### 11.2 Especiales para datos
 
-- **`draw`:** dibuja trazos SVG del principio al final. En un `<svg>`, dibuja todos sus trazos (combinable con `stagger`).
-- **`count`:** un número sube desde 0 hasta su valor. El número vive en el `text.yaml` escrito tal como debe verse (`"+12.500"`, `"4,8"`, `"98 %"`); se respetan prefijo, sufijo y decimales, con el formato del `lang`. Los dígitos tienen ancho fijo y se reserva el ancho final para que nada se mueva. Si el valor no se entiende, se muestra sin animar y `validate` avisa.
-- **`grow`:** barras que crecen desde su base.
+- **`draw`:** dibuja trazos SVG del principio al final. En un trazo (`path`, `line`, `polyline`,
+  `polygon`, `circle`, `ellipse`, `rect`) lo dibuja a él; en un `<svg>` (o un `<g>`), a todos sus
+  trazos a la vez, o uno tras otro si lleva `stagger`.
+  - **Única excepción a §11.3:** anima `stroke-dashoffset` (con un `stroke-dasharray` temporal), que
+    no es `transform`, `opacity` ni `filter`. Al terminar, el trazo vuelve a ser el original, con sus
+    guiones si los tenía.
+  - Respeta `pathLength`; un trazo que el navegador no puede medir se ve sin animar.
+- **`count`:** un número sube desde 0 hasta su valor. El número vive en el `text.yaml` escrito tal
+  como debe verse (`"+12.500"`, `"4,8"`, `"98 %"`).
+  - Se separan prefijo, número y sufijo, y el número se lee con los separadores del `lang` de
+    `presentation.json`: en `es`, `12.500` es doce mil quinientos; en `en`, `12.5` es doce y medio.
+    Los grupos de miles deben ser de tres cifras (en `es`, `"12.5"` no se entiende). Un `-` o `−`
+    justo delante lo hace negativo y se conserva como prefijo.
+  - Los valores intermedios conservan prefijo, sufijo, decimales y separadores (`"+6.250"`).
+  - Los dígitos tienen ancho fijo (`tabular-nums`, también en el estado final) y se reserva el ancho
+    final desde el principio: la cuenta se dibuja sobre una copia invisible del valor final, alineada
+    al final, así que nada se mueve mientras cuenta.
+  - Dura **1.200 ms**, más que el resto, para que dé tiempo a leer la cuenta.
+  - Si el valor no se entiende, se muestra sin animar y `dev` avisa en la consola (el aviso de
+    `validate` llega en la fase 2).
+- **`grow`** y **`grow-x`:** barras que crecen desde su base con `transform: scale`: `grow` en
+  vertical desde abajo y `grow-x` en horizontal desde la izquierda. Como el contenido se escala con
+  la barra, la barra no debe contener texto (la etiqueta va fuera).
 
 ### 11.3 Comportamiento automático
 
-- Sobrias por defecto: duraciones cortas (~500 ms) y una curva de aceleración común.
-- Si se navega rápido, la animación en curso salta a su final; nunca se acumulan.
-- Con `prefers-reduced-motion`, todo pasa a un fundido breve.
-- Al volver atrás y en el PDF no se anima: se ve el estado final.
-- Solo se animan propiedades baratas (`transform`, `opacity`, `filter`).
+- Sobrias por defecto: **500 ms** y una sola curva de aceleración para todo el framework
+  (`cubic-bezier(0.33, 1, 0.68, 1)`, una salida suave). `pop` hace su pequeño rebote con fotogramas,
+  no con otra curva.
+- **La navegación rápida salta al final:** al pulsar mientras algo se anima, todo lo que está en curso
+  termina al instante en su estado final y empieza lo nuevo. Nunca se acumulan.
+- Al volver atrás no se anima nada de la slide: aparece completa en su estado final. La transición
+  entre slides sí se ve. Ocultar un paso es instantáneo.
+- Abrir la presentación **sin** posición en la dirección reproduce la entrada de la primera slide;
+  con posición (también al recargar) se ve en su estado final (§10.2). Un salto al paso 0 (un clic en
+  la vista general) reproduce la entrada de la slide; un salto a un paso mayor la muestra en su
+  estado final.
+- Al salir de una slide se terminan sus animaciones, y queda lista para animarse otra vez si se
+  vuelve a entrar hacia delante.
+- Las animaciones no dejan estilos: el estado final es la propia slide sin animaciones. El runtime lo
+  ofrece con todos los pasos visibles para las miniaturas de la vista general y, más adelante,
+  `check` y el PDF.
+- Con `prefers-reduced-motion: reduce`, todo (presets, a medida, especiales y transiciones) pasa a un
+  fundido de **200 ms** solo con `opacity`, conservando los retrasos de `stagger`; `draw`, `count` y
+  `grow` se ven directamente en su estado final, con ese fundido.
+- Solo se animan propiedades baratas (`transform`, `opacity`, `filter`), salvo la excepción de `draw`.
+- Las animaciones usan la Web Animations API; un navegador sin ella muestra el estado final.
 
 ## 12. Estilos
 
@@ -785,7 +855,8 @@ Una persona o un agente puede:
 - Una carpeta por slide: `slide.tsx` (diseño) + `text.yaml` (contenido) + `style.css` opcional aislado.
 - API: `defineSlide`, `text`, `step`, `animate`, `stagger`.
 - Controles: →/←, clic por mitades, deslizar, F, H, Esc; AvPág/RePág sin anunciar.
-- Catálogo de animaciones y transiciones de §11.
+- Catálogo de animaciones y transiciones de §11, con `grow-x`, `stagger` aplicado a los hijos y
+  `draw` como única excepción a «solo `transform`, `opacity` y `filter`».
 - CLI en Node: `create`, `dev`, `add slide`, `validate`, `check`, `build`, `pdf`.
 - Todo lo generado en `output/`; PDF en `output/pdf/`.
 - Monorepo pnpm con dos paquetes publicados con la misma versión.

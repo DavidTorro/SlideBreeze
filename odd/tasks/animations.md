@@ -105,8 +105,8 @@ Fuera de alcance: «morph» entre slides (después de la v0.1), PDF y `check` en
 - T7 — `grow` y `grow-x`. (S6) — 3383fdc
 - T8 — Transiciones entre slides en ambos sentidos. (S7) — c995e4a
 - T9 — Movimiento reducido y estado final al volver atrás o abrir con dirección. (S8, S9) — 408e30a
-- T10 — Pruebas de Playwright: estados intermedios y finales, navegación rápida, limpieza y movimiento reducido. (S1–S9) — pending
-- T11 — Especificación §11 (reglas de `stagger`, claves a medida, excepción de `draw`, `grow-x`, duración de `count`, transiciones) y changeset. (S1–S9) — pending
+- T10 — Pruebas de Playwright: estados intermedios y finales, navegación rápida, limpieza y movimiento reducido. (S1–S9) — b2fcc18
+- T11 — Especificación §11 (reglas de `stagger`, claves a medida, excepción de `draw`, `grow-x`, duración de `count`, transiciones) y changeset. (S1–S9) — commit «Document animations in the spec»
 
 ## Log
 
@@ -167,3 +167,7 @@ Fuera de alcance: «morph» entre slides (después de la v0.1), PDF y `check` en
     cuatro slides) abierto desde `file://`. Para ver «a mitad» se pausa cada animación con
     `currentTime`; como la curva frena al final, las capturas se toman al 30 % del tiempo. El estado
     final de referencia es el de la misma slide abierta con su dirección (sin animar).
+  - Especificación: §11 reescrita con todas las reglas anteriores; §10.2 aclara que abrir sin
+    dirección reproduce la entrada; §7.2 enlaza `lang` con §11.2; §26 recoge `grow-x`, `stagger` en
+    los hijos y la excepción de `draw`. `docs/en` y `docs/es` siguen siendo índices de guías
+    planificadas (como en las features anteriores), así que no cambian.
