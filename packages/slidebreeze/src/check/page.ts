@@ -98,6 +98,11 @@ export interface PageText {
   /** One box per line of its text. */
   readonly lines: readonly Box[];
   readonly overflow: TextOverflow | null;
+  /** Its color in sRGB (0–255) with the alpha it is painted with, opacity of its parents included. */
+  readonly color: readonly [number, number, number, number] | null;
+  /** In CSS pixels of the canvas. */
+  readonly fontSize: number;
+  readonly fontWeight: number;
 }
 
 /**
@@ -134,6 +139,17 @@ export function readTexts(index: number): PageText[] {
       box.bottom - outer.bottom - slack.y,
       0,
     );
+  // Any CSS color (hex, oklch, color-mix…) to sRGB, as the browser paints it.
+  const paint = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  const toRgba = (css: string): [number, number, number, number] | null => {
+    if (!paint || css === "" || css === "none" || css.startsWith("url(")) return null;
+    paint.clearRect(0, 0, 1, 1);
+    paint.fillStyle = "#000";
+    paint.fillStyle = css;
+    paint.fillRect(0, 0, 1, 1);
+    const [r = 0, g = 0, b = 0, a = 0] = paint.getImageData(0, 0, 1, 1).data;
+    return [r, g, b, a / 255];
+  };
   const describe = (element: Element): string =>
     [element.localName, ...[...element.classList].slice(0, 3)].join(".");
 
@@ -217,13 +233,83 @@ export function readTexts(index: number): PageText[] {
       .join("")
       .trim()
       .replace(/\s+/g, " ");
+    const color = toRgba(parent instanceof SVGElement ? style.fill : style.webkitTextFillColor);
     texts.push({
       text: text.length > 60 ? `${text.slice(0, 57)}…` : text,
       file: marked?.getAttribute("data-slidebreeze-file") ?? null,
       keys: marked?.getAttribute("data-slidebreeze-key")?.split(" ") ?? [],
       lines,
       overflow,
+      color: color ? [color[0], color[1], color[2], color[3] * opacity] : null,
+      fontSize: Number.parseFloat(style.fontSize),
+      fontWeight: Number.parseFloat(style.fontWeight),
     });
   }
   return texts;
+}
+
+/**
+ * Hides the glyphs of every text, and only them, so a screenshot shows what lies under the text.
+ * `color` stays as it is: borders and icons drawn with `currentColor` keep their look.
+ */
+export function hideText(hidden: boolean): Promise<void> {
+  document.getElementById("slidebreeze-check-hide-text")?.remove();
+  if (hidden) {
+    const style = document.createElement("style");
+    style.id = "slidebreeze-check-hide-text";
+    style.textContent = `*, *::before, *::after {
+  -webkit-text-fill-color: transparent !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  text-decoration-color: transparent !important;
+}
+svg text, svg tspan { fill: transparent !important; stroke: transparent !important; }`;
+    document.head.append(style);
+  }
+  return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+}
+
+/**
+ * Samples the pixels of a screenshot (a base64 PNG of the canvas) inside the line boxes of each
+ * text, up to about 4000 per text.
+ *
+ * @returns For each text, its samples as flat `r, g, b` triples.
+ */
+export async function sampleBackgrounds({
+  png,
+  texts,
+}: {
+  png: string;
+  texts: readonly (readonly Box[])[];
+}): Promise<number[][]> {
+  const bytes = Uint8Array.from(atob(png), (char) => char.charCodeAt(0));
+  const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+  const context = canvas.getContext("2d");
+  if (!context) return texts.map(() => []);
+  context.drawImage(bitmap, 0, 0);
+  const { data, width, height } = context.getImageData(0, 0, bitmap.width, bitmap.height);
+  return texts.map((lines) => {
+    const boxes = lines.map((line) => ({
+      left: Math.max(0, Math.floor(line.left)),
+      top: Math.max(0, Math.floor(line.top)),
+      right: Math.min(width, Math.ceil(line.right)),
+      bottom: Math.min(height, Math.ceil(line.bottom)),
+    }));
+    const area = boxes.reduce(
+      (sum, box) => sum + Math.max(0, box.right - box.left) * Math.max(0, box.bottom - box.top),
+      0,
+    );
+    const stride = Math.max(1, Math.ceil(Math.sqrt(area / 4000)));
+    const samples: number[] = [];
+    for (const box of boxes) {
+      for (let y = box.top; y < box.bottom; y += stride) {
+        for (let x = box.left; x < box.right; x += stride) {
+          const at = (y * width + x) * 4;
+          samples.push(data[at] ?? 0, data[at + 1] ?? 0, data[at + 2] ?? 0);
+        }
+      }
+    }
+    return samples;
+  });
 }

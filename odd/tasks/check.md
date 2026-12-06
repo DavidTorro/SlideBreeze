@@ -91,7 +91,7 @@ repositorio, §20), `pdf` (fase 3), revisar en varios sistemas operativos (fase 
 - T1 — Comando `check`: servidor de `dev` en el proceso, Chromium a 1920×1080, recorrido por posiciones, red bloqueada, `--slide`. (S1) — 51b6582
 - T2 — Capturas en `.slidebreeze/check/`, limpieza e informe con `--json` y `screenshots`. (S2, S3) — 1eb7adb
 - T3 — Marcas de archivo y clave en `dev`, ausentes en el HTML final. (S4) — 3186208
-- T4 — Texto que se sale del lienzo o de su caja. (S5) — pending
+- T4 — Texto que se sale del lienzo o de su caja. (S5) — 1136597
 - T5 — Contraste medido en la captura, error o aviso según el fondo. (S6) — pending
 - T6 — Imágenes que no cargan, consola, cajas de error y recursos remotos. (S7) — pending
 - T7 — Descarga de Chromium la primera vez, con el instalador simulado en las pruebas. (S8) — pending
@@ -148,3 +148,15 @@ repositorio, §20), `pdf` (fase 3), revisar en varios sistemas operativos (fase 
   interlineado: con `leading-[0.9]` los glifos pasan de la caja de línea sin que se vea nada mal. El
   informe da la línea y la columna (desde 0, como el resto) del valor de la clave en el `text.yaml`.
   Cada problema sale una vez, con el primer paso en que aparece.
+- L6 — 2026-12-06 · T5, decisiones de implementación. En cada posición `check` hace una segunda
+  captura, que no guarda, con los glifos ocultos (`-webkit-text-fill-color: transparent` y `fill` en
+  el texto SVG; `color` no cambia, así que los bordes e iconos con `currentColor` siguen igual), y
+  muestrea en ella los píxeles de las cajas de línea de cada texto (unas 4000 muestras como mucho por
+  texto). La captura se descodifica en el propio Chromium (`createImageBitmap`), sin dependencia
+  nueva. El color del texto se pasa a sRGB pintándolo en un canvas, así vale cualquier color CSS
+  (hex, `oklch` de Tailwind, `color-mix`), y su alfa incluye la opacidad de los padres; un texto
+  semitransparente se mezcla con cada píxel antes de medir. Un fondo es liso si, en cada canal, del
+  percentil 5 al 95 hay como mucho 8 de 255; entonces se mide contra su mediana (error si no llega).
+  Si cambia, se toma la razón que alcanza el 90 % de los píxeles (percentil 10) y es aviso. El
+  mensaje da la razón truncada a dos decimales y la que hace falta. El showcase da 0 errores y 0
+  avisos de contraste; `check` sobre él tarda unos 5 s.

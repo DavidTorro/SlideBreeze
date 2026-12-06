@@ -5,8 +5,15 @@ import { startDevServer } from "../build/dev-server.ts";
 import { loadPresentation } from "../build/project.ts";
 import type { Issue } from "../cli/report.ts";
 import type { Presentation } from "../schema/presentation.ts";
-import { goToPosition, type PageDeck, readDeck, readTexts } from "./page.ts";
-import { overflowIssue, type TextPlace } from "./rules.ts";
+import {
+  goToPosition,
+  hideText,
+  type PageDeck,
+  readDeck,
+  readTexts,
+  sampleBackgrounds,
+} from "./page.ts";
+import { contrastIssue, overflowIssue, type TextPlace } from "./rules.ts";
 import { fileInStack, projectFile, slideFile, slideOfFile } from "./sources.ts";
 import { createKeyFinder } from "./yaml-keys.ts";
 
@@ -57,6 +64,9 @@ function clearScreenshots(root: string, slides: readonly string[]): void {
     if (slide !== undefined && slides.includes(slide)) rmSync(resolve(dir, name));
   }
 }
+
+/** Screenshots as Playwright takes them for its own comparisons: nothing moves, no caret. */
+const SHOT = { animations: "disabled", caret: "hide" } as const;
 
 /** The address of a position (spec §10.2): `#/3/2`, or `#/3` for step 0. */
 export const positionHash = ({ index, step }: Pick<Position, "index" | "step">): string =>
@@ -155,17 +165,26 @@ export async function runCheck(root: string, options: CheckOptions = {}): Promis
         step: position.step,
         findKey,
       };
-      for (const text of await page.evaluate(readTexts, position.index)) {
+      const texts = await page.evaluate(readTexts, position.index);
+      for (const text of texts) {
         const overflow = overflowIssue(text, place);
         if (overflow) issues.add(overflow);
       }
       const screenshot = screenshotPath(position);
-      await page.screenshot({
-        path: resolve(root, screenshot),
-        animations: "disabled",
-        caret: "hide",
-      });
+      await page.screenshot({ path: resolve(root, screenshot), ...SHOT });
       screenshots.push(screenshot);
+      // The background is measured in a second screenshot, without the text (spec §14.2).
+      await page.evaluate(hideText, true);
+      const background = await page.screenshot(SHOT);
+      await page.evaluate(hideText, false);
+      const samples = await page.evaluate(sampleBackgrounds, {
+        png: background.toString("base64"),
+        texts: texts.map((text) => text.lines),
+      });
+      texts.forEach((text, i) => {
+        const contrast = contrastIssue(text, samples[i] ?? [], place);
+        if (contrast) issues.add(contrast);
+      });
     }
     return { positions, blocked, issues: issues.list, screenshots };
   } finally {
