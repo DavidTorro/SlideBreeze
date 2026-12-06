@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { basename, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import type { Plugin, ResolvedConfig } from "vite";
 import type { Presentation } from "../schema/presentation.ts";
@@ -17,7 +18,27 @@ import { loadPresentation, SLIDE_FILES, slideDir, stageTheme } from "./project.t
 import { SLIDE_STYLE_FILE, scopeSlideCss } from "./slide-css.ts";
 import { GLOBAL_STYLE_FILE, stylesCss } from "./styles.ts";
 import { writeTextTypes } from "./text-types.ts";
-import { yamlToModule } from "./yaml-module.ts";
+import { TextYamlError, yamlToModule } from "./yaml-module.ts";
+
+/** Root folder of this package, whose runtime the slides and the entry import. */
+export const PACKAGE_DIR = fileURLToPath(new URL("../..", import.meta.url));
+const runtimeFile = (name: string): string => resolve(PACKAGE_DIR, "src", name);
+
+/**
+ * The framework imports of slides and of the entry, pointed at this package's own files: a project
+ * always runs the runtime of the `slidebreeze` that builds it, wherever that package is installed or
+ * linked from.
+ */
+export const FRAMEWORK_ALIASES = [
+  { find: /^slidebreeze$/, replacement: runtimeFile("index.ts") },
+  { find: /^slidebreeze\/jsx-runtime$/, replacement: runtimeFile("runtime/jsx-runtime.ts") },
+  {
+    find: /^slidebreeze\/jsx-dev-runtime$/,
+    replacement: runtimeFile("runtime/jsx-dev-runtime.ts"),
+  },
+  { find: /^slidebreeze\/internal$/, replacement: runtimeFile("runtime/internal.ts") },
+  { find: /^slidebreeze\/icons$/, replacement: runtimeFile("runtime/icons.ts") },
+];
 
 /** The generated entry module: builds the stage and mounts the slide. Also the build input. */
 export const ENTRY_URL = "/@slidebreeze/entry";
@@ -153,6 +174,7 @@ function core(): Plugin {
     try {
       writeTextTypes(config.root, dirs);
     } catch (error) {
+      if (error instanceof TextYamlError) return;
       config.logger.warn(`slidebreeze: text types not updated: ${(error as Error).message}`);
     }
   };
@@ -163,6 +185,7 @@ function core(): Plugin {
     config() {
       return {
         oxc: { jsx: { runtime: "automatic", importSource: "slidebreeze" } },
+        resolve: { alias: FRAMEWORK_ALIASES },
         appType: "custom",
       };
     },
@@ -275,6 +298,10 @@ function core(): Plugin {
       try {
         return { code: yamlToModule(code, file, config.root), map: null };
       } catch (error) {
+        if (error instanceof TextYamlError && error.line !== undefined) {
+          const loc = { file, line: error.line, column: error.column ?? 0 };
+          this.error({ message: error.message, id: file, loc });
+        }
         this.error((error as Error).message);
       }
     },

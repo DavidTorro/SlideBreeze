@@ -4,8 +4,8 @@
  */
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { ICONS_MODULE_PATH, iconsModule } from "../build/icons-module.ts";
+import { ICONS_MODULE_PATH, iconsModule } from "../src/build/icons-module.ts";
 
-const target = fileURLToPath(new URL(`../../${ICONS_MODULE_PATH}`, import.meta.url));
+const target = fileURLToPath(new URL(`../${ICONS_MODULE_PATH}`, import.meta.url));
 writeFileSync(target, iconsModule());
 console.log(`slidebreeze: wrote ${ICONS_MODULE_PATH}`);

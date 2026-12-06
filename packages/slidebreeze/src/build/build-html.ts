@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { build, type Rolldown } from "vite";
+import { build, createLogger, type Logger, type Rolldown } from "vite";
 import { findFontFaces, fontDataUri, themeFontCss, themeFonts } from "./fonts.ts";
 import { pageHtml } from "./html.ts";
 import { loadPresentation } from "./project.ts";
@@ -34,6 +34,7 @@ export async function buildHtml(root: string): Promise<BuildResult> {
     root,
     configFile: false,
     logLevel: "warn",
+    customLogger: quietLogger(),
     plugins: [slidebreeze()],
     publicDir: false,
     build: {
@@ -56,6 +57,19 @@ export async function buildHtml(root: string): Promise<BuildResult> {
   mkdirSync(resolve(root, "output"), { recursive: true });
   writeFileSync(file, html);
   return { file, html };
+}
+
+/**
+ * Vite's logger at the "warn" level, without its "✗ Build failed" line: whoever calls the build
+ * reports the error itself, once.
+ */
+function quietLogger(): Logger {
+  const logger = createLogger("warn");
+  const error = logger.error.bind(logger);
+  logger.error = (message, options) => {
+    if (!message.includes("Build failed in")) error(message, options);
+  };
+  return logger;
 }
 
 type BuildOutput = Awaited<ReturnType<typeof build>>;

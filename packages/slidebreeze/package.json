@@ -24,8 +24,8 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "schema": "node src/cli/write-schema.ts",
-    "icons": "node src/cli/write-icons.ts"
+    "schema": "node scripts/write-schema.ts",
+    "icons": "node scripts/write-icons.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

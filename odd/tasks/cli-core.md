@@ -97,7 +97,7 @@ con tsdown y publicarlo (fase 4).
 
 ## Tasks
 
-- T1 — Esqueleto de la CLI con cac: `bin`, `--help`, `--version`, comando desconocido, errores sin traza y códigos de salida; `vite` como dependencia. (S1, S7) — pending
+- T1 — Esqueleto de la CLI con cac: `bin`, `--help`, `--version`, comando desconocido, errores sin traza y códigos de salida; `vite` como dependencia. (S1, S7) — 9d3250a
 - T2 — `slidebreeze build` sobre `buildHtml`; el showcase lo usa; `build.ts` fuera y los demás scripts a `scripts/`. (S2, S6) — pending
 - T3 — `slidebreeze dev` sin `vite.config.ts`; las pruebas de Playwright del showcase lo arrancan. (S3) — pending
 - T4 — Errores de compilación sobre la slide afectada, con línea y trozo de código, que se van sin recargar. (S4) — pending
@@ -125,3 +125,14 @@ con tsdown y publicarlo (fase 4).
   con 0. Los errores salen en stderr como `Error: <mensaje>`, sin traza, con código 1; una opción
   desconocida también es error. Las pruebas ejecutan el `bin` en un proceso aparte, como lo haría
   una terminal.
+- L4 — 2026-12-06 · T2, decisiones de implementación. El plugin de Vite apunta las importaciones
+  del framework (`slidebreeze`, `slidebreeze/jsx-runtime`, `/jsx-dev-runtime`, `/internal`,
+  `/icons`) a los archivos de su propio paquete: un proyecto siempre usa el runtime del
+  `slidebreeze` que lo construye, esté instalado, enlazado o (en las pruebas) en una carpeta
+  temporal fuera del repositorio. Los errores de build se escriben con un formateador común,
+  `formatBuildError` (`src/build/errors.ts`): `archivo:línea:columna: mensaje`, un trozo de código
+  propio con `>` y `^`, y la pista de la herramienta (`Hint: …`), sin el nombre del plugin, sin el
+  marco de Rolldown y sin su traza; es el mismo que usará `dev` (T4). Los errores de `text.yaml`
+  pasan a ser `TextYamlError`, con línea y columna (YAML mal escrito e imagen que no existe, que
+  ahora señala su clave). Se quita la línea «✗ Build failed» de Vite, porque quien construye ya
+  informa del error una vez.

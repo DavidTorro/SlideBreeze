@@ -22,10 +22,11 @@ export const ANIMATIONS_FIXTURE = fileURLToPath(
  */
 export default function buildShowcase(): void {
   const root = fileURLToPath(new URL("..", import.meta.url));
+  // The `slidebreeze` command of the framework package (its `bin`).
   const cli = fileURLToPath(
-    new URL("../../../packages/slidebreeze/src/cli/build.ts", import.meta.url),
+    new URL("../../../packages/slidebreeze/src/cli/bin.ts", import.meta.url),
   );
   for (const project of [root, NAVIGATION_FIXTURE, STYLES_FIXTURE, ANIMATIONS_FIXTURE]) {
-    execFileSync(process.execPath, [cli, project], { stdio: "inherit" });
+    execFileSync(process.execPath, [cli, "build", project], { stdio: "inherit" });
   }
 }

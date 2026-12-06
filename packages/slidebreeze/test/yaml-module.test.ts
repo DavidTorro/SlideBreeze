@@ -1,7 +1,17 @@
 // @vitest-environment node
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { yamlToModule } from "../src/build/yaml-module.ts";
+import { TextYamlError, yamlToModule } from "../src/build/yaml-module.ts";
+
+/** The error a function throws, for checking its fields. */
+const thrown = (run: () => unknown): TextYamlError => {
+  try {
+    run();
+  } catch (error) {
+    return error as TextYamlError;
+  }
+  throw new Error("Expected an error");
+};
 
 const root = fileURLToPath(new URL("./fixtures/deck", import.meta.url));
 const intro = `${root}/slides/01-intro/text.yaml`;
@@ -66,16 +76,24 @@ describe("text.yaml → module", () => {
     });
   });
 
-  it("fails with file and key when an image does not exist", () => {
-    expect(() => yamlToModule("photo: images/missing.jpg\n", intro, root)).toThrow(
-      "Image not found: `images/missing.jpg` (key `photo` in slides/01-intro/text.yaml)",
-    );
+  it("fails with file, key and position when an image does not exist", () => {
+    const error = thrown(() => yamlToModule("title: Hi\nphoto: images/missing.jpg\n", intro, root));
+    expect(error).toBeInstanceOf(TextYamlError);
+    expect(error).toMatchObject({ file: "slides/01-intro/text.yaml", line: 2, column: 7 });
+    expect(error.message).toContain("Image not found: `images/missing.jpg` (key `photo`)");
   });
 
-  it("reports YAML syntax errors with the file name", () => {
-    expect(() => yamlToModule("title: [unclosed\n", intro, root)).toThrow(
-      "slides/01-intro/text.yaml",
-    );
+  it("points at the image inside a list", () => {
+    const error = thrown(() => yamlToModule("gallery:\n  - src: images/nope.png\n", intro, root));
+    expect(error).toMatchObject({ line: 2, column: 9 });
+    expect(error.message).toContain("(key `gallery.0.src`)");
+  });
+
+  it("reports YAML syntax errors with the file and position", () => {
+    const error = thrown(() => yamlToModule("title: [unclosed\n", intro, root));
+    expect(error).toBeInstanceOf(TextYamlError);
+    expect(error).toMatchObject({ file: "slides/01-intro/text.yaml", line: 2 });
+    expect(error.message).toMatch(/^Invalid YAML: /);
   });
 
   it("requires a mapping of keys at the top level", () => {

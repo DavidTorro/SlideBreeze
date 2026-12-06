@@ -4,8 +4,8 @@
  */
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { JSON_SCHEMA_PATH, presentationJsonSchema } from "../schema/json-schema.ts";
+import { JSON_SCHEMA_PATH, presentationJsonSchema } from "../src/schema/json-schema.ts";
 
-const target = fileURLToPath(new URL(`../../${JSON_SCHEMA_PATH}`, import.meta.url));
+const target = fileURLToPath(new URL(`../${JSON_SCHEMA_PATH}`, import.meta.url));
 writeFileSync(target, presentationJsonSchema());
 console.log(`slidebreeze: wrote ${JSON_SCHEMA_PATH}`);
