@@ -3,6 +3,7 @@ import { didYouMean } from "../schema/errors.ts";
 import { PRESENTATION_FILE } from "../schema/presentation.ts";
 import { checkGlobalCss, checkSlideCss } from "./css.ts";
 import { checkManifest } from "./manifest.ts";
+import { loadSlide } from "./slide.ts";
 
 /**
  * `slidebreeze validate` (spec §14.1): the static review of a presentation. It reads the files and
@@ -43,8 +44,10 @@ export function validateProject(root: string, options: ValidateOptions = {}): Re
   }
 
   const issues: ReportIssue[] = [...manifest.issues];
-  for (const slide of manifest.slides) {
-    issues.push(...checkSlideCss(root, slide));
+  for (const ref of manifest.slides) {
+    const slide = loadSlide(root, ref);
+    issues.push(...slide.issues);
+    issues.push(...checkSlideCss(root, ref));
   }
   issues.push(...checkGlobalCss(root));
 

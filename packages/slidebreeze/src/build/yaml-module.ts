@@ -3,9 +3,9 @@ import { dirname, relative, resolve, sep } from "node:path";
 import { type Document, LineCounter, parseDocument } from "yaml";
 
 /** File extensions treated as images when a YAML value is a relative path. */
-const IMAGE_PATH = /\.(?:png|jpe?g|gif|webp|avif|svg)$/i;
+export const IMAGE_PATH = /\.(?:png|jpe?g|gif|webp|avif|svg)$/i;
 /** URLs, absolute paths and data URIs are not files of the slide folder. */
-const NOT_LOCAL = /^(?:[a-z][a-z\d+.-]*:|\/)/i;
+export const NOT_LOCAL = /^(?:[a-z][a-z\d+.-]*:|\/)/i;
 
 export const toPosix = (path: string): string => path.split(sep).join("/");
 
@@ -30,7 +30,7 @@ export class TextYamlError extends Error {
   }
 }
 
-interface ParsedYaml {
+export interface ParsedYaml {
   readonly data: Record<string, unknown>;
   /** Where the value at a key path starts in the file. */
   readonly positionOf: (
@@ -38,7 +38,12 @@ interface ParsedYaml {
   ) => { line: number; col: number } | undefined;
 }
 
-function parseYaml(source: string, file: string): ParsedYaml {
+/**
+ * Parses a slide's `text.yaml` and keeps where each value is, for messages that point at a key.
+ *
+ * @throws TextYamlError with the line and column of a syntax error.
+ */
+export function parseYaml(source: string, file: string): ParsedYaml {
   const lineCounter = new LineCounter();
   const doc: Document = parseDocument(source, { lineCounter, prettyErrors: false });
   const [error] = doc.errors;
