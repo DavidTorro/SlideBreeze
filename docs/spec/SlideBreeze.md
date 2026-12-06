@@ -375,26 +375,41 @@ export default defineSlide<Text>(({ text }) => (
 
 ## 12. Estilos
 
-- **Tema** en `presentation.json` (`theme.colors`, `theme.fonts`): se convierte en variables CSS (`--color-accent`, `--font-heading`…) y en clases de Tailwind (`text-accent`, `bg-bg`, `font-heading`…). Cambiarlo en un sitio cambia todas las slides.
-- **Tailwind v4 de serie**, con dos ajustes: sin prefijos de pantalla (`md:`, `lg:` desactivados y vigilados por `validate`) y escala de tamaños y espacios pensada para el lienzo de 1920 px. Solo se incluye el CSS de las clases usadas.
-- **`styles/global.css`** (opcional) para piezas compartidas.
-- **`style.css` por slide** (opcional): CSS normal que el build aísla automáticamente a su slide, prefijando cada regla. Para lo que Tailwind no cubre bien.
-- Una slide no puede tocar `body`, `html` ni `:root`; `validate` lo impide.
-- `validate` sugiere mover al tema los colores escritos a mano repetidos en varias slides (aviso).
-- El framework incluye una base mínima (márgenes a cero, tamaños de título razonables a 1920 px).
+- **Tema** en `presentation.json` (`theme.colors`, `theme.fonts`): se convierte en variables CSS y en clases de Tailwind. Cambiarlo en un sitio cambia todas las slides, también con `dev` abierto.
+  - Cada `theme.colors.<nombre>` crea `--color-<nombre>` y todas las clases de color de Tailwind con ese nombre (`text-accent`, `bg-bg`, `border-muted`…); cada `theme.fonts.<rol>` crea `--font-<rol>` y `font-<rol>`.
+  - La paleta de Tailwind sigue disponible. Un color del tema con el nombre de uno de Tailwind lo sustituye, tonos incluidos (`red` del tema deja sin `red-500`).
+  - Las variables del tema van siempre en el CSS, aunque ninguna clase las use: el lienzo se pinta con `--color-bg`, `--color-text` y `--font-body`.
+  - Un color que contiene `;`, `{`, `}`, `\`, saltos de línea o `/*` es un error del build.
+- **Tailwind v4 de serie**, dentro del paquete: quien hace presentaciones no lo instala. Lee las clases del código de cada carpeta de slide (`.tsx`, `.ts`, `.jsx`, `.js`) y de `styles/global.css`, nunca de `text.yaml`, y solo genera el CSS de las clases usadas, que va incrustado en el HTML.
+- **Escala ×2 para 1920 px:** la raíz del documento mide 32 px (1 rem = 32 px), así que las clases se llaman igual que en Tailwind y miden el doble: `text-base` 32 px, `p-1` 8 px, `text-8xl` 192 px, `gap-24` 192 px. Regla para el agente: «diseña como una web de 960 px». Los valores escritos a mano se respetan (`text-[40px]` mide 40 px); cualquier `rem`, también en `style.css`, mide 32 px.
+- **Sin variantes que dependan del equipo:** las de pantalla (`sm:` a `2xl:`, `max-md:`…) y `dark:` no generan CSS, para que una slide se vea igual en cualquier pantalla y con cualquier modo del sistema (§4, principio 5). `motion-safe:` y `motion-reduce:` funcionan. Las de valor escrito a mano (`min-[800px]:`) sí generan CSS; las vigila `validate` (fase 2).
+- **Base mínima:** el reinicio de Tailwind (márgenes a cero, `box-sizing: border-box`) y, para los elementos sin clases, `h1` 96 px, `h2` 72 px y `h3` 48 px (interlineado 1,1, 1,1 y 1,2) y texto de 32 px. El grosor de los títulos es el del texto. Todo está en la capa `base`, así que cualquier clase lo sustituye.
+- **`style.css` por slide** (opcional): CSS normal, sin Tailwind, para lo que las clases no cubren bien. El build lo aísla a su slide:
+  - Antepone `[data-slide="<id>"]` a cada selector de primer nivel, también dentro de `@media` y `@supports`; las reglas anidadas siguen a su padre.
+  - Renombra sus `@keyframes x` a `slide-<id>--x`, junto con los `animation` y `animation-name` del archivo que los usan, para que dos slides no choquen.
+  - Sus reglas quedan fuera de las capas de Tailwind, así que ganan a las clases de Tailwind en el mismo elemento.
+- **`styles/global.css`** (opcional) para piezas compartidas: pasa por Tailwind, así que puede definir componentes con `@apply` y `@utility`, y se aplica dentro del lienzo (`[data-slidebreeze-canvas]`). Sus `@keyframes` son comunes a todas las slides.
+- Ni `style.css` ni `global.css` pueden tocar `html`, `body` ni `:root` (tampoco dentro de `:is()` o `:not()`; una clase `.body` sí vale), ni usar `@theme`, porque el tema vive en un solo sitio. Son errores de `dev` y del build con `archivo:línea:columna`, igual que el CSS mal escrito.
+- `validate` sugiere mover al tema los colores escritos a mano repetidos en varias slides (aviso, fase 2).
 
 ### 12.1 Tipografías
 
 - Se incrustan en el HTML final.
 - En el tema basta el nombre: el build la descarga una vez de Google Fonts y la guarda en el proyecto. Fuentes propias en `assets/fonts/`.
 - Solo fuentes con licencia libre.
-- Nunca se usa la fuente del sistema por defecto (cambia entre ordenadores); si el tema no indica nada, se usa una fuente por defecto incluida.
+- Nunca se usa la fuente del sistema por defecto (cambia entre ordenadores).
+- **Fuente por defecto: Inter** (licencia OFL), incluida en el paquete en los pesos 400, 600 y 700 y la
+  cursiva 400, con los subconjuntos `latin` y `latin-ext` (cada `@font-face` lleva su
+  `unicode-range`). Si el tema no tiene `fonts.body`, el lienzo usa Inter; los demás roles solo
+  existen si el tema los define. Un tema que nombra Inter sin archivos propios usa la incluida; los
+  archivos de `assets/fonts/` siempre ganan. `dev` la sirve desde el paquete y el HTML final la
+  incrusta.
 - Archivos de `assets/fonts/`: uno por peso y estilo, con el nombre `<Familia>-<peso>[-italic].<ext>`
   (`Inter-400.woff2`, `Fraunces-600-italic.woff2`; los espacios del nombre se pueden quitar:
   `PlayfairDisplay-400.woff2`). Formatos: `woff2`, `woff`, `ttf` y `otf`. Junto a cada fuente se
   guarda su licencia (por ejemplo, `OFL-Inter.txt`).
-- Cada fuente del tema crea la variable `--font-<rol>` y la clase `font-<rol>`; la fuente `body` es la
-  del lienzo.
+- Cada fuente del tema crea la variable `--font-<rol>` y la clase `font-<rol>` en el tema de Tailwind
+  (§12); la fuente `body` es la del lienzo.
 - Hasta que el build descargue fuentes (fase 2), una fuente del tema sin archivos en `assets/fonts/`
   hace fallar `dev` y el build con un mensaje que dice qué archivo añadir.
 
@@ -523,7 +538,15 @@ El framework debe facilitar:
 
 ### Recursos gráficos
 
-- Iconos de una librería abierta (Lucide o Iconify, por decidir), incrustando solo los usados.
+- **Iconos de Lucide** (licencia ISC), importados por nombre:
+  `import { ArrowRight } from "slidebreeze/icons"` y `<ArrowRight class="size-12 text-accent" />`.
+  - Cada icono es un `<svg>` en línea con el trazo en `currentColor`, así que toma el color del texto.
+    Mide lo que el texto (`1em`) salvo que una clase le dé tamaño.
+  - Son decorativos por defecto (`aria-hidden="true"`); con `aria-label` pasan a ser informativos
+    (`role="img"`, §18).
+  - Aceptan `step`, `animate` y cualquier atributo, como cualquier elemento.
+  - Solo los iconos importados llegan al HTML final. El editor autocompleta los nombres, alias de
+    Lucide incluidos.
 - SVG nativos y elementos HTML/CSS.
 - Fotografías e ilustraciones propias o con licencia compatible, con atribución cuando proceda.
 - Gráficos con SVG o Canvas, sin dependencia obligatoria de una librería concreta.
@@ -616,6 +639,8 @@ slidebreeze/
 | TypeScript · Node 22.18+             | Lenguaje y versión mínima                                           |
 | Vite                                 | Modo `dev` y empaquetado de slides                                  |
 | Tailwind v4                          | Estilos                                                             |
+| PostCSS · postcss-selector-parser    | Aislar `style.css` y `global.css`                                   |
+| Lucide                               | Iconos (`slidebreeze/icons`)                                        |
 | Zod                                  | Esquema de `presentation.json`, errores de `validate` y JSON Schema |
 | cac                                  | Lectura de argumentos de la CLI                                     |
 | yaml · sharp · recortador de fuentes | Contenido, imágenes y fuentes                                       |
@@ -766,13 +791,13 @@ Una persona o un agente puede:
 - Monorepo pnpm con dos paquetes publicados con la misma versión.
 - Código en inglés; documentación en inglés y español; comandos documentados con pnpm.
 - Método de trabajo **ODD**.
+- Fuente por defecto **Inter** (OFL), incluida en el paquete (§12.1).
+- Escala de Tailwind **×2** para el lienzo de 1920 px: 1 rem = 32 px (§12).
+- Iconos de **Lucide**, importados desde `slidebreeze/icons` (§17).
 
 ### Pendiente
 
 - Nombre del titular del copyright en `LICENSE`.
-- Librería de iconos (Lucide o Iconify).
-- Fuente por defecto incluida.
-- Valores concretos de la escala de Tailwind para 1920 px (fase 1).
 - Detalles finos de la API que confirme la prueba de concepto (fase 0).
 - Revisión de marca antes de un lanzamiento comercial relevante.
 

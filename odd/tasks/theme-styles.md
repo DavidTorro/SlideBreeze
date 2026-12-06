@@ -98,7 +98,7 @@ fuentes de Google Fonts y recorte de fuentes (fase 2), estilos de impresión (fa
 - T6 — `styles/global.css` procesado con Tailwind, dentro del lienzo, con sus restricciones. (S7) — commit «Process styles/global.css with Tailwind inside the canvas»
 - T7 — Inter incluida en el paquete con su licencia, como fuente por defecto. (S8) — commit «Bundle Inter as the default font»
 - T8 — `slidebreeze/icons` con Lucide: importación por nombre, solo los usados, accesibilidad. (S9) — commit «Add slidebreeze/icons with every Lucide icon»
-- T9 — Especificación §12, §12.1, §17 y §26 (fuente, escala e iconos pasan a «Decidido») y changeset. (S1–S9) — pending
+- T9 — Especificación §12, §12.1, §17 y §26 (fuente, escala e iconos pasan a «Decidido») y changeset. (S1–S9) — commit «Document styles, the default font and icons in the spec»
 
 ## Log
 
@@ -187,3 +187,9 @@ fuentes de Google Fonts y recorte de fuentes (fase 2), estilos de impresión (fa
   clase como `size-12` lo cambia) en vez de los 24 px de Lucide, que en el lienzo serían
   diminutos. `aria-hidden="true"` por defecto; con `aria-label`, `role="img"`. Los iconos aceptan
   `step`, `animate` y cualquier atributo, como cualquier elemento.
+- L12 — 2026-12-06 · «Sí, sigue». T9: §12 reescrita con las reglas de T1–T6 (tema, escala ×2,
+  variantes, base, `style.css`, `global.css` y sus errores), §12.1 con Inter por defecto, §17 con
+  Lucide, la tabla de herramientas de §21 con PostCSS y Lucide, y en §26 la fuente, la escala y los
+  iconos pasan de «Pendiente» a «Decidido». Changeset `theme-styles.md`. `docs/en` y `docs/es` siguen
+  siendo índices de guías previstas que remiten a la especificación (como en las features
+  anteriores): las guías de estilos llegarán con la documentación de usuario.
