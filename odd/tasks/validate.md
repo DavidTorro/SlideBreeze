@@ -108,3 +108,12 @@ de sintaxis, para seguir en torno a 1 s), todo lo que necesita un navegador (`ch
   escrito en `slide.tsx` y de las claves que no se usan (S4); no revisar tipos de TypeScript; y que el
   `typecheck` del showcase ejecute `validate` (S10).
 - L2 — 2026-12-06 · «Sí, apruebo». El usuario aprueba el documento con todas las propuestas de L1.
+- L3 — 2026-12-06 · T1, decisiones de implementación. El informe vive en `src/cli/report.ts`
+  (compartido con `check`; las reglas de `validate` en `src/validate/`). En el texto, cada problema
+  es un bloque: `error archivo:línea:columna [regla]`, el mensaje, `key:` y `hint:` si los hay; al
+  final, «1 error, 2 warnings.» o «No problems found.». Línea y columna cuentan desde 1, como en
+  los editores. Los colores (de `node:util`, sin dependencia nueva) solo salen en una terminal y sin
+  `NO_COLOR`. El informe va a stdout; un error de la propia orden (`--slide` desconocido, carpeta
+  sin `presentation.json`) sale como en los demás comandos, `Error: …` en stderr. Para salir con 1
+  sin `Error:`, una acción puede devolver su código de salida y `runCli` lo usa (cambio pequeño en
+  `main.ts`, que `check` necesitará igual).

@@ -15,7 +15,8 @@ export const packageVersion = (): string =>
  * Runs `slidebreeze <args>` (spec §14). Errors are printed as their message alone, without a stack
  * trace. A command that keeps running (`dev`) resolves once it has started.
  *
- * @returns The exit code: 0 on success, 1 on any error.
+ * @returns The exit code: 0 on success, 1 on any error. A command may return its own exit code
+ *   (`validate` returns 1 when its report has errors, after printing it).
  */
 export async function runCli(
   args: readonly string[],
@@ -42,8 +43,8 @@ export async function runCli(
         commands.map((command) => command.name),
       );
     }
-    await cli.runMatchedCommand();
-    return 0;
+    const code: unknown = await cli.runMatchedCommand();
+    return typeof code === "number" ? code : 0;
   } catch (error) {
     console.error(`Error: ${error instanceof Error ? error.message : String(error)}`);
     return 1;
