@@ -20,13 +20,14 @@ async function measure(page: Page, name: string) {
       background: style.backgroundColor,
       margin: style.marginTop,
       boxSizing: style.boxSizing,
+      animationName: style.animationName,
     };
   }, name);
 }
 
 async function open(page: Page): Promise<void> {
   await page.goto(FIXTURE_URL);
-  await expect(page.locator("[data-slide-index]")).toHaveCount(1);
+  await expect(page.locator("[data-slide-index]")).toHaveCount(3);
   await expect(page.locator("[data-slidebreeze-error]")).toHaveCount(0);
 }
 
@@ -76,5 +77,19 @@ test.describe("minimal base", () => {
     await open(page);
     expect(await measure(page, "h1")).toMatchObject({ margin: "0px", boxSizing: "border-box" });
     expect(await measure(page, "p")).toMatchObject({ margin: "0px", boxSizing: "border-box" });
+  });
+});
+
+test.describe("style.css of a slide", () => {
+  test("two slides with a different .card rule do not affect each other", async ({ page }) => {
+    await open(page);
+    expect(await measure(page, "card-a")).toMatchObject({
+      background: "rgb(255, 0, 0)",
+      animationName: "slide-card-a--pulse",
+    });
+    expect(await measure(page, "card-b")).toMatchObject({
+      background: "rgb(0, 0, 255)",
+      animationName: "slide-card-b--pulse",
+    });
   });
 });

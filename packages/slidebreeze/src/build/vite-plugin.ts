@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { basename, relative, resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import type { Plugin, ResolvedConfig } from "vite";
@@ -5,6 +6,7 @@ import type { Presentation } from "../schema/presentation.ts";
 import { findFontFaces, fontDevUrl, themeFontCss, themeFonts } from "./fonts.ts";
 import { pageHtml } from "./html.ts";
 import { loadPresentation, SLIDE_FILES, slideDir, stageTheme } from "./project.ts";
+import { SLIDE_STYLE_FILE, scopeSlideCss } from "./slide-css.ts";
 import { stylesCss } from "./styles.ts";
 import { writeTextTypes } from "./text-types.ts";
 import { yamlToModule } from "./yaml-module.ts";
@@ -24,8 +26,14 @@ const FALLBACK_DOCUMENT = { lang: "en", title: "SlideBreeze" } as const;
  * `presentation.json`, mounts them all on the canvas and starts the player (steps, controls,
  * address, overview). In `dev` it also hot-updates each slide on its own; the final HTML gets no
  * HMR code.
+ *
+ * @param styled For each slide, whether its folder has a `style.css` to import.
  */
-export function entryCode(presentation: Presentation, hot: boolean): string {
+export function entryCode(
+  presentation: Presentation,
+  hot: boolean,
+  styled: readonly boolean[] = [],
+): string {
   const urls: string[] = [];
   const imports: string[] = [];
   const slides = presentation.slides.map((slide, index) => {
@@ -36,6 +44,7 @@ export function entryCode(presentation: Presentation, hot: boolean): string {
     imports.push(
       `import * as slide${index} from ${slideUrl};`,
       `import text${index} from ${textUrl};`,
+      ...(styled[index] ? [`import ${JSON.stringify(`/${dir}/${SLIDE_STYLE_FILE}`)};`] : []),
     );
     const fields = [
       `id: ${JSON.stringify(slide.id)}`,
@@ -86,7 +95,42 @@ if (import.meta.hot) {
  * stylesheet of the slides, and serves the presentation in `dev` without an `index.html` file.
  */
 export default function slidebreeze(): Plugin[] {
-  return [core(), ...tailwindcss()];
+  return [core(), slideStyles(), ...tailwindcss()];
+}
+
+/** The slide whose folder holds this `style.css`, if the file belongs to one. */
+function slideOfStyle(root: string, file: string): { id: string; dir: string } | undefined {
+  if (basename(file) !== SLIDE_STYLE_FILE) return undefined;
+  return loadPresentation(root)
+    .slides.map((slide) => ({ id: slide.id, dir: slideDir(slide.dir) }))
+    .find((slide) => resolve(root, slide.dir, SLIDE_STYLE_FILE) === file);
+}
+
+/**
+ * Applies each slide's `style.css` only to its own slide (spec §12). It runs before Vite's own CSS
+ * handling, so the rewritten selectors are what `dev` serves and what the build inlines.
+ */
+function slideStyles(): Plugin {
+  let root: string;
+  return {
+    name: "slidebreeze:slide-styles",
+    enforce: "pre",
+    configResolved(resolved) {
+      root = resolved.root;
+    },
+    transform(code, id) {
+      const file = resolve(id.split("?")[0] ?? id);
+      if (!file.endsWith(SLIDE_STYLE_FILE)) return undefined;
+      try {
+        const slide = slideOfStyle(root, file);
+        if (!slide) return undefined;
+        const css = scopeSlideCss(code, { id: slide.id, file: `${slide.dir}/${SLIDE_STYLE_FILE}` });
+        return { code: css, map: null };
+      } catch (error) {
+        this.error((error as Error).message);
+      }
+    },
+  };
 }
 
 function core(): Plugin {
@@ -141,8 +185,10 @@ function core(): Plugin {
         if (/[\\/]text\.yaml$/.test(file) && event !== "unlink") {
           updateTypes([relative(config.root, resolve(file, ".."))]);
         }
-        // A slide file that appears or disappears can fix or break the folder checks.
-        if (event !== "change" && (SLIDE_FILES as readonly string[]).includes(basename(file))) {
+        // A slide file that appears or disappears can fix or break the folder checks, and the
+        // entry imports a slide's style.css only when it exists.
+        const slideFiles: readonly string[] = [...SLIDE_FILES, SLIDE_STYLE_FILE];
+        if (event !== "change" && slideFiles.includes(basename(file))) {
           reloadEntry();
         }
       };
@@ -187,7 +233,10 @@ function core(): Plugin {
       try {
         const presentation = loadPresentation(config.root);
         if (id === STYLES_ID) return stylesCss(config.root, presentation);
-        return entryCode(presentation, config.command === "serve");
+        const styled = presentation.slides.map((slide) =>
+          existsSync(resolve(config.root, slideDir(slide.dir), SLIDE_STYLE_FILE)),
+        );
+        return entryCode(presentation, config.command === "serve", styled);
       } catch (error) {
         // Only the message: the stack of the plugin is noise for someone fixing their JSON.
         this.error((error as Error).message);

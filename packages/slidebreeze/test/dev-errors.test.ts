@@ -90,4 +90,24 @@ describe("dev with a broken presentation.json", () => {
     expect(second?.code).toContain("--color-accent: #E24B4A;");
     update(original);
   });
+
+  it("refuses a style.css rule for body, with the file and line", async () => {
+    const style = join(root, "slides/01-intro/style.css");
+    /** Drops the cached transform, as Vite does when the watcher reports the change. */
+    const changed = (): void => {
+      const graph = server.environments.client.moduleGraph;
+      for (const module of graph.getModulesByFile(style) ?? []) graph.invalidateModule(module);
+    };
+    const original = readFileSync(style, "utf8");
+    writeFileSync(style, ".a { color: red; }\nbody { color: red; }\n");
+    changed();
+    try {
+      await expect(server.transformRequest("/slides/01-intro/style.css")).rejects.toThrow(
+        'slides/01-intro/style.css:2:1: "body" reaches outside the slide.',
+      );
+    } finally {
+      writeFileSync(style, original);
+      changed();
+    }
+  });
 });

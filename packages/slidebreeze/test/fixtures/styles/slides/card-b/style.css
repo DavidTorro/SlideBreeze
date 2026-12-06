@@ -1,0 +1,13 @@
+.card {
+  background-color: rgb(0, 0, 255);
+  animation: pulse 1s paused;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}

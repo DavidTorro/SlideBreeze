@@ -54,6 +54,13 @@ describe("vite plugin", () => {
     expect(result?.code).not.toContain(".grid {");
   });
 
+  it("serves each slide's style.css applied only to its own slide", async () => {
+    const entry = await server.transformRequest("/@slidebreeze/entry");
+    expect(entry?.code).toContain("/slides/01-intro/style.css");
+    const result = await server.transformRequest("/slides/01-intro/style.css");
+    expect(result?.code).toContain('[data-slide=\\"intro\\"] .photo {');
+  });
+
   it("turns text.yaml into a module with resolved image imports", async () => {
     const result = await server.transformRequest("/slides/01-intro/text.yaml");
     expect(result?.code).toContain('"slides/01-intro/text.yaml"');

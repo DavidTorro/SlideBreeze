@@ -55,6 +55,10 @@ describe("single HTML build", () => {
     expect(result.html).not.toMatch(/<link\b/);
   });
 
+  it("embeds each slide's style.css, applied only to its own slide", () => {
+    expect(result.html).toMatch(/\[data-slide="?intro"?\] \.photo\{border-radius:8px\}/);
+  });
+
   it("refuses an id that cannot name a file", async () => {
     const dir = mkdtempSync(join(tmpdir(), "slidebreeze-build-"));
     try {

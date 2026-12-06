@@ -94,7 +94,7 @@ fuentes de Google Fonts y recorte de fuentes (fase 2), estilos de impresión (fa
 - T2 — Tema → `@theme`: colores y fuentes como variables y clases; retirar el CSS a mano de la fase 0. (S1) — commit «Turn the presentation theme into Tailwind theme variables»
 - T3 — Escala ×2, variantes de pantalla y `dark:` desactivadas; medidas en Playwright. (S3, S4) — commit «Double Tailwind's scale and turn off device variants»
 - T4 — Base mínima: reinicio, fuente y color del lienzo, tamaños de `h1`–`h3` y texto. (S5) — commit «Add Tailwind's reset and base sizes for titles and text»
-- T5 — `style.css` aislado por slide: prefijo, `@keyframes`, error por `html`/`body`/`:root`. (S6) — pending
+- T5 — `style.css` aislado por slide: prefijo, `@keyframes`, error por `html`/`body`/`:root`. (S6) — commit «Scope each slide's style.css to its own slide»
 - T6 — `styles/global.css` procesado con Tailwind, dentro del lienzo, con sus restricciones. (S7) — pending
 - T7 — Inter incluida en el paquete con su licencia, como fuente por defecto. (S8) — pending
 - T8 — `slidebreeze/icons` con Lucide: importación por nombre, solo los usados, accesibilidad. (S9) — pending
@@ -143,3 +143,17 @@ fuentes de Google Fonts y recorte de fuentes (fase 2), estilos de impresión (fa
   grandes). El grosor de los títulos sigue el del reinicio (el del texto); se pide con clases. La
   fuente y el color del lienzo ya venían de T2 (`--font-body`, `--color-text`). Revisión visual: la
   vista general y la barra de progreso no cambian con el reinicio.
+- L8 — 2026-12-06 · «Sí, sigue». Decisiones de T5: dependencias `postcss` y
+  `postcss-selector-parser` (MIT; `postcss` ya venía con Vite) para leer el CSS con sus líneas y
+  reescribir selectores sin romper listas, `:is()` ni escapes. Un plugin `pre`
+  (`slidebreeze:slide-styles`) aísla el archivo antes que Vite, así que `dev` y el build sirven lo
+  mismo; la entrada solo importa el `style.css` de las slides que lo tienen, y crearlo o borrarlo con
+  `dev` abierto recarga la entrada. Prefijo `[data-slide="<id>"] ` en cada selector de primer nivel
+  (también dentro de `@media`/`@supports`); las reglas anidadas siguen a su padre. `@keyframes x` →
+  `slide-<id>--x`, y se cambian los `animation`/`animation-name` del mismo archivo que lo usan (los
+  nombres que no define el archivo no se tocan). `html`, `body` o `:root` en cualquier parte del
+  selector (también dentro de `:is()`/`:not()`) es un error con `archivo:línea:columna`; las clases
+  `.body`/`.html` sí se permiten. Las reglas quedan fuera de las capas de Tailwind, así que ganan a
+  sus clases por la capa, no solo por especificidad: se documentará en §12 (T9). Pendiente fuera de
+  alcance: un `@import` remoto en `style.css` haría una petición; lo vigilará el build completo de
+  la fase 2 (§13).

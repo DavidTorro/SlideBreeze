@@ -2,5 +2,9 @@
   "id": "styles",
   "title": "Styles",
   "lang": "en",
-  "slides": [{ "id": "scale", "dir": "slides/a-scale" }]
+  "slides": [
+    { "id": "scale", "dir": "slides/a-scale" },
+    { "id": "card-a", "dir": "slides/card-a" },
+    { "id": "card-b", "dir": "slides/card-b" }
+  ]
 }
