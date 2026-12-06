@@ -1,0 +1,114 @@
+# check
+
+Fase 2 · Herramientas para la IA · Orden: 4 de 5, en paralelo con `full-build` y `validate`
+(necesita `cli-core`; la necesita `create-slidebreeze`).
+
+`slidebreeze check`: abre la presentación en Chromium sin interfaz, pinta cada slide en cada paso,
+guarda capturas en `.slidebreeze/check/` y mide problemas visuales (§14.2). Es la segunda mitad del
+bucle de autocorrección: la IA lee el informe, mira las capturas y corrige. Trae también
+`pnpm showcase:check`, que `AGENTS.md` ya da por previsto.
+
+No es trampa ODD: no cambia el formato ni la API, y las marcas que añade al runtime solo existen en
+`dev` (S4); el HTML final no cambia. Sí fija qué mide `check` y con qué umbrales, que se refleja en
+§14.2 y §18 de la especificación en el mismo cambio.
+
+**En paralelo con `full-build` y `validate`:** el informe tiene el formato de S2 de `validate.md`; la
+que se fusione segunda junta las dos copias en un solo módulo de `cli/`. El código vive en
+`src/check/` y nunca lo importa el runtime.
+
+## Specs
+
+- **S1 — El comando** (§14, §14.2). `slidebreeze check [carpeta]` arranca dentro del propio proceso el
+  mismo servidor que `dev` (sin escribir nada en `output/`), lo abre en Chromium sin interfaz a
+  1920×1080 y recorre cada slide en cada paso, de 0 (antes del primer paso) al último, con la dirección
+  de §10.2 (`#/3/2`). Mide cada posición en su estado final, con las animaciones terminadas.
+  - Bloquea toda petición que no vaya al servidor local: nada sale a internet ni se sube (§19).
+  - `--slide <id>` comprueba solo esa slide (§16, punto 8).
+  - Acepta (Vitest o Playwright): en el showcase recorre las 13 posiciones; con `--slide data`, solo
+    las de `data`.
+- **S2 — Capturas** (§7.1, §14.2). Una por slide y paso en `.slidebreeze/check/<slide>@<paso>.png`
+  (`intro@0.png`, `problem@3.png`), a 1920×1080. Cada ejecución borra antes las capturas de las
+  slides que comprueba, así que nunca quedan capturas viejas.
+  - El informe lista las rutas de las capturas para que la IA las abra: en `--json`, un campo
+    `screenshots` además de los de S2 de `validate.md`.
+  - Acepta: tras `check` en el showcase hay exactamente 13 capturas con esos nombres; tras
+    `check --slide data`, las de las demás slides siguen ahí.
+- **S3 — Informe y códigos de salida** (§14.2). Mismo formato que `validate` (S2 de `validate.md`):
+  texto con colores por defecto, `--json` para agentes, cada problema con su gravedad, `rule`,
+  archivo, clave del YAML si aplica, slide, paso y una pista. Los errores terminan con código 1; los
+  avisos, con 0.
+  - Acepta (Vitest): un deck con un error y un aviso sale con 1 y su JSON los trae con `slide` y
+    `step`.
+- **S4 — Saber de qué archivo y clave viene cada cosa** (§14.2). Para que cada problema diga archivo y
+  clave, en `dev` el runtime marca cada elemento que pinta un valor del YAML con su archivo y su clave
+  (un atributo `data-…`). En el HTML final no aparece.
+  - Acepta (Vitest): en `dev` el título del showcase lleva `slides/01-intro/text.yaml` y `title`; el
+    HTML final no contiene esas marcas.
+- **S5 — Texto que se sale** (§14.2, §17). En cada posición, el texto visible (se ignora lo que aún
+  no ha aparecido):
+  - que se sale del lienzo de 1920×1080 es un error;
+  - que se sale de su caja cuando la caja lo recorta (`overflow` distinto de `visible`) o tiene un
+    tamaño fijo y el texto la desborda es un error.
+  - Se mide con una tolerancia de 1 px y nombra la clave del YAML del texto.
+  - Acepta (fixture): un título demasiado largo para su caja y otro empujado fuera del lienzo dan cada
+    uno su error con archivo y clave; el showcase no da ninguno.
+- **S6 — Contraste** (§14.2, §18). WCAG AA: 4,5:1 para texto normal y 3:1 para texto grande. Por la
+  escala ×2 del lienzo (§12), «grande» es a partir de 48 px, o 37 px en negrita (el doble de los
+  valores de WCAG).
+  - El fondo se mide en la propia captura, debajo del texto, así que también vale sobre imágenes y
+    degradados.
+  - Sobre un fondo liso, no llegar al umbral es un error; sobre un fondo que cambia (imagen,
+    degradado) es un aviso, porque la medida es menos fiable y no debe bloquear a la IA sin motivo.
+  - Acepta (fixture): gris claro sobre blanco da error; el mismo texto sobre una foto da aviso; el
+    showcase no da errores.
+- **S7 — Imágenes, consola y errores de slide** (§14.2).
+  - Una imagen que no carga (también un `url()` de CSS) es un error con archivo y clave.
+  - `console.error` y las excepciones sin capturar son errores; `console.warn`, avisos.
+  - Una slide que muestra su caja de error (los de `dev`, S4 de `cli-core.md`) es un error con su
+    mensaje.
+  - Un recurso remoto bloqueado (S1) es un aviso: el build lo descargará (S4 de `full-build.md`).
+  - Acepta (fixture): un caso por regla.
+- **S8 — Chromium la primera vez** (§14.2). `check` necesita Chromium; `dev` y `build` no lo cargan
+  nunca. La primera vez que hace falta, `check` lo descarga (~150 MB) en la caché de Playwright del
+  equipo, que comparten todos los proyectos, y avisa antes de empezar y con el progreso. Sin
+  conexión, el error explica cómo reintentar.
+  - Dependencia nueva: `playwright-core` (Apache-2.0), como dependencia normal de `slidebreeze`,
+    cargada solo por `check` (y en la fase 3 por `pdf`).
+  - Acepta (Vitest, con el instalador simulado): sin Chromium, `check` lo pide al instalador una vez
+    y luego sigue; `dev` y `build` no importan Playwright. La descarga real se prueba a mano y se anota
+    en el Log.
+- **S9 — `pnpm showcase:check` y cierre** (§20, §22). Script de la raíz que ejecuta `check` sobre el
+  showcase; sale en verde (sin errores) y sus avisos se revisan y se anotan en el Log, con el tiempo
+  que tarda. `docs/en/cli.md` y `docs/es/cli.md` explican `check`, sus reglas, las capturas y
+  `--json`. Especificación (§14.2 y §18 con reglas y umbrales), `AGENTS.md` (el comando deja de ser
+  «previsto») y un changeset.
+
+Fuera de alcance: comparar capturas con unas de referencia (eso lo hacen las pruebas visuales del
+repositorio, §20), `pdf` (fase 3), revisar en varios sistemas operativos (fase 3).
+
+## Tasks
+
+- T1 — Comando `check`: servidor de `dev` en el proceso, Chromium a 1920×1080, recorrido por posiciones, red bloqueada, `--slide`. (S1) — pending
+- T2 — Capturas en `.slidebreeze/check/`, limpieza e informe con `--json` y `screenshots`. (S2, S3) — pending
+- T3 — Marcas de archivo y clave en `dev`, ausentes en el HTML final. (S4) — pending
+- T4 — Texto que se sale del lienzo o de su caja. (S5) — pending
+- T5 — Contraste medido en la captura, error o aviso según el fondo. (S6) — pending
+- T6 — Imágenes que no cargan, consola, cajas de error y recursos remotos. (S7) — pending
+- T7 — Descarga de Chromium la primera vez, con el instalador simulado en las pruebas. (S8) — pending
+- T8 — `pnpm showcase:check` en verde, `docs/en` y `docs/es`, especificación, `AGENTS.md` y changeset. (S9) — pending
+
+## Log
+
+- L1 — 2026-12-06 · «empezamos con la fase 2» y «Sí, así» (el usuario aprueba, en la sesión de
+  planificación, partir la fase 2 en cinco features en este orden: cli-core → full-build + validate +
+  check → create-slidebreeze). Encargo de esa sesión: preparar los documentos de feature de la
+  fase 2 siguiendo ODD. Que `check` haga lo de §14.2 (Chromium sin interfaz, capturas por slide y
+  paso, texto que se sale, contraste, imágenes rotas, errores de consola, `--slide`, `--json`, códigos
+  de salida y descarga de Chromium la primera vez) viene de esa planificación. El formato del informe
+  es el aprobado en `validate.md` (L2). Son propuesta de este documento, pendiente de la aprobación del
+  usuario: comprobar sobre el servidor de `dev` y no sobre el HTML final, con la red bloqueada (S1);
+  el paso 0 en las capturas y la limpieza de las viejas (S2); las marcas de archivo y clave solo en
+  `dev` (S4); los criterios de «texto que se sale» (S5); los umbrales de contraste ×2 y aviso sobre
+  fondos que cambian (S6); `console.warn` como aviso (S7); Chromium en la caché compartida de
+  Playwright y `playwright-core` como dependencia (S8).
+- L2 — 2026-12-06 · «Sí, apruebo». El usuario aprueba el documento con todas las propuestas de L1.

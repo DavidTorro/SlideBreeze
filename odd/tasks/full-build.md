@@ -1,0 +1,125 @@
+# full-build
+
+Fase 2 · Herramientas para la IA · Orden: 2 de 5, en paralelo con `validate` y `check` (necesita
+`cli-core`; la necesita `create-slidebreeze`).
+
+El build completo de §13 detrás de `slidebreeze build`: imágenes optimizadas, fuentes descargadas y
+recortadas a los idiomas usados, recursos remotos descargados e incrustados (o el build falla), aviso
+de tamaño con desglose y aviso de vídeo largo. Completa lo que dejaron pendiente las fases 0 y 1: el
+build mínimo de `single-html-min`, la descarga y el recorte de fuentes (`theme-styles`, S8) y los
+`@import` remotos en CSS (`theme-styles`, L8 y L9).
+
+**Trampa ODD:** toca la garantía de que el HTML final no usa internet, y amplía `text.yaml` (las rutas
+de vídeo, S6). Todo se refleja en `docs/spec/SlideBreeze.md` (§8.3, §12.1, §13, §19 y §26) en el mismo
+cambio.
+
+**En paralelo con `validate` y `check`:** las tres parten de `main` con `cli-core` fusionada.
+`full-build` toca `build/` y el plugin de Vite; `validate` y `check` registran comandos nuevos en
+`cli/`. La que se fusione después resuelve los conflictos y vuelve a pasar todas las pruebas.
+
+## Specs
+
+- **S1 — Imágenes optimizadas** (§13, paso 4). Cada imagen que llega al HTML final (rutas de
+  `text.yaml`, imágenes importadas en `slide.tsx` y `url()` de los CSS) se reduce para que siga
+  nítida en una pantalla 4K: como mucho 3840 px en su lado mayor, el doble del lienzo. Se pasa a WebP
+  (con transparencia si la tiene) solo si así pesa menos; SVG y GIF animados se quedan como están.
+  - El resultado se guarda en `.slidebreeze/cache/`, así que construir otra vez sin cambios no vuelve
+    a procesar nada.
+  - `dev` sirve las imágenes originales, para ir rápido.
+  - Acepta (Vitest): una PNG de 6000×4000 llega como WebP de 3840×2560; una JPG de 800 px conserva su
+    tamaño; una PNG con transparencia la conserva; un SVG llega igual.
+  - Dependencia nueva: `sharp` (Apache-2.0), ya prevista en §21. Solo al construir.
+- **S2 — Fuentes descargadas de Google Fonts** (§12.1). Una fuente del tema sin archivos en
+  `assets/fonts/` se descarga una vez de Google Fonts y se guarda en el proyecto con el nombre de
+  §12.1 (`<Familia>-<peso>[-italic].woff2`) y su licencia al lado (`OFL-<Familia>.txt`). Se bajan los
+  mismos pesos que trae Inter (400, 600, 700 y cursiva 400) en todos los subconjuntos que ofrezca
+  Google Fonts, cada uno con su `unicode-range`.
+  - Lo hacen `dev` y `build`, para que `dev` se vea igual que el HTML final.
+  - Sin conexión, o si la fuente no existe en Google Fonts, el error dice qué archivo añadir a mano,
+    como hoy (§12.1).
+  - Acepta (Vitest, con un servidor local que imita Google Fonts; las pruebas no salen a internet): el
+    tema con `"heading": "Fraunces"` deja sus archivos y su licencia en `assets/fonts/` y el segundo
+    build no descarga nada; una familia inexistente da el error de §12.1. La descarga real se prueba a
+    mano y se anota en el Log.
+- **S3 — Fuentes recortadas a los idiomas usados** (§13, paso 5). El build mira todos los caracteres
+  de los `text.yaml` (notas incluidas, porque las imprimirá el PDF de la fase 3) y del `lang` de la
+  presentación, y solo incrusta los subconjuntos de cada fuente que hacen falta (`latin`,
+  `latin-ext`, `cyrillic`…). Las cifras y la puntuación de `count` (§11.2) siempre van.
+  - Una fuente de `assets/fonts/` en un solo archivo, sin subconjuntos, se recorta a esos mismos
+    rangos.
+  - Acepta (Vitest): una presentación solo en inglés no lleva el subconjunto `latin-ext` de Inter; una
+    con «Łódź» sí. Un archivo propio recortado sigue pintando todos los caracteres del deck.
+  - Acepta: el Log anota el peso del HTML del showcase antes y después.
+  - Dependencia nueva: un recortador de fuentes con licencia compatible con MIT (por ejemplo,
+    `subset-font`); la elección y su licencia se anotan en el Log.
+- **S4 — Nada de internet** (§13, §19). Decisión del usuario del 2026-12-06 sobre los enlaces (L2).
+  - Un recurso remoto que el navegador cargaría solo (imagen en `text.yaml` o en `slide.tsx`, `url()`
+    en un CSS) se descarga al construir y se incrusta. Si no se puede descargar, el build falla con el
+    archivo, la clave o la línea, y la dirección.
+  - Lo descargado se trata como no confiable (§19): solo se aceptan imágenes y fuentes que lo son de
+    verdad (se mira el contenido, no solo la extensión), con un tamaño máximo, y nunca se ejecuta. Se
+    guarda en `.slidebreeze/cache/`, así que el siguiente build funciona sin conexión.
+  - Un `@import` de CSS remoto (por ejemplo, de Google Fonts) es un error que explica qué hacer:
+    poner la fuente en `theme.fonts` o copiar el archivo al proyecto.
+  - Los enlaces `<a href="https://…">` se permiten: no descargan nada hasta que alguien hace clic.
+    Hacer clic en un enlace abre el enlace y no pasa de slide.
+  - Al terminar, el build revisa el HTML: si queda alguna dirección `http://` o `https://` que no sea
+    un enlace, un espacio de nombres XML o el comentario de licencia de Tailwind, falla y dice dónde
+    está.
+  - Acepta (Vitest, con un servidor local): una imagen remota en `text.yaml` acaba incrustada; con el
+    servidor apagado, el build falla nombrando archivo y clave; un HTML que se descarga con nombre de
+    `.png` se rechaza; un `@import` remoto da su error.
+  - Acepta (Playwright): un deck con una imagen remota y un enlace, abierto por `file://` con la red
+    bloqueada, no hace ninguna petición; el clic en el enlace no cambia de slide.
+- **S5 — Aviso de tamaño** (§13). A partir de 25 MB, el build avisa con un desglose de lo que más pesa
+  (código, CSS, cada fuente, cada imagen y cada vídeo, de mayor a menor, con su archivo). No bloquea:
+  el código de salida sigue siendo 0.
+  - Acepta (Vitest): un deck con una imagen de ruido de 30 MB avisa y nombra esa imagen primero; el
+    showcase no avisa.
+- **S6 — Vídeo** (§8.3, §13). En `text.yaml`, un valor relativo que acaba en `.mp4` o `.webm` es una
+  ruta de vídeo, igual que las de imagen (§8.3): se resuelve desde la carpeta de la slide, `dev` da
+  error si no existe y el build lo incrusta. También se incrusta un vídeo importado en `slide.tsx`.
+  - Aviso si un vídeo dura más de 30 s (leído de su cabecera) o, si no se puede leer, si pesa más de
+    5 MB: recomienda clips cortos en bucle (§13). No bloquea.
+  - Acepta (Vitest): un clip de 5 s se incrusta sin aviso; uno de 60 s avisa con su archivo.
+  - Reproducir el vídeo solo cuando su slide está a la vista no entra aquí.
+- **S7 — Mismo aspecto y cierre** (§13, §20, §22).
+  - Acepta (Playwright): las pruebas del showcase siguen en verde, sin peticiones de red. Si la imagen
+    en WebP cambia algún píxel, la comparación de `dev` con el HTML final lo tolera solo en la imagen
+    y las capturas de referencia nuevas se revisan a mano (anotado en el Log).
+  - `docs/en/cli.md` y `docs/es/cli.md` explican qué hace `build`, sus avisos y sus errores.
+    Especificación (§8.3, §12.1, §13, §19 y §26) y un changeset.
+
+Fuera de alcance: los avisos de `validate` sobre enlaces externos y recursos remotos (los da
+`validate`), reproducir el vídeo solo en su slide, el PDF (fase 3).
+
+## Tasks
+
+- T1 — Imágenes: reducir a 3840 px, WebP si pesa menos, caché en `.slidebreeze/cache/`. (S1) — pending
+- T2 — Descarga de fuentes de Google Fonts en `dev` y `build`, con licencia; pruebas con servidor local. (S2) — pending
+- T3 — Recorte de fuentes a los subconjuntos de los caracteres usados; peso del showcase antes y después. (S3) — pending
+- T4 — Recursos remotos: descargar, comprobar e incrustar, o fallar; error por `@import` remoto. (S4) — pending
+- T5 — Revisión final del HTML: ninguna dirección salvo enlaces y excepciones; clic en enlace sin cambio de slide. (S4) — pending
+- T6 — Aviso de 25 MB con desglose. (S5) — pending
+- T7 — Rutas de vídeo en `text.yaml`, incrustación y aviso de vídeo largo. (S6) — pending
+- T8 — Pruebas del showcase, `docs/en` y `docs/es`, especificación y changeset. (S7) — pending
+
+## Log
+
+- L1 — 2026-12-06 · «empezamos con la fase 2» y «Sí, así» (el usuario aprueba, en la sesión de
+  planificación, partir la fase 2 en cinco features en este orden: cli-core → full-build + validate +
+  check → create-slidebreeze). Encargo de esa sesión: preparar los documentos de feature de la
+  fase 2 siguiendo ODD. Que `full-build` traiga imágenes en WebP nítidas en 4K, fuentes recortadas,
+  recursos remotos incrustados o fallo, el aviso de 25 MB y el de vídeo largo viene de §13 y de esa
+  planificación.
+- L2 — 2026-12-06 · Decisión abierta entre §13 y §15, preguntada antes de escribir este documento:
+  enlaces externos → «Permitirlos (Recomendado)». Los `<a href>` a webs externas se permiten porque no
+  son peticiones automáticas; todo lo que el navegador descarga solo sigue prohibido, y `validate`
+  avisa de cada enlace externo sin contarlo como error. Son propuesta de este documento, pendiente de
+  la aprobación del usuario: 3840 px en el lado mayor y WebP solo si pesa menos (S1); `dev` con las
+  imágenes originales (S1); los pesos 400, 600, 700 y cursiva 400 al descargar, también desde `dev`
+  (S2); recortar por subconjuntos según los caracteres de los `text.yaml`, notas incluidas (S3); la
+  caché de lo descargado en `.slidebreeze/cache/` y el error por `@import` remoto (S4); que el clic en
+  un enlace no cambie de slide (S4); las rutas `.mp4` y `.webm` en `text.yaml` y los umbrales de 30 s
+  o 5 MB del aviso de vídeo (S6).
+- L3 — 2026-12-06 · «Sí, apruebo». El usuario aprueba el documento con todas las propuestas de L2.

@@ -1,0 +1,120 @@
+# cli-core
+
+Fase 2 · Herramientas para la IA · Orden: 1 de 5 (la necesitan `full-build`, `validate`, `check` y
+`create-slidebreeze`).
+
+El comando `slidebreeze`, leído con cac, con `dev`, `build` y `add slide <nombre>`. Sustituye a los
+scripts sueltos de `packages/slidebreeze/src/cli/` (`build.ts`, `write-text-types.ts`,
+`write-schema.ts`, `write-icons.ts`) y al `vite.config.ts` del showcase: un proyecto de presentación
+solo necesita `presentation.json` y sus slides (§7.1). Deja preparado el sitio donde `validate` y
+`check` registran sus comandos.
+
+No es trampa ODD: no cambia el formato de `presentation.json` ni de `text.yaml`, ni la API de slides.
+Sí fija comportamiento visible (dónde se ven los errores de `dev`, qué crea `add slide`), que se
+refleja en §7.2, §8.3 y §14 de la especificación en el mismo cambio.
+
+## Specs
+
+- **S1 — El comando `slidebreeze`** (§14, §21). Decisión de la planificación de la fase 2: cac para
+  leer los argumentos (ya figura en la tabla de herramientas de §21).
+  - Lo instala el paquete `slidebreeze` (campo `bin`), así que en un proyecto se ejecuta con
+    `pnpm slidebreeze <comando>` o desde los scripts de su `package.json`.
+  - Trabaja en la carpeta actual o en la que se le pase (`slidebreeze dev [carpeta]`, como Vite). Si
+    no hay `presentation.json`, el error lo dice y explica cómo crear un proyecto.
+  - `--help` (general y por comando) y `--version`. Un comando desconocido da error con sugerencia
+    (reutiliza `didYouMean` de `schema/errors.ts`) y código de salida distinto de cero.
+  - Errores: mensaje con archivo y qué hacer, sin la traza interna; código de salida 1. Éxito: 0.
+  - Acepta (Vitest): `--version` imprime la versión del paquete; `slidebreeze biuld` sugiere
+    `build` y sale con 1; fuera de un proyecto, error claro y código 1.
+  - Dependencia nueva: `cac` (MIT).
+  - `vite` pasa de `peerDependencies` a `dependencies`: quien hace presentaciones no instala Vite ni
+    escribe `vite.config.ts`, igual que no instala Tailwind (§12).
+- **S2 — `slidebreeze build`** (§13). Genera `output/<id>.html` con el build que ya existe
+  (`buildHtml`) e imprime la ruta y el peso. Cualquier error (manifiesto, YAML, CSS, una slide que no
+  compila) termina con código 1 y el mensaje. Imágenes, fuentes, recursos remotos y avisos de tamaño
+  son de `full-build`.
+  - Acepta (Vitest, proyecto temporal): el comando genera el mismo HTML que el script de hoy; un
+    `presentation.json` roto sale con 1 y el mensaje de §7.2.
+- **S3 — `slidebreeze dev`** (§5.1, §14). Previsualización con recarga al guardar, sin
+  `vite.config.ts` en el proyecto: arranca Vite con el plugin de SlideBreeze. Opciones `--port` (por
+  defecto, el de Vite) y `--open`; imprime la dirección. Genera los tipos de `text.yaml` al arrancar
+  y al guardar, como hoy (§8.3).
+  - Acepta (Playwright): las pruebas del showcase arrancan `slidebreeze dev` en vez de `vite` y
+    siguen en verde; el showcase ya no tiene `vite.config.ts`.
+- **S4 — Errores sobre la propia slide** (§8.3, §14). Hoy los errores al pintar (una clave del YAML
+  que no existe, un `step` o un `animate` mal puestos) ya se ven en lugar de la slide. Los de
+  compilación (TSX mal escrito, YAML que no se puede leer, imagen que no existe, `style.css` con
+  errores) salen en el overlay de Vite y tapan toda la presentación.
+  - Un error de compilación de una slide se ve en esa slide, con `archivo:línea:columna`, el trozo de
+    código y la pista. Las demás slides siguen funcionando y se puede navegar entre ellas.
+  - Al guardar el arreglo, el error desaparece y la slide vuelve sin recargar la página.
+  - El mismo mensaje sale en la terminal de `dev`, donde lo lee una IA que lo ha lanzado.
+  - Los errores que rompen toda la presentación (`presentation.json`, `styles/global.css`, el tema)
+    se pintan sobre el lienzo con el mismo aspecto, en vez de en el overlay de Vite, para que siempre
+    haya un único sitio donde mirar. Se actualiza §7.2.
+  - Nada de esto viaja en el HTML final: con errores, el build no se genera (S2).
+  - Acepta (Playwright, fixture): romper el TSX de una slide muestra el error con su línea en esa
+    slide y la siguiente sigue navegable; arreglarlo lo quita sin recarga. Igual con un YAML mal
+    escrito y con una imagen que no existe. Un `presentation.json` roto muestra su error sobre el
+    lienzo y arreglarlo vuelve a mostrar la presentación.
+- **S5 — `slidebreeze add slide <nombre>`** (§7.1, §7.2, §7.3, §14).
+  - `<nombre>` es el `id` de la slide (reglas de §7.2). Uno no válido o repetido da error y no cambia
+    nada.
+  - Crea `slides/NN-<nombre>/`, con NN el siguiente número de dos cifras según las carpetas que ya
+    hay, con un `slide.tsx` y un `text.yaml` base: un título que sale del YAML con
+    `defineSlide<Text>`, ningún texto escrito en el `.tsx` (§16, punto 5) y `notes`. Los archivos base
+    viajan dentro del paquete `slidebreeze`.
+  - La añade al final de `slides` en `presentation.json`; con `--after <id>` la coloca detrás de otra
+    slide, sin tocar las demás (§24, punto 2). Reescribe el manifiesto con sangría de 2 espacios y el
+    mismo orden de claves.
+  - Genera sus tipos en `.slidebreeze/types/`. Con `dev` abierto, la slide nueva aparece sin
+    reiniciar.
+  - Acepta (Vitest, proyecto temporal): `add slide data` en un proyecto de dos slides crea
+    `slides/03-data/`, la añade al manifiesto, el proyecto construye y la slide nueva se pinta sin
+    errores; repetirlo da error y no toca nada; `add slide extra --after intro` la deja segunda.
+- **S6 — Fuera los scripts sueltos** (§21). `src/cli/` queda solo para la CLI.
+  - `src/cli/build.ts` desaparece: el showcase usa `slidebreeze build`.
+  - `write-schema.ts` y `write-icons.ts` generan archivos del propio repositorio, no son comandos
+    para quien hace presentaciones: pasan a `packages/slidebreeze/scripts/` y siguen detrás de
+    `pnpm --filter slidebreeze schema` e `icons`.
+  - `write-text-types.ts` pasa también a `scripts/` y sigue en el `typecheck` del showcase hasta que
+    `validate` genere los tipos; lo retira la feature `validate`.
+  - Acepta: ningún script del repositorio llama a `src/cli/build.ts`; `pnpm typecheck` sigue en verde.
+- **S7 — Cómo se ejecuta** (§21). En esta fase el comando corre desde el código TypeScript con el
+  borrado de tipos de Node 22.18+, como los scripts de hoy. Node no lo hace dentro de
+  `node_modules`, así que funciona en el monorepo y en proyectos enlazados con `link:`, que es como
+  `create-slidebreeze` lo prueba en local. El paquete compilado con tsdown llega con la publicación
+  (fase 4).
+  - Acepta: un proyecto temporal fuera del repositorio, enlazado con `link:`, ejecuta
+    `slidebreeze build` y `slidebreeze dev` (comprobado a mano y anotado en el Log).
+- **S8 — Documentación y cierre** (§22). `docs/en/cli.md` y `docs/es/cli.md`: referencia de comandos,
+  que ampliarán `full-build`, `validate` y `check`; los README de `docs/` las enlazan. Especificación
+  (§7.2, §8.3, §14), `AGENTS.md` (comandos y estado) y un changeset.
+
+Fuera de alcance: `validate` y `check` (sus features registran los comandos), build completo
+(`full-build`), `pnpm create slidebreeze` (`create-slidebreeze`), `pdf` (fase 3), compilar el paquete
+con tsdown y publicarlo (fase 4).
+
+## Tasks
+
+- T1 — Esqueleto de la CLI con cac: `bin`, `--help`, `--version`, comando desconocido, errores sin traza y códigos de salida; `vite` como dependencia. (S1, S7) — pending
+- T2 — `slidebreeze build` sobre `buildHtml`; el showcase lo usa; `build.ts` fuera y los demás scripts a `scripts/`. (S2, S6) — pending
+- T3 — `slidebreeze dev` sin `vite.config.ts`; las pruebas de Playwright del showcase lo arrancan. (S3) — pending
+- T4 — Errores de compilación sobre la slide afectada, con línea y trozo de código, que se van sin recargar. (S4) — pending
+- T5 — Errores de toda la presentación sobre el lienzo, sin overlay de Vite. (S4) — pending
+- T6 — `slidebreeze add slide <nombre>` con `--after`, archivos base dentro del paquete y tipos. (S5) — pending
+- T7 — Prueba con un proyecto enlazado fuera del repo, `docs/en` y `docs/es`, especificación, `AGENTS.md` y changeset. (S7, S8) — pending
+
+## Log
+
+- L1 — 2026-12-06 · «empezamos con la fase 2» y «Sí, así» (el usuario aprueba, en la sesión de
+  planificación, partir la fase 2 en cinco features en este orden: cli-core → full-build + validate +
+  check → create-slidebreeze). Encargo de esa sesión: preparar los documentos de feature de la
+  fase 2 siguiendo ODD. Que `cli-core` traiga `dev` con errores sobre la slide, `build` y
+  `add slide`, y sustituya a los scripts sueltos, viene de esa planificación. Son propuesta de este
+  documento, pendiente de la aprobación del usuario: `vite` como dependencia y proyectos sin
+  `vite.config.ts` (S1, S3); los errores de toda la presentación sobre el lienzo en vez del overlay
+  de Vite (S4); carpetas `NN-<nombre>` y la opción `--after` de `add slide` (S5); los scripts del
+  repositorio en `packages/slidebreeze/scripts/` (S6); ejecutar desde TypeScript hasta la fase 4
+  (S7); y la referencia `docs/en/cli.md` + `docs/es/cli.md` (S8).
+- L2 — 2026-12-06 · «Sí, apruebo». El usuario aprueba el documento con todas las propuestas de L1.
