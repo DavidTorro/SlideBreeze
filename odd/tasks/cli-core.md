@@ -103,7 +103,7 @@ con tsdown y publicarlo (fase 4).
 - T4 — Errores de compilación sobre la slide afectada, con línea y trozo de código, que se van sin recargar. (S4) — d3c39ac
 - T5 — Errores de toda la presentación sobre el lienzo, sin overlay de Vite. (S4) — 95a6e52
 - T6 — `slidebreeze add slide <nombre>` con `--after`, archivos base dentro del paquete y tipos. (S5) — 5c5f075
-- T7 — Prueba con un proyecto enlazado fuera del repo, `docs/en` y `docs/es`, especificación, `AGENTS.md` y changeset. (S7, S8) — commit «Document the slidebreeze command and check it in a linked project»
+- T7 — Prueba con un proyecto enlazado fuera del repo, `docs/en` y `docs/es`, especificación, `AGENTS.md` y changeset. (S7, S8) — 3f72db7
 
 ## Log
 
