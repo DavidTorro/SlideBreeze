@@ -1,3 +1,15 @@
-title: Problem
+eyebrow: The problem
+title: Great talks, *tired* slides.
+lead: Making a deck still means pushing boxes around by hand, and the result rarely matches the story.
+pains:
+  - title: Every deck looks the same
+    body: Templates decide the design, not your story.
+  - title: Animation comes last
+    body: Motion is bolted on at the end, if at all.
+  - title: Files break on the day
+    body: Missing fonts, broken links, no internet in the room.
+verdict: There has to be a lighter way.
 notes: |
-  Placeholder until its task lands.
+  Everyone has sat through a talk where the slides fought the speaker.
+  Three pains, one per click: templates, animation as an afterthought,
+  and files that break on the day. Last click: there has to be a lighter way.
