@@ -30,7 +30,8 @@ describe("vite plugin", () => {
     expect(result?.code).toContain("/slides/01-intro/slide.tsx");
     expect(result?.code).toContain("/slides/01-intro/text.yaml");
     expect(result?.code).toContain("createDeck");
-    expect(result?.code).toContain('startPlayer(deck, {"progress":false})');
+    // `dev` warns about values it cannot animate; the final HTML does not.
+    expect(result?.code).toContain('startPlayer(deck, {"progress":false,"dev":true})');
     expect(result?.code).toContain('{"lang":"es"}');
   });
 

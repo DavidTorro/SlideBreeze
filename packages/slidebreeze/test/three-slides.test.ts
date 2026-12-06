@@ -31,6 +31,8 @@ describe("a presentation with three slides and two sections", () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(code).toContain('section: "Opening"');
     expect(code).toContain('section: "Context"');
+    // Only `dev` warns about values it cannot animate.
+    expect(code).toContain('startPlayer(deck, {"progress":true})');
   });
 
   it("changes the order when two entries of slides swap, without touching the folders", () => {

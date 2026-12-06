@@ -1,11 +1,24 @@
 /** Turns a planned animation into frames and plays it through the engine (spec §11). */
+import { playCount } from "./count.ts";
 import { customFrames } from "./custom.ts";
 import { playDraw } from "./draw.ts";
 import type { Motion } from "./motion.ts";
 import { readStagger, type Target } from "./plan.ts";
 import { PRESET_FRAMES } from "./presets.ts";
 
-export function playTarget(motion: Motion, target: Target, group: Element): void {
+export interface EffectContext {
+  /** The presentation's language, for `count`. */
+  readonly lang: string;
+  /** Warn in the console about values that cannot be animated (in `dev`). */
+  readonly warn: boolean;
+}
+
+export function playTarget(
+  motion: Motion,
+  target: Target,
+  group: Element,
+  context: EffectContext,
+): void {
   const { element, animation, delay } = target;
   if (animation.custom) {
     const { duration, easing } = animation.custom;
@@ -19,6 +32,10 @@ export function playTarget(motion: Motion, target: Target, group: Element): void
   }
   if (animation.preset === "draw") {
     playDraw(motion, element, { group, delay, stagger: readStagger(element) ?? 0 });
+    return;
+  }
+  if (animation.preset === "count") {
+    playCount(motion, element, { group, delay, ...context });
     return;
   }
   motion.play(element, PRESET_FRAMES[animation.preset], { group, delay });

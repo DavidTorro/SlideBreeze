@@ -2,8 +2,10 @@
  * Animations of a playing deck (spec §11): follows the navigation events and plays, finishes or
  * drops animations through the engine.
  */
+
+import { prepareCount } from "./count.ts";
 import type { Deck } from "./deck.ts";
-import { playTarget } from "./effects.ts";
+import { type EffectContext, playTarget } from "./effects.ts";
 import { createMotion, type Motion } from "./motion.ts";
 import type { NavigationEvent, Navigator } from "./navigator.ts";
 import { planSlide, type Target } from "./plan.ts";
@@ -13,27 +15,40 @@ export interface Animations {
   readonly motion: Motion;
   /** Brings every slide to its final state at once (overview, and later `check` and the PDF). */
   finish(): void;
-  /** Drops the animations of a slide that was rendered again (hot updates in `dev`). */
+  /** Drops the animations of a slide and reads it again after it was rendered again (`dev`). */
   refresh(slide: number): void;
   /** Stops following the navigation and drops every animation. */
   destroy(): void;
 }
 
-export function startAnimations(deck: Deck, navigator: Navigator): Animations {
+export interface AnimationOptions {
+  /** Warn in the console about values that cannot be animated, such as a `count` (in `dev`). */
+  readonly dev?: boolean;
+}
+
+export function startAnimations(
+  deck: Deck,
+  navigator: Navigator,
+  options: AnimationOptions = {},
+): Animations {
   const win = deck.slides[0]?.ownerDocument.defaultView ?? window;
   const motion = createMotion(win);
+  const context: EffectContext = { lang: deck.lang, warn: options.dev ?? false };
 
-  // Read lazily, and again after a slide is rendered again.
-  const plans: (Target[] | undefined)[] = [];
-  const planOf = (slide: number): Target[] => {
-    plans[slide] ??= planSlide(deck.slides[slide] as HTMLElement);
-    return plans[slide];
+  /** Reads what animates in a slide and prepares it, so its final state already looks right. */
+  const planFor = (slide: number): Target[] => {
+    const plan = planSlide(deck.slides[slide] as HTMLElement);
+    for (const target of plan)
+      if (target.animation.preset === "count") prepareCount(target.element);
+    return plan;
   };
+  const plans = deck.slides.map((_, slide) => planFor(slide));
+  const planOf = (slide: number): Target[] => plans[slide] ?? [];
   /** Plays what starts with `trigger` (0 = entering the slide, n = revealing step n). */
   const play = (slide: number, trigger: number): void => {
     const container = deck.slides[slide] as HTMLElement;
     for (const target of planOf(slide)) {
-      if (target.trigger === trigger) playTarget(motion, target, container);
+      if (target.trigger === trigger) playTarget(motion, target, container, context);
     }
   };
 
@@ -56,7 +71,7 @@ export function startAnimations(deck: Deck, navigator: Navigator): Animations {
     refresh(slide) {
       const container = deck.slides[slide];
       if (container) motion.cancel(container);
-      plans[slide] = undefined;
+      plans[slide] = planFor(slide);
     },
     destroy() {
       off();

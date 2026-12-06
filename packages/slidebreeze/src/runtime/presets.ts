@@ -17,7 +17,7 @@ export const BASIC_PRESETS = [
 ] as const;
 
 /** The presets for data (spec §11.2): they move more than transform, opacity and filter. */
-export const SPECIAL_PRESETS = ["draw"] as const;
+export const SPECIAL_PRESETS = ["draw", "count"] as const;
 
 export const PRESETS: readonly string[] = [...BASIC_PRESETS, ...SPECIAL_PRESETS];
 

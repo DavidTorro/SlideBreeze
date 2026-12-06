@@ -100,7 +100,7 @@ Fuera de alcance: «morph» entre slides (después de la v0.1), PDF y `check` en
 - T2 — Catálogo básico, error por nombre desconocido, entrada con la slide o con el paso, `fade` por defecto en los pasos, sin parpadeo. (S1) — cec34ba
 - T3 — `stagger`, incluido `animate` del padre aplicado a los hijos. (S2) — c9a8f2a
 - T4 — Animaciones a medida: tipos, traducción a fotogramas y errores. (S3) — f670d5f
-- T5 — `draw` en trazos y en `<svg>`, con `stagger`. (S4) — pending
+- T5 — `draw` en trazos y en `<svg>`, con `stagger`. (S4) — a9a25d6
 - T6 — `count`: lectura y formato por idioma, ancho reservado, aviso si no se entiende. (S5) — pending
 - T7 — `grow` y `grow-x`. (S6) — pending
 - T8 — Transiciones entre slides en ambos sentidos. (S7) — pending
@@ -140,3 +140,10 @@ Fuera de alcance: «morph» entre slides (después de la v0.1), PDF y `check` en
   - `draw` también vale en un `<g>` o cualquier elemento que contenga trazos SVG, no solo en `<svg>`.
     Usa `pathLength` si el trazo lo declara; un trazo que el navegador no puede medir se queda sin
     animar. Dura lo mismo que el resto (500 ms).
+  - `count`: los separadores salen de `Intl.NumberFormat(lang)`. Los grupos deben ser de tres cifras,
+    así que en `es` `"12.5"` y `"1,234.5"` no se entienden; un `-` o `−` justo delante del número lo
+    hace negativo y se conserva como prefijo. Las cifras de ancho fijo (`tabular-nums`) se aplican al
+    preparar la slide, así que el estado final ya las tiene. La cuenta se dibuja sobre una copia
+    invisible del texto final (un `inline-grid`), alineada al final, y al terminar vuelve el texto
+    original. El reloj es una animación WAAPI sin fotogramas, así que la navegación rápida y la
+    limpieza la tratan como a las demás. Solo `dev` avisa en la consola (`dev: true` en el reproductor).

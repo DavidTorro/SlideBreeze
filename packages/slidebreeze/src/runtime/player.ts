@@ -11,6 +11,8 @@ import { collectSteps } from "./steps.ts";
 export interface PlayerOptions {
   /** Shows the thin progress bar (`"progress": true` in presentation.json, spec §10.2). */
   readonly progress?: boolean;
+  /** Running in `dev`: warns about values that cannot be animated. */
+  readonly dev?: boolean;
 }
 
 export interface Player {
@@ -33,7 +35,7 @@ export function startPlayer(deck: Deck, options: PlayerOptions = {}): Player {
   const steps = deck.slides.map((container) => collectSteps(container).levels.length);
   const navigator = createNavigator(deck, startPosition(win, steps));
 
-  const animations = startAnimations(deck, navigator);
+  const animations = startAnimations(deck, navigator, { dev: options.dev ?? false });
   const overview = createOverview(deck, navigator, animations.finish);
 
   const onKey = (action: KeyAction): boolean => {
@@ -82,9 +84,9 @@ export function startPlayer(deck: Deck, options: PlayerOptions = {}): Player {
     navigator,
     animations,
     update(index, source) {
-      animations.refresh(index);
       deck.update(index, source);
       navigator.refresh(index);
+      animations.refresh(index);
     },
     destroy() {
       for (const cleanup of cleanups.splice(0)) cleanup();
