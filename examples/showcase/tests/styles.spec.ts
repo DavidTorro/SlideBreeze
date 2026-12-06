@@ -18,6 +18,8 @@ async function measure(page: Page, name: string) {
       padding: style.paddingTop,
       gap: style.columnGap,
       background: style.backgroundColor,
+      margin: style.marginTop,
+      boxSizing: style.boxSizing,
     };
   }, name);
 }
@@ -57,5 +59,22 @@ test.describe("variants that depend on the device", () => {
     expect(html).not.toContain("md\\:");
     expect(html).not.toContain("xl\\:");
     expect(html).not.toContain("dark\\:");
+  });
+});
+
+test.describe("minimal base", () => {
+  test("titles and text without classes get a size; a class replaces it", async ({ page }) => {
+    await open(page);
+    expect((await measure(page, "h1")).fontSize).toBe("96px");
+    expect((await measure(page, "h2")).fontSize).toBe("72px");
+    expect((await measure(page, "h3")).fontSize).toBe("48px");
+    expect((await measure(page, "p")).fontSize).toBe("32px");
+    expect((await measure(page, "h1-class")).fontSize).toBe("32px");
+  });
+
+  test("Tailwind's reset: no default margins, border-box sizing", async ({ page }) => {
+    await open(page);
+    expect(await measure(page, "h1")).toMatchObject({ margin: "0px", boxSizing: "border-box" });
+    expect(await measure(page, "p")).toMatchObject({ margin: "0px", boxSizing: "border-box" });
   });
 });

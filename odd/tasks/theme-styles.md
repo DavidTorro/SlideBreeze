@@ -93,7 +93,7 @@ fuentes de Google Fonts y recorte de fuentes (fase 2), estilos de impresión (fa
 - T1 — Tailwind v4 en `dev` y en el build, solo clases usadas e incrustado; pruebas de la fase 0 en verde. (S2) — commit «Generate the slides' Tailwind CSS in dev and in the single HTML»
 - T2 — Tema → `@theme`: colores y fuentes como variables y clases; retirar el CSS a mano de la fase 0. (S1) — commit «Turn the presentation theme into Tailwind theme variables»
 - T3 — Escala ×2, variantes de pantalla y `dark:` desactivadas; medidas en Playwright. (S3, S4) — commit «Double Tailwind's scale and turn off device variants»
-- T4 — Base mínima: reinicio, fuente y color del lienzo, tamaños de `h1`–`h3` y texto. (S5) — pending
+- T4 — Base mínima: reinicio, fuente y color del lienzo, tamaños de `h1`–`h3` y texto. (S5) — commit «Add Tailwind's reset and base sizes for titles and text»
 - T5 — `style.css` aislado por slide: prefijo, `@keyframes`, error por `html`/`body`/`:root`. (S6) — pending
 - T6 — `styles/global.css` procesado con Tailwind, dentro del lienzo, con sus restricciones. (S7) — pending
 - T7 — Inter incluida en el paquete con su licencia, como fuente por defecto. (S8) — pending
@@ -136,3 +136,10 @@ fuentes de Google Fonts y recorte de fuentes (fase 2), estilos de impresión (fa
   (cuerpo vacío) hace que `dark:` no genere nada. Los `min-[…]:`/`max-[…]:` con valor a mano siguen
   generando CSS: quedan para el aviso de `validate` (fase 2). Nuevo fixture
   `test/fixtures/styles` (lo construye el global setup de Playwright), que usarán T4–T8.
+- L7 — 2026-12-06 · «Sí, sigue». Decisiones de T4: se usa el reinicio de Tailwind (`preflight.css`,
+  capa `base`) y encima `h1` 96 px, `h2` 72 px y `h3` 48 px en la misma capa, así que cualquier clase
+  los sustituye. El texto normal mide 32 px porque lo hereda de la raíz (T3). Propuesta no pedida en
+  S5: interlineado 1.1 en `h1`/`h2` y 1.2 en `h3` (el 1.5 del reinicio queda suelto en títulos
+  grandes). El grosor de los títulos sigue el del reinicio (el del texto); se pide con clases. La
+  fuente y el color del lienzo ya venían de T2 (`--font-body`, `--color-text`). Revisión visual: la
+  vista general y la barra de progreso no cambian con el reinicio.

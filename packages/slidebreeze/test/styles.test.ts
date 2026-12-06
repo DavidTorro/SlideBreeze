@@ -35,6 +35,13 @@ describe("presentation stylesheet", () => {
     expect(css()).toContain("@custom-variant dark { @media not all { } }");
   });
 
+  it("starts from Tailwind's reset and gives titles without classes a size", () => {
+    expect(css()).toMatch(/@import "[^"]+\/preflight\.css" layer\(base\);/);
+    expect(css()).toContain("h1 { font-size: 96px;");
+    expect(css()).toContain("h2 { font-size: 72px;");
+    expect(css()).toContain("h3 { font-size: 48px;");
+  });
+
   it("reads classes from the code of every slide folder, never from its texts", () => {
     expect(css()).toContain('@source "/deck/slides/01-intro/**/*.{tsx,ts,jsx,js}";');
   });

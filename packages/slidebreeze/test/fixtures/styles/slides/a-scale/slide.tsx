@@ -21,5 +21,13 @@ export default defineSlide(({ text }) => (
     <p data-measure="arbitrary" class="text-[40px]">
       {text.label}
     </p>
+    {/* The base (spec §12): sizes for elements without classes; any class replaces them. */}
+    <h1 data-measure="h1">{text.label}</h1>
+    <h2 data-measure="h2">{text.label}</h2>
+    <h3 data-measure="h3">{text.label}</h3>
+    <p data-measure="p">{text.label}</p>
+    <h1 data-measure="h1-class" class="text-base">
+      {text.label}
+    </h1>
   </section>
 ));

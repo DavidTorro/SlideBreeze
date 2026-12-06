@@ -22,6 +22,19 @@ const DEVICE_VARIANTS_OFF = [
   "@custom-variant dark { @media not all { } }",
 ];
 
+/**
+ * Sizes for elements without classes (spec §12), on top of Tailwind's reset. They live in the
+ * `base` layer, so any class replaces them. Normal text is 32 px because the root is (canvas.ts);
+ * titles get a tighter line height than the reset's 1.5, which suits big type.
+ */
+const BASE = [
+  "@layer base {",
+  "  h1 { font-size: 96px; line-height: 1.1; }",
+  "  h2 { font-size: 72px; line-height: 1.1; }",
+  "  h3 { font-size: 48px; line-height: 1.2; }",
+  "}",
+];
+
 /** Text that could end a declaration or a rule, or open a comment, inside the stylesheet. */
 const UNSAFE_VALUE = /[;{}\\\r\n]|\/\*/;
 
@@ -48,8 +61,8 @@ function themeCss(presentation: Pick<Presentation, "theme">): string {
 }
 
 /**
- * The presentation's Tailwind stylesheet (spec §12): Tailwind's theme and utilities plus the
- * presentation theme, with the classes read only from the code of every slide folder in
+ * The presentation's Tailwind stylesheet (spec §12): Tailwind's theme, reset and utilities, the
+ * presentation theme and a minimal base, with the classes read only from the code of every slide folder in
  * `presentation.json`. Automatic source detection is off, so classes from other files (the YAML
  * texts, `node_modules`, the output) never add CSS, and Tailwind only generates the classes the
  * slides use.
@@ -66,10 +79,12 @@ export function stylesCss(
   return [
     "@layer theme, base, components, utilities;",
     `@import ${cssPath(`${TAILWIND_DIR}/theme.css`)} layer(theme);`,
+    `@import ${cssPath(`${TAILWIND_DIR}/preflight.css`)} layer(base);`,
     `@import ${cssPath(`${TAILWIND_DIR}/utilities.css`)} layer(utilities) source(none);`,
     ...sources,
     ...DEVICE_VARIANTS_OFF,
     themeCss(presentation),
+    ...BASE,
     "",
   ].join("\n");
 }
