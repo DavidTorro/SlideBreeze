@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -38,4 +38,44 @@ export function copyFixture(name: string): string {
     filter: (path) => !/[\\/](?:\.slidebreeze|output)(?:[\\/]|$)/.test(path),
   });
   return root;
+}
+
+export interface DevProcess {
+  /** The local address `dev` printed. */
+  readonly url: string;
+  /** Everything `dev` printed so far, on stdout and stderr. */
+  readonly output: () => string;
+  stop(): Promise<void>;
+}
+
+/** Starts `slidebreeze dev` in a child process and waits for the address it prints. */
+export function startDev(root: string, args: readonly string[] = []): Promise<DevProcess> {
+  const child = spawn(process.execPath, [BIN, "dev", ...args], {
+    cwd: root,
+    env: { ...process.env, NO_COLOR: "1" },
+  });
+  let output = "";
+  const stop = (): Promise<void> =>
+    new Promise((done) => {
+      if (child.exitCode !== null) return done();
+      child.once("exit", () => done());
+      child.kill();
+    });
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`dev did not start:\n${output}`)), 30_000);
+    const read = (chunk: Buffer): void => {
+      output += chunk.toString();
+      const url = output.match(/Local:\s+(http:\/\/\S+)/)?.[1];
+      if (url) {
+        clearTimeout(timer);
+        resolve({ url, output: () => output, stop });
+      }
+    };
+    child.stdout.on("data", read);
+    child.stderr.on("data", read);
+    child.once("exit", (code) => {
+      clearTimeout(timer);
+      reject(new Error(`dev exited with code ${code}:\n${output}`));
+    });
+  });
 }

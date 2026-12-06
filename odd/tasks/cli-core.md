@@ -98,7 +98,7 @@ con tsdown y publicarlo (fase 4).
 ## Tasks
 
 - T1 — Esqueleto de la CLI con cac: `bin`, `--help`, `--version`, comando desconocido, errores sin traza y códigos de salida; `vite` como dependencia. (S1, S7) — 9d3250a
-- T2 — `slidebreeze build` sobre `buildHtml`; el showcase lo usa; `build.ts` fuera y los demás scripts a `scripts/`. (S2, S6) — pending
+- T2 — `slidebreeze build` sobre `buildHtml`; el showcase lo usa; `build.ts` fuera y los demás scripts a `scripts/`. (S2, S6) — c63cc87
 - T3 — `slidebreeze dev` sin `vite.config.ts`; las pruebas de Playwright del showcase lo arrancan. (S3) — pending
 - T4 — Errores de compilación sobre la slide afectada, con línea y trozo de código, que se van sin recargar. (S4) — pending
 - T5 — Errores de toda la presentación sobre el lienzo, sin overlay de Vite. (S4) — pending
@@ -136,3 +136,11 @@ con tsdown y publicarlo (fase 4).
   pasan a ser `TextYamlError`, con línea y columna (YAML mal escrito e imagen que no existe, que
   ahora señala su clave). Se quita la línea «✗ Build failed» de Vite, porque quien construye ya
   informa del error una vez.
+- L5 — 2026-12-06 · T3, decisiones de implementación. `dev` arranca Vite en el propio proceso
+  (`src/build/dev-server.ts`) con `--port` (0 = cualquiera libre; un valor no numérico es error) y
+  `--open`, e imprime las direcciones con el formato de Vite. No hace falta ampliar
+  `server.fs.allow` para un paquete enlazado: Vite ya sirve los módulos que él mismo resuelve, y la
+  prueba lo comprueba con un proyecto temporal fuera del repositorio. Como Vite escucha en
+  `localhost` por defecto, las pruebas de Playwright pasan de `127.0.0.1` a `localhost`. Al quitar
+  `vite.config.ts`, el showcase declara `@types/node` para sus pruebas (antes llegaba de rebote por
+  Vite).

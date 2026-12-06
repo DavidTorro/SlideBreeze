@@ -25,7 +25,7 @@ describe("the slidebreeze command", () => {
   it("lists its commands in --help", () => {
     const result = runBin(["--help"]);
     expect(result.status).toBe(0);
-    for (const command of ["build"]) {
+    for (const command of ["dev", "build"]) {
       expect(result.stdout).toMatch(new RegExp(`^\\s+${command}\\b`, "m"));
     }
   });

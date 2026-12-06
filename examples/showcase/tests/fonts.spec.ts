@@ -9,7 +9,7 @@ import { STYLES_FIXTURE } from "./build-html.ts";
  * theme fonts: the canvas is in the Inter bundled with SlideBreeze, never in a system font.
  */
 const HTML_URL = pathToFileURL(join(STYLES_FIXTURE, "output", "styles.html")).href;
-const DEV_URL = `http://127.0.0.1:${STYLES_DEV_PORT}/`;
+const DEV_URL = `http://localhost:${STYLES_DEV_PORT}/`;
 
 /** Opens the deck and records every request it makes. */
 async function open(page: Page, url: string): Promise<string[]> {

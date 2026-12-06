@@ -4,10 +4,10 @@
     "jsx": "react-jsx",
     "jsxImportSource": "slidebreeze",
     "allowImportingTsExtensions": true,
-    "types": [],
+    "types": ["node"],
     "noEmit": true,
     "allowArbitraryExtensions": true,
     "rootDirs": [".", ".slidebreeze/types"]
   },
-  "include": ["slides", ".slidebreeze/types", "vite.config.ts", "playwright.config.ts", "tests"]
+  "include": ["slides", ".slidebreeze/types", "playwright.config.ts", "tests"]
 }

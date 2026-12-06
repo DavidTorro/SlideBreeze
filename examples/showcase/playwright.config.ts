@@ -15,19 +15,19 @@ export default defineConfig({
   expect: { toHaveScreenshot: { threshold: 0.02 } },
   reporter: "list",
   use: {
-    baseURL: `http://127.0.0.1:${port}`,
+    baseURL: `http://localhost:${port}`,
     browserName: "chromium",
   },
   webServer: [
     {
-      command: `pnpm exec vite --host 127.0.0.1 --port ${port} --strictPort`,
-      url: `http://127.0.0.1:${port}`,
+      command: `pnpm exec slidebreeze dev --port ${port}`,
+      url: `http://localhost:${port}`,
       reuseExistingServer: false,
     },
     {
-      // Same Vite config (the SlideBreeze plugin), with the styles fixture as the root.
-      command: `pnpm exec vite ../../packages/slidebreeze/test/fixtures/styles --config vite.config.ts --host 127.0.0.1 --port ${STYLES_DEV_PORT} --strictPort`,
-      url: `http://127.0.0.1:${STYLES_DEV_PORT}`,
+      // The framework's styles fixture, previewed with the same command.
+      command: `pnpm exec slidebreeze dev ../../packages/slidebreeze/test/fixtures/styles --port ${STYLES_DEV_PORT}`,
+      url: `http://localhost:${STYLES_DEV_PORT}`,
       reuseExistingServer: false,
     },
   ],
