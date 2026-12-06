@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { type DevServer, startDev } from "./dev-server.ts";
@@ -8,13 +8,14 @@ import { type DevServer, startDev } from "./dev-server.ts";
  * intro · data (slides/a-data) · close. A slide that does not compile shows its error in its own
  * place, the others keep working, and saving the fix brings it back without reloading the page.
  */
-const DEV_ERRORS_PORT = 5197;
+// Any free port: each worker (and each `--repeat-each` copy) gets its own dev server.
+const ANY_FREE_PORT = 0;
 let dev: DevServer;
 
 test.describe.configure({ mode: "serial" });
 
 test.beforeAll(async () => {
-  dev = await startDev("three-slides", DEV_ERRORS_PORT);
+  dev = await startDev("three-slides", ANY_FREE_PORT);
 });
 
 test.afterAll(async () => {
@@ -98,10 +99,42 @@ test("an image that does not exist shows its key in its own slide", async ({ pag
   ]);
 });
 
+test("a style.css with an error shows it in its own slide", async ({ page }) => {
+  const path = "slides/a-data/style.css";
+  await open(page, "#/2");
+  // A new style.css reloads the page, which imports it from then on. Wait for that reload: Vite
+  // keeps a reload sent while no page is connected and gives it to the next page that connects,
+  // so a reload still in flight when the file is removed below would land in the next test.
+  const added = page.waitForEvent("load");
+  write(path, "h1 { color: red; }\nbody { margin: 0; }\n");
+  try {
+    await added;
+    await expect(dataError(page)).toContainText(
+      'slides/a-data/style.css:2:1: "body" reaches outside the slide.',
+    );
+    await expect(page.locator('[data-slide="close"] h1')).toHaveText("Third slide text");
+    write(path, "h1 { color: red; }\n");
+    await expect(dataError(page)).toHaveCount(0);
+    await expect(page.locator('[data-slide="data"] h1')).toHaveText("Second slide text");
+    // Removing the file reloads the page again: wait for it, so it does not land in the next test.
+    const reloaded = page.waitForEvent("load");
+    rmSync(file(path));
+    await reloaded;
+    await expect(page.locator('[data-slide="data"] h1')).toHaveText("Second slide text");
+  } finally {
+    rmSync(file(path), { force: true });
+  }
+});
+
 test("a slide that is already broken when the page opens shows its error", async ({ page }) => {
   const path = "slides/a-data/slide.tsx";
   const original = read(path);
+  const printed = dev.output().length;
   write(path, original.replace("<h1>{text.title}</h1>", "<h1>{text.title}</h1"));
+  // Wait until dev has seen the change: Tailwind reloads a page that opened before it did.
+  await expect
+    .poll(() => dev.output().slice(printed))
+    .toMatch(/\(client\) (?:hmr update|page reload)/);
   try {
     await open(page, "#/2");
     await expect(dataError(page)).toContainText("slides/a-data/slide.tsx:7:5: ");

@@ -102,8 +102,8 @@ con tsdown y publicarlo (fase 4).
 - T3 — `slidebreeze dev` sin `vite.config.ts`; las pruebas de Playwright del showcase lo arrancan. (S3) — bdbc9aa
 - T4 — Errores de compilación sobre la slide afectada, con línea y trozo de código, que se van sin recargar. (S4) — d3c39ac
 - T5 — Errores de toda la presentación sobre el lienzo, sin overlay de Vite. (S4) — 95a6e52
-- T6 — `slidebreeze add slide <nombre>` con `--after`, archivos base dentro del paquete y tipos. (S5) — pending
-- T7 — Prueba con un proyecto enlazado fuera del repo, `docs/en` y `docs/es`, especificación, `AGENTS.md` y changeset. (S7, S8) — pending
+- T6 — `slidebreeze add slide <nombre>` con `--after`, archivos base dentro del paquete y tipos. (S5) — 5c5f075
+- T7 — Prueba con un proyecto enlazado fuera del repo, `docs/en` y `docs/es`, especificación, `AGENTS.md` y changeset. (S7, S8) — commit «Document the slidebreeze command and check it in a linked project»
 
 ## Log
 
@@ -176,3 +176,25 @@ con tsdown y publicarlo (fase 4).
   El manifiesto se reescribe con 2 espacios y el mismo orden de claves; los objetos de valores
   simples que caben en 100 columnas quedan en una línea, como se escriben las slides a mano: el
   `presentation.json` del showcase se reescribe idéntico.
+- L9 — 2026-12-06 · T7, prueba a mano de S7 (proyecto fuera del repositorio, enlazado con
+  `link:`). Carpeta temporal con `package.json` (`"slidebreeze": "link:<repo>/packages/slidebreeze"`),
+  `presentation.json` de una slide y `tsconfig.json` como pide §8.3; `pnpm install
+  --ignore-workspace` crea el enlace. Resultado: `pnpm slidebreeze --version` imprime
+  `slidebreeze/0.0.0`; `pnpm slidebreeze add slide data` crea `slides/02-data/` y sus tipos;
+  `tsc -p .` acepta la slide base con `defineSlide<Text>`; `pnpm slidebreeze build` escribe
+  `output/linked-talk.html` (350 KB); `pnpm slidebreeze dev --port 5310` sirve la página (200) y en
+  el navegador se ve la slide «Data»; una imagen que no existe en el YAML da en `build` el mensaje
+  con `archivo:línea:columna` y el trozo de código. Todo bien.
+- L10 — 2026-12-06 · T7, ajustes al documentar. El trozo de código ya no muestra una línea vacía
+  por el salto de línea final del archivo. Se añade una prueba de Playwright para un `style.css`
+  con errores (sale en su slide y se va al arreglarlo), porque la documentación lo afirma. En la
+  especificación, las secciones nuevas son §14.3 `dev` y §14.4 `add slide`, para no renumerar
+  §14.1 `validate` y §14.2 `check`, a las que remiten otros documentos de feature.
+- L11 — 2026-12-06 · T7, prueba intermitente. Con `--repeat-each=10`, «una slide que ya está rota
+  al abrir la página» fallaba 1 de cada 70 veces: la página se recargaba sola al abrirse. Causa:
+  Vite guarda un `full-reload` enviado cuando no hay ninguna página conectada y se lo da a la
+  siguiente que se conecta. En la prueba de `style.css`, el aviso de archivo nuevo llegaba tarde, la
+  página seguía recargándose cuando se borraba el archivo, y la recarga del borrado le llegaba a la
+  página de la prueba siguiente. La prueba de `style.css` espera ahora también la primera recarga,
+  y `dev` arranca en un puerto libre (`0`) en vez de 5197. No afecta al producto: como mucho, una
+  recarga de más. Verificado: 350 de 350 con `--repeat-each=10`.

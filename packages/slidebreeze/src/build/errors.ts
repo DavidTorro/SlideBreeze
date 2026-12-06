@@ -32,9 +32,11 @@ const HELP_LINE = /^\s*(?:[│|]\s*)?help:\s*(.+)$/gm;
  *       |                     ^
  */
 export function codeFrame(source: string, line: number, column: number): string {
-  const lines = source.split(/\r?\n/);
+  // The newline that ends the file does not start one more line.
+  const lines = source.replace(/\r?\n$/, "").split(/\r?\n/);
   const first = Math.max(1, line - 2);
-  const last = Math.min(lines.length, line + 1);
+  // An error can point just past the last line (a YAML file that ends too early).
+  const last = Math.max(line, Math.min(lines.length, line + 1));
   const width = String(last).length;
   const rows: string[] = [];
   for (let number = first; number <= last; number++) {

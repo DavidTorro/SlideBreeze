@@ -23,6 +23,10 @@ describe("code frames", () => {
     );
   });
 
+  it("shows the line just past the end when the error points there", () => {
+    expect(codeFrame("title: [a\n", 2, 0)).toBe(["  1 | title: [a", "> 2 |", "    | ^"].join("\n"));
+  });
+
   it("pads the line numbers to the same width", () => {
     const source = Array.from({ length: 12 }, (_, index) => `line ${index + 1}`).join("\n");
     expect(codeFrame(source, 10, 0).split("\n")).toEqual([
@@ -54,7 +58,6 @@ describe("build error messages", () => {
         "",
         "> 1 | export default <div>;",
         "    |                     ^",
-        "  2 |",
       ].join("\n"),
     );
   });

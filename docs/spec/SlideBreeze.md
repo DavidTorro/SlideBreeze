@@ -196,8 +196,9 @@ mi-presentacion/
 - Una clave desconocida es un error (atrapa erratas como `"transtion"` y sugiere la buena), salvo
   `$schema`.
 - Cada error indica el archivo, la ruta del campo y qué escribir, por ejemplo:
-  «presentation.json: `slides[1].dir` must be a folder path like "slides/02-data"». En `dev` se ve
-  en el overlay de Vite; `build` termina con error.
+  «presentation.json: `slides[1].dir` must be a folder path like "slides/02-data"». En `dev` se
+  pinta sobre el lienzo, con el mismo aspecto que los errores de una slide, y sale también en la
+  terminal; al guardar el arreglo la presentación vuelve (§14.3). `build` termina con error.
 - El esquema se define con Zod y se publica en el paquete como JSON Schema
   (`schema/presentation.schema.json`, generado desde Zod) para autocompletado en el editor. Zod solo
   se usa al construir: nunca viaja en el HTML final.
@@ -260,7 +261,8 @@ export default defineSlide<Text>(({ text }) => (
 - Las listas del YAML llegan como listas.
 - Las rutas de imagen se resuelven desde la carpeta de la slide y se incrustan en el HTML final.
   Un valor es ruta de imagen si es relativo y acaba en `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`,
-  `.avif` o `.svg`; si el archivo no existe, `dev` da error indicando archivo y clave.
+  `.avif` o `.svg`; si el archivo no existe, `dev` da error en lugar de la slide indicando archivo,
+  línea y clave, y `build` termina con error.
 - Se escribe `class`, no `className`.
 - `defineSlide` da tipado: el editor y `validate` saben qué textos existen.
   - SlideBreeze genera un archivo de tipos por slide a partir de su `text.yaml` en
@@ -273,6 +275,9 @@ export default defineSlide<Text>(({ text }) => (
     `"rootDirs": [".", ".slidebreeze/types"]`, e incluye `.slidebreeze/types`.
 - Si el diseño usa un texto que no está en el YAML, `validate` da error indicando archivo y clave;
   en `dev` el mismo error aparece en lugar de la slide.
+- Una slide que no compila (`slide.tsx` mal escrito, un `text.yaml` que no se puede leer, una imagen
+  que no existe, un `style.css` con errores) muestra en `dev` su error en lugar de la slide, con
+  `archivo:línea:columna`, el trozo de código y la pista; las demás siguen funcionando (§14.3).
 - `notes` son las notas del ponente: no se pintan en la slide.
 
 ## 9. Lienzo y escalado
@@ -523,6 +528,17 @@ Reglas:
 | `slidebreeze build`              | Genera el HTML único                                                        |
 | `slidebreeze pdf`                | Genera el PDF                                                               |
 
+- El comando lo instala el paquete `slidebreeze` (campo `bin`): en un proyecto se ejecuta con
+  `pnpm slidebreeze <comando>` o desde los scripts de su `package.json`. El proyecto no necesita
+  `vite.config.ts` ni instalar Vite o Tailwind: los trae el paquete.
+- `dev` y `build` trabajan en la carpeta actual o en la que se les pase (`slidebreeze build
+  charlas/q3`); sin `presentation.json`, el error lo dice y explica cómo crear un proyecto.
+- `--help` (general y por comando) y `--version`. Un comando desconocido da error con sugerencia
+  («Did you mean `build`?»).
+- Los errores salen como un mensaje con el archivo y qué hacer, sin traza interna, y código de
+  salida 1; el éxito, con 0.
+- La referencia de uso está en `docs/en/cli.md` y `docs/es/cli.md`.
+
 ### 14.1 `validate`
 
 Esquema del manifiesto, IDs únicos, rutas, claves de YAML frente a las usadas en el diseño, imágenes inexistentes, `vw`/`vh`, prefijos de pantalla de Tailwind, enlaces externos, selectores globales en `style.css`, números de `count` no interpretables.
@@ -536,6 +552,38 @@ Esquema del manifiesto, IDs únicos, rutas, claves de YAML frente a las usadas e
 - Los errores terminan con código de salida distinto de cero; los avisos no.
 - **Bucle de autocorrección:** el agente escribe → `validate` → `check` → lee el informe y mira las capturas → corrige → repite.
 - La primera ejecución de `check` o `pdf` descarga Chromium (~150 MB). `dev` y `build` no lo necesitan.
+
+### 14.3 `dev`
+
+- Arranca la vista previa (Vite con el plugin de SlideBreeze) e imprime su dirección. Opciones:
+  `--port` (por defecto, 5173 o el siguiente libre) y `--open`.
+- Genera los tipos de cada `text.yaml` al arrancar y al guardar (§8.3).
+- **Un único sitio donde mirar: la propia presentación.** Nunca sale el overlay de Vite.
+  - Una slide que no compila (TSX mal escrito, YAML que no se puede leer, imagen que no existe,
+    `style.css` con errores) muestra su error en lugar de esa slide: `archivo:línea:columna`, el
+    mensaje, el trozo de código y la pista. Las demás slides siguen funcionando y se puede navegar
+    entre ellas.
+  - Los errores al pintar (un texto que no está en el YAML, un `step` o un `animate` mal puestos)
+    también salen en lugar de la slide.
+  - Los errores de toda la presentación (`presentation.json`, el tema, `styles/global.css`) se
+    pintan sobre el lienzo con el mismo aspecto.
+  - Al guardar el arreglo, el error desaparece: la slide vuelve sin recargar la página; un arreglo
+    de toda la presentación la recarga.
+  - La terminal de `dev` imprime el mismo mensaje, para la IA que lo ha lanzado.
+  - Nada de esto viaja en el HTML final: con errores, `build` no genera el archivo.
+
+### 14.4 `add slide`
+
+- `slidebreeze add slide <nombre>` trabaja en la carpeta actual. `<nombre>` es el `id` de la slide
+  (reglas de §7.2); uno no válido o repetido da error y no cambia nada.
+- Crea `slides/NN-<nombre>/`, con `NN` el siguiente número de dos cifras según las carpetas que ya
+  hay, con un `slide.tsx` y un `text.yaml` base: un título que sale del YAML con
+  `defineSlide<Text>`, ningún texto escrito en el `.tsx` (§16) y `notes`. Los archivos base viajan
+  dentro del paquete.
+- La añade al final de `slides` en `presentation.json`; con `--after <id>` la coloca detrás de otra
+  slide, sin tocar las demás (§7.3). Reescribe el manifiesto con sangría de 2 espacios, el mismo
+  orden de claves y una línea por slide cuando cabe.
+- Genera sus tipos en `.slidebreeze/types/`. Con `dev` abierto, la slide nueva aparece sin reiniciar.
 
 ## 15. Exportación PDF
 
@@ -700,6 +748,13 @@ slidebreeze/
 - **Un paquete principal** (`slidebreeze`) más el de creación (`create-slidebreeze`), publicados siempre con el mismo número de versión.
 - Plantilla y demo viven en el repo: cada cambio se prueba contra ellas.
 - Los comandos de la documentación se escriben con **pnpm**. Quien use SlideBreeze puede instalarlo con cualquier gestor.
+- `src/cli/` es solo la CLI: un archivo por comando en `src/cli/commands/`, apuntado en
+  `src/cli/commands/index.ts`. Los scripts que generan archivos del propio repositorio (JSON Schema,
+  iconos, tipos del showcase) viven en `packages/slidebreeze/scripts/`; los archivos base de
+  `add slide`, en `packages/slidebreeze/templates/slide/`.
+- Hasta la publicación (fase 4), el comando corre desde el código TypeScript con el borrado de tipos
+  de Node 22.18+. Node no lo hace dentro de `node_modules`, así que funciona en el monorepo y en
+  proyectos enlazados con `link:`; el paquete compilado con tsdown llega con la publicación.
 
 ### Herramientas
 
@@ -782,10 +837,11 @@ Demo sugerida: portada editorial con entrada animada · problema con composició
 
 ### Fase 2 — Herramientas para la IA
 
-**Hito: una IA crea una presentación sola, solo con la documentación.**
+**Hito: una IA crea una presentación sola, solo con la documentación.** En curso: el comando
+`slidebreeze` con `dev` (errores sobre la propia slide), `build` y `add slide` ya existe (§14).
 
 - `pnpm create slidebreeze`, plantilla y su `AGENTS.md`.
-- `dev` con errores sobre la slide y `add slide`.
+- `dev` con errores sobre la slide y `add slide` (hecho).
 - `validate` y `check` con capturas y `--json`.
 - Build completo: imágenes, fuentes, sin internet, aviso de 25 MB.
 

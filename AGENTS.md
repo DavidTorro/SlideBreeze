@@ -20,9 +20,15 @@ relevant section before changing behavior. Key sections: §7 project format · �
   phase 1 (`presentation-schema`, `steps-navigation`, `theme-styles`, `animations`,
   `showcase-demo`). The phase 1 milestone is the five-slide demo in `examples/showcase/`, which is
   also the visual test fixture (reference screenshots in `tests/showcase.spec.ts-snapshots/`).
-- Next: phase 2 (tools for the AI: `create`, the template and its `AGENTS.md`, `dev` errors and
-  `add slide`, `validate`, `check`, the full build). See spec §23.
+- Phase 2 (tools for the AI) in progress. Done: `cli-core`, the `slidebreeze` command with `dev`
+  (compile errors shown on their own slide, whole-presentation errors over the canvas), `build`
+  and `add slide` (spec §14, user docs in `docs/en/cli.md` and `docs/es/cli.md`). Next, in
+  parallel: `full-build`, `validate` and `check`; then `create-slidebreeze`. See spec §23 and
+  `odd/tasks/`.
 - The commands below exist, except `pnpm showcase:check`, which arrives with `check` in phase 2.
+- New CLI commands go in `packages/slidebreeze/src/cli/commands/<name>.ts` and are listed in
+  `src/cli/commands/index.ts`. Repo scripts that generate files of the repository (schema, icons,
+  showcase text types) live in `packages/slidebreeze/scripts/`.
 
 ## Repo map (planned)
 
@@ -49,6 +55,9 @@ pnpm test             # Vitest
 pnpm lint             # Biome (format + lint)
 pnpm typecheck        # tsc --noEmit across packages
 pnpm build            # build all packages with tsdown
+pnpm test:visual      # Playwright on the showcase and the framework fixtures
+pnpm --filter showcase dev     # slidebreeze dev on the showcase
+pnpm --filter showcase build   # slidebreeze build: examples/showcase/output/showcase.html
 pnpm showcase:check   # run slidebreeze check on examples/showcase
 pnpm changeset        # record a user-visible change
 ```
