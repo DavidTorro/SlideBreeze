@@ -26,4 +26,6 @@ export async function expectSlideReady(page: Page): Promise<void> {
   });
   expect(ready).toEqual({ inter: true, fraunces: true, imageWidth: expect.any(Number) });
   expect(ready.imageWidth).toBeGreaterThan(0);
+  // The first slide plays its entrance when the presentation opens: wait until it is still.
+  await page.waitForFunction(() => document.getAnimations().length === 0);
 }

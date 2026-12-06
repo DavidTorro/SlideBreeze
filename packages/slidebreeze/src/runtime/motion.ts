@@ -10,8 +10,8 @@
 
 /** Default length of an animation, in ms: short and sober. */
 export const DURATION = 500;
-/** The one easing curve of the framework: a soft ease-out. */
-export const EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
+/** The one easing curve of the framework: a soft ease-out (cubic). */
+export const EASING = "cubic-bezier(0.33, 1, 0.68, 1)";
 /** Length of the short fade that replaces every animation with reduced motion (spec §18). */
 export const REDUCED_DURATION = 200;
 /** That fade: opacity only, from 0 to the element's own. */

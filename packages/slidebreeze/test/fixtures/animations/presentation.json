@@ -1,0 +1,15 @@
+{
+  "id": "animations",
+  "title": "Animations",
+  "lang": "es",
+  "theme": {
+    "colors": { "bg": "#14141F", "text": "#F1EFE8", "accent": "#5DCAA5" }
+  },
+  "transition": "fade",
+  "slides": [
+    { "id": "presets", "dir": "slides/1-presets" },
+    { "id": "steps", "dir": "slides/2-steps", "transition": "slide" },
+    { "id": "data", "dir": "slides/3-data", "transition": "zoom" },
+    { "id": "end", "dir": "slides/4-end", "transition": "none" }
+  ]
+}

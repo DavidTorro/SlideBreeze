@@ -104,7 +104,7 @@ Fuera de alcance: «morph» entre slides (después de la v0.1), PDF y `check` en
 - T6 — `count`: lectura y formato por idioma, ancho reservado, aviso si no se entiende. (S5) — c4427ab
 - T7 — `grow` y `grow-x`. (S6) — 3383fdc
 - T8 — Transiciones entre slides en ambos sentidos. (S7) — c995e4a
-- T9 — Movimiento reducido y estado final al volver atrás o abrir con dirección. (S8, S9) — pending
+- T9 — Movimiento reducido y estado final al volver atrás o abrir con dirección. (S8, S9) — 408e30a
 - T10 — Pruebas de Playwright: estados intermedios y finales, navegación rápida, limpieza y movimiento reducido. (S1–S9) — pending
 - T11 — Especificación §11 (reglas de `stagger`, claves a medida, excepción de `draw`, `grow-x`, duración de `count`, transiciones) y changeset. (S1–S9) — pending
 
@@ -124,8 +124,9 @@ Fuera de alcance: «morph» entre slides (después de la v0.1), PDF y `check` en
   - El motor usa `fill: "backwards"` y nunca deja estilos: el primer fotograma de cada preset va en
     `offset: 0` y el final es implícito (los estilos del propio diseño). Terminar o cancelar deja el
     elemento igual que el diseño, así que «estado final» = DOM sin animaciones.
-  - Curva común `cubic-bezier(0.22, 1, 0.36, 1)` y 500 ms. `pop` hace su rebote con fotogramas
-    (escala 0,6 → 1,06 → 1) para no añadir una segunda curva.
+  - Curva común `cubic-bezier(0.33, 1, 0.68, 1)` (ease-out cúbica) y 500 ms; una quíntica más
+    brusca dejaba casi todo el movimiento en el primer cuarto (revisado en las capturas de T10).
+    `pop` hace su rebote con fotogramas (escala 0,6 → 1,06 → 1) para no añadir una segunda curva.
   - Recorridos: los `fade-*` se desplazan 48 px del lienzo; `fade-left` se mueve hacia la izquierda
     (entra desde la derecha) y `fade-right` al revés. `zoom` parte de escala 0,9 y `blur` de 16 px.
   - Un elemento sin `step` dentro de un paso se anima al revelarse ese paso (antes no se ve).
@@ -162,3 +163,7 @@ Fuera de alcance: «morph» entre slides (después de la v0.1), PDF y `check` en
     (sin transición); con posición (`#/3/2`, también al recargar) aparece en su estado final, como dice
     §10.2. Un salto al paso 0 (clic en la vista general) reproduce la entrada de la slide; un salto a un
     paso mayor la muestra en su estado final. En ambos casos hay transición.
+  - Pruebas de Playwright sobre un fixture propio (`packages/slidebreeze/test/fixtures/animations`,
+    cuatro slides) abierto desde `file://`. Para ver «a mitad» se pausa cada animación con
+    `currentTime`; como la curva frena al final, las capturas se toman al 30 % del tiempo. El estado
+    final de referencia es el de la misma slide abierta con su dirección (sin animar).
