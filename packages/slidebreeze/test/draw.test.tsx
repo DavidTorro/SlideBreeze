@@ -63,8 +63,8 @@ describe("draw", () => {
         <circle cx="5" cy="5" r="2" />
       </svg>
     ));
-    expect(fake.calls.map((call) => call.element.localName)).toEqual(["path"]);
-    expect(fake.calls[0]?.keyframes).toEqual(drawFrames(100));
+    expect(fake.inSlides().map((call) => call.element.localName)).toEqual(["path"]);
+    expect(fake.inSlides()[0]?.keyframes).toEqual(drawFrames(100));
   });
 
   it("draws every stroke inside an <svg>, one after another with stagger", () => {
@@ -78,7 +78,7 @@ describe("draw", () => {
         <rect width="4" height="4" />
       </svg>
     ));
-    expect(fake.calls.map((call) => [call.element.localName, call.options.delay])).toEqual([
+    expect(fake.inSlides().map((call) => [call.element.localName, call.options.delay])).toEqual([
       ["line", 0],
       ["polyline", 200],
       ["rect", 400],
@@ -101,7 +101,7 @@ describe("draw", () => {
         <ellipse rx="1" ry="1" />
       </svg>
     ));
-    expect(fake.calls.map((call) => call.options.delay)).toEqual([0, 0]);
+    expect(fake.inSlides().map((call) => call.options.delay)).toEqual([0, 0]);
   });
 
   it("uses pathLength when the stroke declares it, and skips strokes it cannot measure", () => {

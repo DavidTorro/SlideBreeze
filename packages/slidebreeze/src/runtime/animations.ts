@@ -10,6 +10,7 @@ import { createMotion, type Motion } from "./motion.ts";
 import type { NavigationEvent, Navigator } from "./navigator.ts";
 import { planSlide, type Target } from "./plan.ts";
 import { setRevealed } from "./steps.ts";
+import { playTransition, type Transition } from "./transitions.ts";
 
 export interface Animations {
   readonly motion: Motion;
@@ -24,6 +25,8 @@ export interface Animations {
 export interface AnimationOptions {
   /** Warn in the console about values that cannot be animated, such as a `count` (in `dev`). */
   readonly dev?: boolean;
+  /** The transition into each slide (its own, or the presentation's). `fade` when missing. */
+  readonly transitions?: readonly Transition[];
 }
 
 export function startAnimations(
@@ -59,9 +62,15 @@ export function startAnimations(
     if (event.type === "step") {
       // Hiding a step is instant.
       if (event.revealed) play(event.slide, event.number);
-    } else if (event.direction === "forward") {
-      play(event.slide, 0);
+      return;
     }
+    const left = event.from.slide;
+    playTransition(motion, deck.slides[left] as HTMLElement, event.container, {
+      transition: options.transitions?.[event.slide] ?? "fade",
+      forward: event.direction === "backward" ? false : event.slide > left,
+      stillLeft: () => deck.current !== left,
+    });
+    if (event.direction === "forward") play(event.slide, 0);
   };
   const off = navigator.on(onEvent);
 

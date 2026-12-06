@@ -68,11 +68,15 @@ describe("custom animations", () => {
     const navigator = createNavigator(deck);
     startAnimations(deck, navigator);
     navigator.next();
-    expect(fake.calls[1]?.keyframes).toEqual([
+    expect(fake.inSlides()[1]?.keyframes).toEqual([
       { offset: 0, opacity: 0, transform: "translate(10px, 0px)" },
     ]);
-    expect(fake.calls[1]?.options).toMatchObject({ duration: 800, delay: 100, easing: "linear" });
-    expect(fake.calls[0]?.options.easing).toBe(EASING);
+    expect(fake.inSlides()[1]?.options).toMatchObject({
+      duration: 800,
+      delay: 100,
+      easing: "linear",
+    });
+    expect(fake.inSlides()[0]?.options.easing).toBe(EASING);
   });
 
   it("refuses keys that are not cheap to animate, in the editor and when rendered", () => {

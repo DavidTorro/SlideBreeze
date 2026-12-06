@@ -92,7 +92,7 @@ describe("count on a slide", () => {
   it("counts for longer than the other animations, over a copy that keeps the final width", () => {
     const { navigator, p } = enter("+12.500");
     navigator.next();
-    expect(fake.calls[0]?.options.duration).toBe(COUNT_DURATION);
+    expect(fake.inSlides()[0]?.options.duration).toBe(COUNT_DURATION);
     expect(COUNT_DURATION).toBeGreaterThan(DURATION);
     const [ghost, live] = [...(p.firstElementChild?.children ?? [])] as HTMLElement[];
     expect(ghost?.textContent).toBe("+12.500");
@@ -104,7 +104,7 @@ describe("count on a slide", () => {
     const { navigator, p } = enter("+12.500");
     const original = p.firstChild;
     navigator.next();
-    const clock = fake.calls[0];
+    const clock = fake.inSlides()[0];
     if (clock) clock.progress = 0.5;
     await new Promise((resolve) => requestAnimationFrame(resolve));
     await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -125,7 +125,7 @@ describe("count on a slide", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const { navigator, p } = enter("lots");
     navigator.next();
-    expect(fake.calls).toHaveLength(0);
+    expect(fake.inSlides()).toHaveLength(0);
     expect(p.textContent).toBe("lots");
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('cannot read "lots"'));
   });

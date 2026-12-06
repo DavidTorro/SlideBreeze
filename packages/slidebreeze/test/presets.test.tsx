@@ -34,7 +34,7 @@ function deckOf(slides: DeckSlide[]) {
   return { deck, navigator, animations };
 }
 
-const animated = () => fake.calls.map((call) => call.element.textContent);
+const animated = () => fake.inSlides().map((call) => call.element.textContent);
 
 describe("the basic catalogue", () => {
   it("has the eight presets of the spec", () => {
@@ -106,12 +106,12 @@ describe("animate says how, step says when", () => {
     const { navigator } = deckOf(slides());
     navigator.next();
     expect(animated()).toEqual(["Zoom inside", "inside"]);
-    expect(fake.calls[0]?.keyframes).toEqual(PRESET_FRAMES.zoom);
+    expect(fake.inSlides()[0]?.keyframes).toEqual(PRESET_FRAMES.zoom);
     navigator.next();
     expect(animated()).toEqual(["Zoom inside", "inside", "Plain step"]);
-    expect(fake.calls[2]?.keyframes).toEqual(PRESET_FRAMES.fade);
+    expect(fake.inSlides()[2]?.keyframes).toEqual(PRESET_FRAMES.fade);
     navigator.previous();
-    expect(fake.calls).toHaveLength(3);
+    expect(fake.inSlides()).toHaveLength(3);
   });
 
   it("plays the elements without a step when the slide is entered going forward", () => {
@@ -120,15 +120,15 @@ describe("animate says how, step says when", () => {
     navigator.next();
     navigator.next();
     expect(animated().at(-1)).toBe("B");
-    expect(fake.calls.at(-1)?.keyframes).toEqual(PRESET_FRAMES.pop);
+    expect(fake.inSlides().at(-1)?.keyframes).toEqual(PRESET_FRAMES.pop);
   });
 
   it("animates nothing when going back to a slide: it appears complete", () => {
     const { navigator } = deckOf(slides());
     navigator.go({ slide: 1, step: 0 });
-    const before = fake.calls.length;
+    const before = fake.inSlides().length;
     navigator.previous();
-    expect(fake.calls).toHaveLength(before);
+    expect(fake.inSlides()).toHaveLength(before);
   });
 
   it("starts each animation in the same task that reveals it, so it never flashes", () => {
@@ -137,8 +137,8 @@ describe("animate says how, step says when", () => {
     const step = deck.slides[0]?.querySelector<HTMLElement>("[data-step='1']");
     // Revealed and already animating from its first frame, before the browser can paint.
     expect(step?.style.visibility).toBe("");
-    expect(fake.calls[0]?.element).toBe(step);
-    expect(fake.calls[0]?.options.fill).toBe("backwards");
+    expect(fake.inSlides()[0]?.element).toBe(step);
+    expect(fake.inSlides()[0]?.options.fill).toBe("backwards");
   });
 });
 

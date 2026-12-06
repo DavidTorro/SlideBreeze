@@ -136,6 +136,6 @@ describe("stagger", () => {
     const navigator = createNavigator(deck);
     startAnimations(deck, navigator);
     navigator.next();
-    expect(fake.calls.map((call) => call.options.delay)).toEqual([0, 80, 160]);
+    expect(fake.inSlides().map((call) => call.options.delay)).toEqual([0, 80, 160]);
   });
 });

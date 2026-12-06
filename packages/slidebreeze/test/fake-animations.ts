@@ -17,6 +17,8 @@ export interface FakeAnimation {
 
 export interface FakeAnimations {
   readonly calls: FakeAnimation[];
+  /** The calls on elements inside slides, leaving out the transitions of the slides themselves. */
+  readonly inSlides: () => FakeAnimation[];
   /** The calls still running. */
   readonly running: () => FakeAnimation[];
   /** Ends every running animation on its own, as time passing would. */
@@ -61,6 +63,7 @@ export function installFakeAnimations(): FakeAnimations {
   const running = () => calls.filter((call) => call.playState === "running");
   return {
     calls,
+    inSlides: () => calls.filter((call) => !call.element.hasAttribute("data-slide")),
     running,
     endAll: () => {
       for (const call of running()) call.finish();

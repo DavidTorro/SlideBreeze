@@ -102,7 +102,7 @@ Fuera de alcance: «morph» entre slides (después de la v0.1), PDF y `check` en
 - T4 — Animaciones a medida: tipos, traducción a fotogramas y errores. (S3) — f670d5f
 - T5 — `draw` en trazos y en `<svg>`, con `stagger`. (S4) — a9a25d6
 - T6 — `count`: lectura y formato por idioma, ancho reservado, aviso si no se entiende. (S5) — c4427ab
-- T7 — `grow` y `grow-x`. (S6) — pending
+- T7 — `grow` y `grow-x`. (S6) — 3383fdc
 - T8 — Transiciones entre slides en ambos sentidos. (S7) — pending
 - T9 — Movimiento reducido y estado final al volver atrás o abrir con dirección. (S8, S9) — pending
 - T10 — Pruebas de Playwright: estados intermedios y finales, navegación rápida, limpieza y movimiento reducido. (S1–S9) — pending
@@ -149,3 +149,9 @@ Fuera de alcance: «morph» entre slides (después de la v0.1), PDF y `check` en
     limpieza la tratan como a las demás. Solo `dev` avisa en la consola (`dev: true` en el reproductor).
   - `grow` y `grow-x` fijan el pivote (`transform-origin`) en sus fotogramas sin animarlo: abajo en
     el centro para `grow` y a la izquierda en el centro para `grow-x`. No llevan fundido.
+  - Transiciones: duran 500 ms como el resto. `fade` es un fundido cruzado (la que sale se apaga
+    mientras entra la otra); `slide` desplaza el ancho entero del lienzo; `zoom` entra desde escala
+    0,92 y sale hacia 1,08. La slide que entra se dibuja encima (`z-index` mientras dura) y la que sale
+    queda `inert` y conserva su último fotograma hasta ocultarse, para no reaparecer un instante. En
+    un salto (vista general o dirección editada), `slide` va hacia delante si la slide de destino está
+    después. El reproductor recibe la transición de cada slide ya resuelta (`transitions`).

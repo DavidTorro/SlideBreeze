@@ -21,6 +21,8 @@ export interface PlayOptions {
   readonly duration?: number;
   readonly delay?: number;
   readonly easing?: string;
+  /** `"backwards"` by default; `"forwards"` keeps the last frame until the animation is cancelled. */
+  readonly fill?: "backwards" | "forwards";
   /** Runs once when the animation ends: on its own, finished early or cancelled. */
   readonly onEnd?: () => void;
 }
@@ -66,7 +68,7 @@ export function createMotion(win: Window): Motion {
         duration: options.duration ?? DURATION,
         delay: options.delay ?? 0,
         easing: options.easing ?? EASING,
-        fill: "backwards",
+        fill: options.fill === "forwards" ? "both" : "backwards",
       });
       const entry: Entry = { animation, group: options.group, onEnd: options.onEnd };
       entries.add(entry);

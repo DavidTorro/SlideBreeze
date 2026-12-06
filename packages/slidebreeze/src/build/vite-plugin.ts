@@ -67,6 +67,7 @@ export function entryCode(
   const deckOptions = JSON.stringify({ lang: presentation.lang });
   const playerOptions = JSON.stringify({
     progress: presentation.progress,
+    transitions: presentation.slides.map((slide) => slide.transition ?? presentation.transition),
     ...(hot ? { dev: true } : {}),
   });
   return `import ${JSON.stringify(STYLES_URL)};

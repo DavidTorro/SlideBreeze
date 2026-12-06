@@ -70,7 +70,7 @@ describe("grow", () => {
     const navigator = createNavigator(deck);
     startAnimations(deck, navigator);
     navigator.next();
-    expect(fake.calls.map((call) => [call.keyframes, call.options.delay])).toEqual([
+    expect(fake.inSlides().map((call) => [call.keyframes, call.options.delay])).toEqual([
       [GROW_FRAMES.grow, 0],
       [GROW_FRAMES.grow, 100],
     ]);
