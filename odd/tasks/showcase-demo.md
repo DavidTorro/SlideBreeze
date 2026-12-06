@@ -72,8 +72,8 @@ Fuera de alcance: `check` y `pnpm showcase:check` (fase 2), PDF de la demo (fase
 - T4 — Slide 3 `data`: métricas con `count` y gráfico con `grow` y `draw`. (S1–S4) — d9a7589
 - T5 — Slide 4 `demo`: diagrama o escena visual con `draw`, `stagger` y pasos. (S1–S4) — 6f9244d
 - T6 — Slide 5 `closing`: cierre con la transición más cuidada y una animación a medida. (S1–S4) — 809eb65
-- T7 — Pruebas: capturas de referencia por slide y paso, recorrido completo sin conexión, vista general, movimiento reducido y `dev` frente al HTML. (S5, S6) — pending
-- T8 — Revisión visual del mantenedor, tabla de cobertura, peso del HTML, `AGENTS.md` y §23 al día, y changeset. (S3, S4, S7) — pending
+- T7 — Pruebas: capturas de referencia por slide y paso, recorrido completo sin conexión, vista general, movimiento reducido y `dev` frente al HTML. (S5, S6) — 66e1e3f
+- T8 — Revisión visual del mantenedor, tabla de cobertura, peso del HTML, `AGENTS.md` y §23 al día, y changeset. (S3, S4, S7) — commit «Close phase 1 with the five-slide demo»
 
 ## Log
 
@@ -84,3 +84,78 @@ Fuera de alcance: `check` y `pnpm showcase:check` (fase 2), PDF de la demo (fase
   de la aprobación del usuario: demo en inglés sobre el propio SlideBreeze, IDs y carpetas de S1, una
   transición distinta en cada cambio de slide y capturas de referencia guardadas en el repositorio.
 - L2 — 2026-12-05 · «Sí, apruebo». El usuario aprueba el documento con todas las propuestas de L1.
+- L3 — 2026-12-06 · Decisiones de implementación dentro del alcance (sesión de implementación, rama
+  desde `main` en `154a6ed`):
+  - Historia y textos: «Slides that _breathe_.» (portada) · «Great talks, _tired_ slides.» (tres
+    dolores y «There has to be a lighter way.») · «Every move runs on _one clock_.» (12 presets,
+    4 transiciones, 500 ms; barras de duraciones reales del motor y la curva
+    `cubic-bezier(0.33, 1, 0.68, 1)` frente a la lineal) · «From a folder to _one file_.» (carpeta →
+    `slidebreeze build` → `showcase.html` → portátil, proyector, email) · «Make your next talk
+    _breathe_.» Todas las cifras son hechos del propio motor (§11), no datos inventados.
+  - Secciones: Opening · Why · The engine (data y demo) · Closing. Transiciones: `none` hacia
+    `problem` (corte seco para el problema), `slide` hacia `data`, `fade` (la de por defecto) hacia
+    `demo` y `zoom` hacia `closing`.
+  - Tema: se añaden `surface` (`#1D1D2C`, paneles) y `warm` (`#E8A86B`, segundo acento, el tono
+    cálido de `hero.jpg`); las bandas no cambian porque `bg` es el mismo. En los títulos, la cursiva
+    del YAML se pinta en el color de acento y sin cursiva (pieza `.display` de
+    `styles/global.css`), así que no hace falta Fraunces en cursiva. Se añade `Inter-600.woff2` a
+    `assets/fonts/` (copia del subconjunto `latin` que incluye el paquete, OFL) para las etiquetas;
+    no se descarga nada.
+  - Iconos que dependen de la posición (un icono por dolor, por archivo o por destino) se eligen en
+    `slide.tsx` por índice; el texto sigue en `text.yaml`. Las alturas de las barras salen de los
+    números del YAML (`ms`).
+  - En la slide `demo`, cajas y conectores comparten un marco fijo de 1600×560 px, así que las
+    flechas siempre caen en su sitio. Cada paso tiene su propio `<svg>` con `draw`, porque un
+    elemento solo tiene un `step`. En `data`, los ejes de la curva van en un `<svg>` estático y solo
+    las dos curvas se dibujan.
+  - Pruebas: un Vitest (`packages/slidebreeze/test/showcase.test.ts`) comprueba el manifiesto
+    (orden, carpetas, secciones, las cuatro transiciones una vez cada una y `zoom` al cierre,
+    barra de progreso) y que ningún `slide.tsx` tenga texto literal (texto JSX, cadenas como hijos y
+    `alt`/`title`/`aria-label`/`placeholder`/`label` escritos a mano), leyendo el código con
+    `parseAst` de Vite. Las pruebas visuales que miraban «la» slide de la fase 0 apuntan ahora a
+    `[data-slide="intro"]`, y la de «sin barra de progreso» usa el fixture de estilos.
+  - Capturas de referencia: 13 (cada slide en cada paso), a 1280×720 para que pesen poco (1,4 MB en
+    total), con el sufijo del sistema (`-darwin`). El umbral por píxel baja a 0,02 (el 0,2 por
+    defecto dejaba pasar un acento de brillo parecido, `#5DA5CA`); con él, cambiar el acento hace
+    fallar las 13 comparaciones y deshacerlo las vuelve a pasar (S5, comprobado a mano).
+  - Recorrido completo (`tests/showcase.spec.ts`): desde `file://` con la red bloqueada, → pasa por
+    las 13 posiciones, no pasa del final, y ← vuelve al principio; sin errores ni avisos en la consola
+    y sin más petición que el documento. Vista general con las cuatro secciones. Con movimiento
+    reducido, el recorrido entero solo anima `opacity` en 200 ms. `dev` y el HTML final coinciden en
+    las cinco slides con todos sus pasos (`tests/dev-vs-html.spec.ts`).
+  - Peso del HTML final (`output/showcase.html`): **207,4 KB** (212.372 bytes): fuentes 88 KB,
+    imagen 64 KB, código 106 KB (runtime y slides), el resto CSS y marcado.
+  - Cobertura del motor (S3), comprobada contra el código de las slides:
+
+    | Pieza                                   | Dónde                                                                                                      |
+    | --------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+    | Varios elementos en el mismo paso       | `problem` paso 3 (tercer dolor + frase final); `demo` pasos 1–3 (conector + caja)                          |
+    | `fade`                                  | `problem` (etiqueta), `data` (etiquetas de las métricas), `closing` (pie)                                  |
+    | `fade-up`                               | `intro` (título, subtítulo, puntos), `problem` (frase final), `demo` (carpeta)                             |
+    | `fade-down`                             | `intro` (etiqueta), `data` y `demo` (etiqueta y título)                                                    |
+    | `fade-left`                             | `problem` (dolores), `demo` (destinos)                                                                     |
+    | `fade-right`                            | `problem` (título y entradilla), `demo` (archivos)                                                         |
+    | `zoom`                                  | `demo` (caja del HTML), `closing` (brillo de fondo)                                                        |
+    | `blur`                                  | `intro` (imagen)                                                                                           |
+    | `pop`                                   | `demo` (caja del build), `closing` (etiquetas)                                                             |
+    | `stagger`                               | `intro` (anidado), `data` (barras, curvas), `demo` (archivos, conectores, destinos), `closing` (etiquetas) |
+    | Animación a medida                      | `closing` (título: `y`, `scale`, `blur`, 1.200 ms; subtítulo con `delay`)                                  |
+    | `draw` en `<svg>` con `stagger`         | `data` (curva frente a lineal), `demo` (conectores de cada paso)                                           |
+    | `count`                                 | `data` (`"12"`, `"4"`, `"500 ms"`)                                                                         |
+    | `grow`                                  | `data` (barras de duraciones)                                                                              |
+    | `none` · `slide` · `fade` · `zoom`      | hacia `problem` · `data` · `demo` · `closing`                                                              |
+    | Colores y fuentes del tema con Tailwind | todas (`bg-bg`, `bg-surface`, `text-accent`, `text-warm`, `text-muted`, `font-heading`…)                   |
+    | `style.css` aislado                     | `closing` (`.glow` con los colores del tema y `.chip`)                                                     |
+    | `styles/global.css`                     | `.display` y `.eyebrow`, en las cinco slides                                                               |
+    | Icono de Lucide                         | `intro` y `closing` (`Wind`), `problem` (tres), `demo` (nueve)                                             |
+    | Imagen                                  | `intro` (`images/hero.jpg`)                                                                                |
+    | Barra de progreso                       | `presentation.json` (`"progress": true`)                                                                   |
+
+  - Especificación: §23 dice que la fase 1 está terminada y que la siguiente es la fase 2;
+    `AGENTS.md` («Current state») igual. `docs/en` y `docs/es` siguen siendo índices de guías
+    planificadas, así que no cambian.
+- L4 — 2026-12-06 · «Sí, apruebo». El mantenedor revisa las 13 capturas finales y diez fotogramas a
+  mitad de animación (entrada de la portada, las cuatro transiciones, `count`, `grow`, `draw`, la
+  animación a medida y la vista general) y da el visto bueno visual (S4).
+- L5 — 2026-12-06 · «Sí, funciona». El mantenedor abre `output/showcase.html` con doble clic y
+  recorre la demo con → y ← (S7).

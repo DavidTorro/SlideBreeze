@@ -3,7 +3,7 @@
 > **Framework open source para crear presentaciones web visuales, animadas y portables con ayuda de agentes de IA.**
 >
 > **Dominio:** [slidebreeze.com](https://slidebreeze.com) (adquirido por el fundador).
-> **Estado:** especificación — todavía sin implementación.
+> **Estado:** fases 0 y 1 implementadas (motor completo y demo de 5 slides); la siguiente es la fase 2.
 > **Versión del documento:** 0.2 · 5 de diciembre de 2026.
 
 ---
@@ -761,7 +761,7 @@ El desarrollo con agentes sigue **ODD (Organic Driven Development)**: el proceso
 
 ### Fase 0 — Prueba de concepto
 
-**Hito: una slide real que se abre con doble clic.**
+**Hito: una slide real que se abre con doble clic.** Terminada.
 
 - Runtime JSX → DOM, `defineSlide` y `text` desde YAML.
 - Lienzo 1920×1080, escalado y bandas.
@@ -770,7 +770,8 @@ El desarrollo con agentes sigue **ODD (Organic Driven Development)**: el proceso
 
 ### Fase 1 — Motor completo
 
-**Hito: la demo de 5 slides.**
+**Hito: la demo de 5 slides.** Terminada: la demo vive en `examples/showcase/` y es también la
+prueba visual del framework (§20). La siguiente es la fase 2.
 
 - `presentation.json` con Zod, varias slides y secciones.
 - Pasos, controles, dirección con posición y vista general.

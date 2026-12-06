@@ -16,11 +16,13 @@ relevant section before changing behavior. Key sections: §7 project format · �
 
 ## Current state
 
-- Done (Preparation A): specification v0.2, this file, `CLAUDE.md`, and the phase 0 feature docs
-  in `odd/tasks/`: `jsx-runtime` → `canvas-scaling` → `single-html-min` (in that order).
-- No code yet. Next: Preparation B (open-source repo files and tooling), then phase 0 following
-  those feature docs. See spec §23.
-- Commands below describe the planned setup; they exist once Preparation B lands.
+- Done: Preparation A and B, phase 0 (`jsx-runtime`, `canvas-scaling`, `single-html-min`) and
+  phase 1 (`presentation-schema`, `steps-navigation`, `theme-styles`, `animations`,
+  `showcase-demo`). The phase 1 milestone is the five-slide demo in `examples/showcase/`, which is
+  also the visual test fixture (reference screenshots in `tests/showcase.spec.ts-snapshots/`).
+- Next: phase 2 (tools for the AI: `create`, the template and its `AGENTS.md`, `dev` errors and
+  `add slide`, `validate`, `check`, the full build). See spec §23.
+- The commands below exist, except `pnpm showcase:check`, which arrives with `check` in phase 2.
 
 ## Repo map (planned)
 
