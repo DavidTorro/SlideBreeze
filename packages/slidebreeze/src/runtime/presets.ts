@@ -17,7 +17,7 @@ export const BASIC_PRESETS = [
 ] as const;
 
 /** The presets for data (spec §11.2): they move more than transform, opacity and filter. */
-export const SPECIAL_PRESETS = ["draw", "count"] as const;
+export const SPECIAL_PRESETS = ["draw", "count", "grow", "grow-x"] as const;
 
 export const PRESETS: readonly string[] = [...BASIC_PRESETS, ...SPECIAL_PRESETS];
 
@@ -42,6 +42,22 @@ export const PRESET_FRAMES: Readonly<Record<BasicPreset, Keyframe[]>> = {
   pop: [
     { offset: 0, opacity: 0, transform: "scale(0.6)" },
     { offset: 0.6, opacity: 1, transform: "scale(1.06)" },
+  ],
+};
+
+/**
+ * Bars that grow from their base with `transform: scale` (spec §11.2): `grow` upwards from the
+ * bottom, `grow-x` rightwards from the left. The pivot stays put during the animation; it is not
+ * animated. Since text inside would be squashed too, bars should hold no text.
+ */
+export const GROW_FRAMES: Readonly<Record<"grow" | "grow-x", Keyframe[]>> = {
+  grow: [
+    { offset: 0, transform: "scaleY(0)", transformOrigin: "50% 100%" },
+    { offset: 1, transformOrigin: "50% 100%" },
+  ],
+  "grow-x": [
+    { offset: 0, transform: "scaleX(0)", transformOrigin: "0% 50%" },
+    { offset: 1, transformOrigin: "0% 50%" },
   ],
 };
 

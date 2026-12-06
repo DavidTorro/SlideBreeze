@@ -4,7 +4,7 @@ import { customFrames } from "./custom.ts";
 import { playDraw } from "./draw.ts";
 import type { Motion } from "./motion.ts";
 import { readStagger, type Target } from "./plan.ts";
-import { PRESET_FRAMES } from "./presets.ts";
+import { GROW_FRAMES, PRESET_FRAMES } from "./presets.ts";
 
 export interface EffectContext {
   /** The presentation's language, for `count`. */
@@ -36,6 +36,10 @@ export function playTarget(
   }
   if (animation.preset === "count") {
     playCount(motion, element, { group, delay, ...context });
+    return;
+  }
+  if (animation.preset === "grow" || animation.preset === "grow-x") {
+    motion.play(element, GROW_FRAMES[animation.preset], { group, delay });
     return;
   }
   motion.play(element, PRESET_FRAMES[animation.preset], { group, delay });
