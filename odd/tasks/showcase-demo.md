@@ -70,7 +70,7 @@ Fuera de alcance: `check` y `pnpm showcase:check` (fase 2), PDF de la demo (fase
 - T2 — Slide 1 `intro`: portada editorial con entrada animada (rehace la de la fase 0). (S1–S4) — dff42b2
 - T3 — Slide 2 `problem`: composición asimétrica con pasos. (S1–S4) — baaeabd
 - T4 — Slide 3 `data`: métricas con `count` y gráfico con `grow` y `draw`. (S1–S4) — d9a7589
-- T5 — Slide 4 `demo`: diagrama o escena visual con `draw`, `stagger` y pasos. (S1–S4) — pending
+- T5 — Slide 4 `demo`: diagrama o escena visual con `draw`, `stagger` y pasos. (S1–S4) — 6f9244d
 - T6 — Slide 5 `closing`: cierre con la transición más cuidada y una animación a medida. (S1–S4) — pending
 - T7 — Pruebas: capturas de referencia por slide y paso, recorrido completo sin conexión, vista general, movimiento reducido y `dev` frente al HTML. (S5, S6) — pending
 - T8 — Revisión visual del mantenedor, tabla de cobertura, peso del HTML, `AGENTS.md` y §23 al día, y changeset. (S3, S4, S7) — pending

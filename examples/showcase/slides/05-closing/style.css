@@ -1,0 +1,20 @@
+/* The cover's glow again, drawn in CSS from the theme colors: the deck ends where it began. */
+.glow {
+  background:
+    radial-gradient(
+      34% 50% at 16% 24%,
+      color-mix(in oklab, var(--color-accent) 30%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      28% 40% at 86% 18%,
+      color-mix(in oklab, var(--color-warm) 26%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(40% 56% at 80% 92%, rgb(108 92 214 / 0.32), transparent 72%);
+}
+
+.chip {
+  border: 2px solid color-mix(in oklab, var(--color-text) 18%, transparent);
+  background: color-mix(in oklab, var(--color-surface) 70%, transparent);
+}
