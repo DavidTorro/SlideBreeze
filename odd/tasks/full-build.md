@@ -123,3 +123,14 @@ Fuera de alcance: los avisos de `validate` sobre enlaces externos y recursos rem
   un enlace no cambie de slide (S4); las rutas `.mp4` y `.webm` en `text.yaml` y los umbrales de 30 s
   o 5 MB del aviso de vídeo (S6).
 - L3 — 2026-12-06 · «Sí, apruebo». El usuario aprueba el documento con todas las propuestas de L2.
+- L4 — 2026-12-06 · T1, decisiones de implementación. `sharp` (Apache-2.0) solo al construir; su
+  binario de libvips llega como paquete aparte con licencia LGPL-3.0, enlazado de forma dinámica, y
+  nunca acaba en el HTML. El formato se mira en el contenido, no en la extensión (el `hero.jpg` del
+  fixture `deck` es un GIF de 1×1 y ahora llega como WebP). Las fuentes sin pérdida (PNG, GIF fijo)
+  pasan a WebP sin pérdida; las fotos (JPEG, WebP, AVIF), a WebP con calidad 85. Se queda el
+  original si pesa menos; si hay que reducirla, compite con el mismo formato codificado otra vez. La
+  orientación EXIF se aplica al codificar. La caché (`.slidebreeze/cache/images/<sha256>.<ext>`)
+  usa como clave el contenido y la receta (3840 px, calidad), así que cambiar la receta no reutiliza
+  resultados viejos. Las imágenes de `url()` en `style.css` y en `styles/global.css` las incrusta
+  SlideBreeze al construir (las de `global.css` parten de `styles/`), con la misma optimización; un
+  `import` con consulta (`?url`, `?raw`) se deja a Vite.

@@ -33,7 +33,8 @@ describe("single HTML build", () => {
   });
 
   it("inlines the slide image as a data URI", () => {
-    expect(result.html).toContain("data:image/jpeg;base64,");
+    // The fixture image is a tiny GIF: WebP weighs less (spec §13, step 4).
+    expect(result.html).toContain("data:image/webp;base64,");
     expect(result.html).not.toContain("hero.jpg");
   });
 

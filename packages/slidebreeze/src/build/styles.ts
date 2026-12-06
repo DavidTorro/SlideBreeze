@@ -71,10 +71,10 @@ function themeCss(presentation: Pick<Presentation, "theme">): string {
  * through Tailwind with the rest, so it may use `@apply` and `@utility`, and it is kept inside the
  * canvas like a slide's `style.css` is kept inside its slide.
  */
-function globalCss(root: string): string[] {
+function globalCss(root: string, source?: string): string[] {
   const path = resolve(root, GLOBAL_STYLE_FILE);
-  if (!existsSync(path)) return [];
-  const css = scopeCss(readFileSync(path, "utf8"), {
+  if (source === undefined && !existsSync(path)) return [];
+  const css = scopeCss(source ?? readFileSync(path, "utf8"), {
     file: GLOBAL_STYLE_FILE,
     prefix: "[data-slidebreeze-canvas]",
     inside: "the slides",
@@ -90,10 +90,13 @@ function globalCss(root: string): string[] {
  * slides use.
  *
  * @param root Absolute path of the presentation root.
+ * @param global The text of `styles/global.css` to use instead of reading it (the build passes it
+ *   with its images inlined).
  */
 export function stylesCss(
   root: string,
   presentation: Pick<Presentation, "slides" | "theme">,
+  global?: string,
 ): string {
   const sources = presentation.slides.map(
     (slide) => `@source ${cssPath(`${resolve(root, slideDir(slide.dir))}/${SLIDE_CODE}`)};`,
@@ -107,7 +110,7 @@ export function stylesCss(
     ...DEVICE_VARIANTS_OFF,
     themeCss(presentation),
     ...BASE,
-    ...globalCss(root),
+    ...globalCss(root, global),
     "",
   ].join("\n");
 }

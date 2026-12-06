@@ -5,6 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import type { Plugin, ResolvedConfig } from "vite";
 import { ProjectFileError } from "../schema/errors.ts";
 import type { Presentation } from "../schema/presentation.ts";
+import { buildAssets, inlineCssImages } from "./build-assets.ts";
 import {
   devEntryBody,
   devErrorHandler,
@@ -123,7 +124,7 @@ ${start(`[\n${sources.join("\n")}\n]`)}
  * stylesheet of the slides, and serves the presentation in `dev` without an `index.html` file.
  */
 export default function slidebreeze(): Plugin[] {
-  return [core(), slideStyles(), ...tailwindcss()];
+  return [core(), slideStyles(), buildAssets(), ...tailwindcss()];
 }
 
 /** The slide whose folder holds this `style.css`, if the file belongs to one. */
@@ -140,19 +141,26 @@ function slideOfStyle(root: string, file: string): { id: string; dir: string } |
  */
 function slideStyles(): Plugin {
   let root: string;
+  let building = false;
   return {
     name: "slidebreeze:slide-styles",
     enforce: "pre",
     configResolved(resolved) {
       root = resolved.root;
+      building = resolved.command === "build";
     },
-    transform(code, id) {
+    async transform(code, id) {
       const file = resolve(id.split("?")[0] ?? id);
       if (!file.endsWith(SLIDE_STYLE_FILE)) return undefined;
       try {
         const slide = slideOfStyle(root, file);
         if (!slide) return undefined;
-        const css = scopeSlideCss(code, { id: slide.id, file: `${slide.dir}/${SLIDE_STYLE_FILE}` });
+        // The final HTML carries its images optimized; dev serves the original files.
+        const source = building ? await inlineCssImages(code, resolve(file, ".."), root) : code;
+        const css = scopeSlideCss(source, {
+          id: slide.id,
+          file: `${slide.dir}/${SLIDE_STYLE_FILE}`,
+        });
         return { code: css, map: null };
       } catch (error) {
         this.error((error as Error).message);
@@ -313,12 +321,24 @@ function core(): Plugin {
       return undefined;
     },
 
-    load(id) {
+    async load(id) {
       if (id === ERROR_SCREEN_ID) return ERROR_SCREEN_CODE;
       if (id !== ENTRY_ID && id !== STYLES_ID) return undefined;
       try {
         const presentation = loadPresentation(config.root);
-        if (id === STYLES_ID) return stylesCss(config.root, presentation);
+        if (id === STYLES_ID) {
+          if (config.command !== "build") return stylesCss(config.root, presentation);
+          // The final HTML carries the images of styles/global.css optimized.
+          const globalPath = resolve(config.root, GLOBAL_STYLE_FILE);
+          const global = existsSync(globalPath)
+            ? await inlineCssImages(
+                readFileSync(globalPath, "utf8"),
+                resolve(globalPath, ".."),
+                config.root,
+              )
+            : undefined;
+          return stylesCss(config.root, presentation, global);
+        }
         const styled = presentation.slides.map((slide) =>
           existsSync(resolve(config.root, slideDir(slide.dir), SLIDE_STYLE_FILE)),
         );
