@@ -87,7 +87,7 @@ de sintaxis, para seguir en torno a 1 s), todo lo que necesita un navegador (`ch
 ## Tasks
 
 - T1 — Comando `validate` con `--slide`, informe en texto y `--json`, códigos de salida. (S1, S2) — 7eb8c23
-- T2 — Manifiesto, carpetas y CSS aislado con los mensajes de `dev`. (S3, S7) — pending
+- T2 — Manifiesto, carpetas y CSS aislado con los mensajes de `dev`. (S3, S7) — a192ffd
 - T3 — Claves del YAML frente al diseño, YAML ilegible y texto escrito en `slide.tsx`. (S4) — pending
 - T4 — Rutas que no existen y números de `count`. (S5, S9) — pending
 - T5 — `vw`/`vh`, variantes de Tailwind y colores repetidos. (S6) — pending
@@ -124,3 +124,18 @@ de sintaxis, para seguir en torno a 1 s), todo lo que necesita un navegador (`ch
   Los errores de CSS se llaman `css-scope` (`html`, `body`, `:root`), `css-theme` y `css-syntax`;
   como en `dev`, cada archivo da su primer error. Con `--slide`, el informe solo lleva esa slide y
   `presentation.json` (ni `styles/global.css` ni las demás slides).
+- L5 — 2026-12-06 · T3, decisiones de implementación. `slide.tsx` se lee con el analizador de Vite
+  y se siguen los nombres desde el `text` de `defineSlide` (en línea o por nombre): cadenas
+  `text.a.b` y `text["a"]`, desestructuración y los elementos de una lista recorrida con `.map`,
+  `.filter`… con una función escrita ahí (`text.cards.map((card) => card.title)`). Así una clave
+  que falta en un solo elemento también es un error (`cards[1].title`), igual que en `dev`, donde
+  leer una clave que no existe falla siempre. El mensaje es el de `dev` («Missing text `x` in …»).
+  Un valor usado entero (pasado a un componente, `text[key]`) cuenta como si usara todo lo que
+  tiene debajo, así que no da avisos de claves sin usar. Las claves sin usar de los elementos de
+  una lista dan un solo aviso, en el primero. Si no se encuentra `defineSlide`, no se revisan las
+  claves. Los errores de sintaxis del código se llaman `syntax` (cualquier `.tsx`, `.ts`, `.jsx` o
+  `.js` de la carpeta, como lee Tailwind) y los del YAML, `yaml-syntax`. El detector de texto
+  escrito en el código pasa de la prueba del showcase a `src/validate/literal-text.ts` y revisa
+  todos los archivos de código de la carpeta. `parseYaml`, `IMAGE_PATH` y `NOT_LOCAL` de
+  `yaml-module.ts` pasan a exportarse. T3 son tres commits: 3838ebc (leer YAML y código), 2dbcaa1
+  (texto escrito en el código) y el de las claves.

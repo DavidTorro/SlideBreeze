@@ -63,6 +63,69 @@ describe("slidebreeze validate (validate.md S1, S2)", () => {
     });
   });
 
+  it("reports an error and a warning with every field, in text and JSON", () => {
+    const root = project();
+    writeFileSync(
+      join(root, "slides/01-intro/text.yaml"),
+      "title: Hello\nphoto: images/hero.jpg\nextra: Unused\n",
+    );
+    writeFileSync(
+      join(root, "slides/01-intro/slide.tsx"),
+      readFileSync(join(root, "slides/01-intro/slide.tsx"), "utf8").replace(
+        "{text.title}",
+        "{text.title}{text.subtitle}",
+      ),
+    );
+    const text = runBin(["validate"], { cwd: root });
+    expect(text.status).toBe(1);
+    expect(text.stdout).toContain("error slides/01-intro/slide.tsx:6:39 [missing-key]");
+    expect(text.stdout).toContain("warning slides/01-intro/text.yaml:3:8 [unused-key]");
+    expect(text.stdout).toContain("1 error, 1 warning.");
+
+    const json = runBin(["validate", "--json"], { cwd: root });
+    expect(json.status).toBe(1);
+    expect(JSON.parse(json.stdout)).toEqual({
+      ok: false,
+      errors: 1,
+      warnings: 1,
+      issues: [
+        {
+          severity: "error",
+          rule: "missing-key",
+          file: "slides/01-intro/slide.tsx",
+          line: 6,
+          column: 39,
+          key: "subtitle",
+          slide: "intro",
+          message: "Missing text `subtitle` in slides/01-intro/text.yaml.",
+          hint: "Add it to the YAML or remove it from slide.tsx.",
+        },
+        {
+          severity: "warning",
+          rule: "unused-key",
+          file: "slides/01-intro/text.yaml",
+          line: 3,
+          column: 8,
+          key: "extra",
+          slide: "intro",
+          message: "`extra` is in slides/01-intro/text.yaml but slide.tsx does not use it.",
+          hint: "Use it in the design or remove it from the YAML (`notes` is the place for speaker notes).",
+        },
+      ],
+    });
+  });
+
+  it("exits with 0 when there are only warnings", () => {
+    const root = project();
+    writeFileSync(
+      join(root, "slides/01-intro/text.yaml"),
+      "title: Hello\nphoto: images/hero.jpg\nextra: Unused\n",
+    );
+    const result = runBin(["validate"], { cwd: root });
+    expect(result.stdout).toContain("0 errors, 1 warning.");
+    expect(result.status).toBe(0);
+  });
+
   it("rejects an unknown --slide id with a suggestion", () => {
     const root = project();
     const result = runBin(["validate", "--slide", "intor"], { cwd: root });

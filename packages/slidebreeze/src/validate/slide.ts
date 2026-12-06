@@ -4,6 +4,7 @@ import { type ParsedYaml, parseYaml, TextYamlError } from "../build/yaml-module.
 import type { ReportIssue } from "../cli/report.ts";
 import { CODE_EXTENSIONS, type CodeFile, parseCode } from "./code.ts";
 import type { SlideRef } from "./manifest.ts";
+import { type TextUsage, textUsage } from "./text-usage.ts";
 
 /** A slide folder read once for every rule. */
 export interface LoadedSlide {
@@ -14,6 +15,8 @@ export interface LoadedSlide {
   readonly yaml: ParsedYaml | undefined;
   /** Every code file of the folder that parses: `slide.tsx` and any helper next to it. */
   readonly code: readonly CodeFile[];
+  /** The texts `slide.tsx` reads; undefined when it does not parse or has no `defineSlide`. */
+  readonly usage: TextUsage | undefined;
   /** `slide.tsx`, when it parses. */
   readonly main: CodeFile | undefined;
   /** Syntax errors of the YAML and the code. */
@@ -60,5 +63,6 @@ export function loadSlide(root: string, ref: SlideRef): LoadedSlide {
     else code.push(parsed.code);
   }
   const main = code.find((each) => each.file === `${ref.dir}/slide.tsx`);
-  return { ref, yamlFile, yaml, code, main, issues };
+  const usage = main === undefined ? undefined : textUsage(main.ast);
+  return { ref, yamlFile, yaml, code, usage, main, issues };
 }

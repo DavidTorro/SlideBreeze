@@ -5,6 +5,7 @@ import { checkGlobalCss, checkSlideCss } from "./css.ts";
 import { checkLiteralText } from "./literal-text.ts";
 import { checkManifest } from "./manifest.ts";
 import { loadSlide } from "./slide.ts";
+import { checkTextKeys } from "./text-keys.ts";
 
 /**
  * `slidebreeze validate` (spec §14.1): the static review of a presentation. It reads the files and
@@ -49,6 +50,7 @@ export function validateProject(root: string, options: ValidateOptions = {}): Re
     const slide = loadSlide(root, ref);
     issues.push(...slide.issues);
     issues.push(...checkSlideCss(root, ref));
+    issues.push(...checkTextKeys(slide));
     for (const code of slide.code) issues.push(...checkLiteralText(code, ref.id, slide.yamlFile));
   }
   issues.push(...checkGlobalCss(root));
