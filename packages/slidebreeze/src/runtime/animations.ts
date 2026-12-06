@@ -3,8 +3,10 @@
  * drops animations through the engine.
  */
 import type { Deck } from "./deck.ts";
+import { playTarget } from "./effects.ts";
 import { createMotion, type Motion } from "./motion.ts";
 import type { NavigationEvent, Navigator } from "./navigator.ts";
+import { planSlide, type Target } from "./plan.ts";
 import { setRevealed } from "./steps.ts";
 
 export interface Animations {
@@ -21,10 +23,30 @@ export function startAnimations(deck: Deck, navigator: Navigator): Animations {
   const win = deck.slides[0]?.ownerDocument.defaultView ?? window;
   const motion = createMotion(win);
 
-  const onEvent = (_event: NavigationEvent): void => {
+  // Read lazily, and again after a slide is rendered again.
+  const plans: (Target[] | undefined)[] = [];
+  const planOf = (slide: number): Target[] => {
+    plans[slide] ??= planSlide(deck.slides[slide] as HTMLElement);
+    return plans[slide];
+  };
+  /** Plays what starts with `trigger` (0 = entering the slide, n = revealing step n). */
+  const play = (slide: number, trigger: number): void => {
+    const container = deck.slides[slide] as HTMLElement;
+    for (const target of planOf(slide)) {
+      if (target.trigger === trigger) playTarget(motion, target, container);
+    }
+  };
+
+  const onEvent = (event: NavigationEvent): void => {
     // Fast navigation: whatever is still moving jumps to its end before anything new starts, so
     // animations never pile up. A slide that is left keeps nothing running.
     motion.finish();
+    if (event.type === "step") {
+      // Hiding a step is instant.
+      if (event.revealed) play(event.slide, event.number);
+    } else if (event.direction === "forward") {
+      play(event.slide, 0);
+    }
   };
   const off = navigator.on(onEvent);
 
@@ -34,6 +56,7 @@ export function startAnimations(deck: Deck, navigator: Navigator): Animations {
     refresh(slide) {
       const container = deck.slides[slide];
       if (container) motion.cancel(container);
+      plans[slide] = undefined;
     },
     destroy() {
       off();

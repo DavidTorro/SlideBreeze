@@ -1,5 +1,6 @@
 import { type Child, isVNode, type VNode } from "./jsx-runtime.ts";
 import { isStepNumber } from "./navigation.ts";
+import { checkPresetName } from "./presets.ts";
 import { isRichText, type RichNode } from "./rich-text.ts";
 
 const HTML_NS = "http://www.w3.org/1999/xhtml";
@@ -15,7 +16,7 @@ export class StepError extends Error {
   }
 }
 
-/** Slide attributes kept as `data-*`: the runtime reads them back (steps, later animations). */
+/** Slide attributes kept as `data-*`: the runtime reads them back (steps and animations). */
 const DATA_PROPS = new Set(["step", "animate", "stagger"]);
 
 /** Turns a JSX tree into DOM nodes inside a fragment. */
@@ -68,6 +69,7 @@ function setProp(element: Element, name: string, value: unknown): void {
   }
   if (value === null || value === undefined || value === false) return;
   if (name === "step" && !isStepNumber(value)) throw new StepError(value, element.localName);
+  if (name === "animate" && typeof value === "string") checkPresetName(value, element.localName);
 
   if (name.startsWith("on") && typeof value === "function") {
     element.addEventListener(name.slice(2).toLowerCase(), value as EventListener);

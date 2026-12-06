@@ -96,7 +96,7 @@ Fuera de alcance: «morph» entre slides (después de la v0.1), PDF y `check` en
 
 ## Tasks
 
-- T1 — Motor sobre WAAPI: curva y duración comunes, terminar al navegar, limpieza al salir de la slide, estado final. (S8) — pending
+- T1 — Motor sobre WAAPI: curva y duración comunes, terminar al navegar, limpieza al salir de la slide, estado final. (S8) — 0ae8d80
 - T2 — Catálogo básico, error por nombre desconocido, entrada con la slide o con el paso, `fade` por defecto en los pasos, sin parpadeo. (S1) — pending
 - T3 — `stagger`, incluido `animate` del padre aplicado a los hijos. (S2) — pending
 - T4 — Animaciones a medida: tipos, traducción a fotogramas y errores. (S3) — pending
@@ -120,3 +120,12 @@ Fuera de alcance: «morph» entre slides (después de la v0.1), PDF y `check` en
   1.200 ms para `count`, el preset nuevo `grow-x`, la transición de la slide de llegada y el fundido de
   200 ms con movimiento reducido.
 - L2 — 2026-12-05 · «Sí, apruebo». El usuario aprueba el documento con todas las propuestas de L1.
+- L3 — 2026-12-06 · Decisiones de implementación dentro del alcance (sesión de implementación):
+  - El motor usa `fill: "backwards"` y nunca deja estilos: el primer fotograma de cada preset va en
+    `offset: 0` y el final es implícito (los estilos del propio diseño). Terminar o cancelar deja el
+    elemento igual que el diseño, así que «estado final» = DOM sin animaciones.
+  - Curva común `cubic-bezier(0.22, 1, 0.36, 1)` y 500 ms. `pop` hace su rebote con fotogramas
+    (escala 0,6 → 1,06 → 1) para no añadir una segunda curva.
+  - Recorridos: los `fade-*` se desplazan 48 px del lienzo; `fade-left` se mueve hacia la izquierda
+    (entra desde la derecha) y `fade-right` al revés. `zoom` parte de escala 0,9 y `blur` de 16 px.
+  - Un elemento sin `step` dentro de un paso se anima al revelarse ese paso (antes no se ve).

@@ -7,6 +7,7 @@
  * created in the SVG namespace. There is no React, no virtual-DOM diffing and no re-rendering.
  */
 
+import type { PresetName } from "./presets.ts";
 import type { RichText } from "./rich-text.ts";
 
 const VNODE = Symbol.for("slidebreeze.vnode");
@@ -66,9 +67,9 @@ export interface IntrinsicProps extends EventProps {
   style?: string | Record<string, string | number>;
   /** Step that reveals this element: a whole number above 0 (spec §10.1). */
   step?: number;
-  /** Animation preset (behaviour arrives in phase 1). */
-  animate?: string;
-  /** Delay in ms between animated children (behaviour arrives in phase 1). */
+  /** How the element appears (spec §11.1): a preset such as `"fade-up"`. `step` says when. */
+  animate?: PresetName;
+  /** Delay in ms between direct children that appear together (spec §11.1). */
   stagger?: number;
   children?: Child;
   [attribute: string]: unknown;

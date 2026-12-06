@@ -72,6 +72,8 @@ export function createMotion(win: Window): Motion {
       entries.add(entry);
       animation.addEventListener("finish", () => end(entry));
       animation.addEventListener("cancel", () => end(entry));
+      // Cancelling rejects `finished`; nobody waits on it, so keep that from surfacing as an error.
+      animation.finished?.catch(() => {});
       return animation;
     },
     finish(group) {

@@ -51,7 +51,8 @@ describe("startAnimations: the engine follows the navigation", () => {
     animations.motion.play(h1, [{ opacity: 0, offset: 0 }], { group: deck.slides[0] as Element });
     navigator.next();
     expect(fake.calls[0]?.playState).toBe("finished");
-    expect(animations.motion.running).toBe(0);
+    // Only the step that was just revealed is moving.
+    expect(fake.running().map((call) => call.element.textContent)).toEqual(["a1"]);
     animations.destroy();
   });
 
