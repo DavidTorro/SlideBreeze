@@ -41,6 +41,21 @@ describe("slidebreeze dev", () => {
     expect(existsSync(join(root, ".slidebreeze/types/slides/01-intro/text.d.yaml.ts"))).toBe(true);
   });
 
+  it("shows a slide added with add slide, without a restart", async () => {
+    expect(runBin(["add", "slide", "extra"], { cwd: root }).status).toBe(0);
+    await expect
+      .poll(
+        async () =>
+          (await (await fetch(new URL("/@slidebreeze/entry", dev.url))).text()).includes(
+            "/slides/02-extra/slide.tsx",
+          ),
+        { timeout: 10_000 },
+      )
+      .toBe(true);
+    const page = await (await fetch(dev.url)).text();
+    expect(page).toContain('src="/@slidebreeze/entry"');
+  });
+
   it("refuses a port that is not a number", () => {
     const result = runBin(["dev", "--port", "abc"], { cwd: root });
     expect(result.status).toBe(1);

@@ -12,6 +12,8 @@ export type Transition = (typeof TRANSITIONS)[number];
 
 /** Presentation and slide ids: they name files and folders, so only safe characters. */
 const ID = /^[A-Za-z0-9][\w-]*$/;
+/** Whether a value can be the id of a presentation or a slide (spec §7.2). */
+export const isValidId = (value: string): boolean => ID.test(value);
 /** Keys of `theme.colors` and `theme.fonts`: they become CSS variable and class names. */
 const SIMPLE_NAME = /^[A-Za-z][\w-]*$/;
 /** Font family names end up inside CSS strings, so they are kept to plain characters. */

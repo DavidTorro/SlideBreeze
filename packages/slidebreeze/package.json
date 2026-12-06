@@ -20,7 +20,8 @@
   "files": [
     "src",
     "schema",
-    "fonts"
+    "fonts",
+    "templates"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",

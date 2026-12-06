@@ -101,7 +101,7 @@ con tsdown y publicarlo (fase 4).
 - T2 — `slidebreeze build` sobre `buildHtml`; el showcase lo usa; `build.ts` fuera y los demás scripts a `scripts/`. (S2, S6) — c63cc87
 - T3 — `slidebreeze dev` sin `vite.config.ts`; las pruebas de Playwright del showcase lo arrancan. (S3) — bdbc9aa
 - T4 — Errores de compilación sobre la slide afectada, con línea y trozo de código, que se van sin recargar. (S4) — d3c39ac
-- T5 — Errores de toda la presentación sobre el lienzo, sin overlay de Vite. (S4) — pending
+- T5 — Errores de toda la presentación sobre el lienzo, sin overlay de Vite. (S4) — 95a6e52
 - T6 — `slidebreeze add slide <nombre>` con `--after`, archivos base dentro del paquete y tipos. (S5) — pending
 - T7 — Prueba con un proyecto enlazado fuera del repo, `docs/en` y `docs/es`, especificación, `AGENTS.md` y changeset. (S7, S8) — pending
 
@@ -165,3 +165,14 @@ con tsdown y publicarlo (fase 4).
   escribe con `console.error`: se mantiene, porque así los errores al pintar también llegan a la
   terminal, pero los errores que `dev` ya imprimió no se escriben otra vez en la consola, y el
   aviso «text types not updated» calla cuando el error es del manifiesto o del YAML.
+- L8 — 2026-12-06 · T6, decisiones de implementación. cac solo reconoce comandos de una palabra,
+  así que el comando se declara como `add <kind> <name>` (la ayuda muestra
+  `add slide <name> [--after <id>]`) y cualquier otro `<kind>` es un error que propone
+  `add slide`. Trabaja en la carpeta actual. Antes de escribir nada comprueba el id (reglas de
+  §7.2), que no esté repetido, `--after` (con sugerencia si es una errata) y que el manifiesto
+  entero sea válido; después escribe la carpeta y, al final, `presentation.json`, para que un `dev`
+  abierto nunca vea una slide sin carpeta. El título inicial sale del id (`next-steps` → «Next
+  steps»). Los archivos base están en `packages/slidebreeze/templates/slide/` (añadido a `files`).
+  El manifiesto se reescribe con 2 espacios y el mismo orden de claves; los objetos de valores
+  simples que caben en 100 columnas quedan en una línea, como se escriben las slides a mano: el
+  `presentation.json` del showcase se reescribe idéntico.
