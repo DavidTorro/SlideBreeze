@@ -1,3 +1,4 @@
+import { checkCustomAnimation } from "./custom.ts";
 import { type Child, isVNode, type VNode } from "./jsx-runtime.ts";
 import { isStepNumber } from "./navigation.ts";
 import { AnimateError, checkPresetName } from "./presets.ts";
@@ -69,7 +70,15 @@ function setProp(element: Element, name: string, value: unknown): void {
   }
   if (value === null || value === undefined || value === false) return;
   if (name === "step" && !isStepNumber(value)) throw new StepError(value, element.localName);
-  if (name === "animate" && typeof value === "string") checkPresetName(value, element.localName);
+  if (name === "animate") {
+    if (typeof value === "object" && !isRichText(value)) {
+      // A custom animation travels in the DOM as JSON, so copies of the slide keep it.
+      const custom = checkCustomAnimation(value, element.localName);
+      element.setAttribute("data-animate", JSON.stringify(custom));
+      return;
+    }
+    checkPresetName(String(value), element.localName);
+  }
   if (name === "stagger" && !(typeof value === "number" && Number.isFinite(value) && value >= 0)) {
     throw new AnimateError(
       `\`stagger={${String(value)}}\` on <${element.localName}> must be a delay in ms of 0 or more, like stagger={80}.`,

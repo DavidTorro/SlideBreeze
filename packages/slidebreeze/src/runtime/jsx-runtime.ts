@@ -7,6 +7,7 @@
  * created in the SVG namespace. There is no React, no virtual-DOM diffing and no re-rendering.
  */
 
+import type { CustomAnimation } from "./custom.ts";
 import type { PresetName } from "./presets.ts";
 import type { RichText } from "./rich-text.ts";
 
@@ -67,8 +68,11 @@ export interface IntrinsicProps extends EventProps {
   style?: string | Record<string, string | number>;
   /** Step that reveals this element: a whole number above 0 (spec §10.1). */
   step?: number;
-  /** How the element appears (spec §11.1): a preset such as `"fade-up"`. `step` says when. */
-  animate?: PresetName;
+  /**
+   * How the element appears (spec §11.1): a preset such as `"fade-up"`, or a custom animation like
+   * `{{ from: { opacity: 0, rotate: -8, scale: 1.2 }, duration: 800 }}`. `step` says when.
+   */
+  animate?: PresetName | CustomAnimation;
   /** Delay in ms between direct children that appear together (spec §11.1). */
   stagger?: number;
   children?: Child;

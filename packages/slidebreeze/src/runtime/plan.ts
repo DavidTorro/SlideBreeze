@@ -2,12 +2,13 @@
  * What animates in a slide, and when (spec §11.1). Read once from the rendered DOM: `data-animate`,
  * `data-step` and `data-stagger`.
  */
+import type { CustomAnimation } from "./custom.ts";
 import { isPresetName, type PresetName } from "./presets.ts";
 
-/** How an element appears. */
-export interface AnimationSpec {
-  readonly preset: PresetName;
-}
+/** How an element appears: a named preset or a custom animation. */
+export type AnimationSpec =
+  | { readonly preset: PresetName; readonly custom?: undefined }
+  | { readonly preset?: undefined; readonly custom: CustomAnimation };
 
 export interface Target {
   readonly element: Element;
@@ -25,6 +26,8 @@ export const STEP_ANIMATION: AnimationSpec = { preset: "fade" };
 export function readAnimation(element: Element): AnimationSpec | undefined {
   const value = element.getAttribute("data-animate");
   if (value === null) return undefined;
+  // Custom animations are checked when rendered and kept as JSON.
+  if (value.startsWith("{")) return { custom: JSON.parse(value) as CustomAnimation };
   return isPresetName(value) ? { preset: value } : undefined;
 }
 

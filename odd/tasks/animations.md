@@ -98,7 +98,7 @@ Fuera de alcance: «morph» entre slides (después de la v0.1), PDF y `check` en
 
 - T1 — Motor sobre WAAPI: curva y duración comunes, terminar al navegar, limpieza al salir de la slide, estado final. (S8) — 0ae8d80
 - T2 — Catálogo básico, error por nombre desconocido, entrada con la slide o con el paso, `fade` por defecto en los pasos, sin parpadeo. (S1) — cec34ba
-- T3 — `stagger`, incluido `animate` del padre aplicado a los hijos. (S2) — pending
+- T3 — `stagger`, incluido `animate` del padre aplicado a los hijos. (S2) — c9a8f2a
 - T4 — Animaciones a medida: tipos, traducción a fotogramas y errores. (S3) — pending
 - T5 — `draw` en trazos y en `<svg>`, con `stagger`. (S4) — pending
 - T6 — `count`: lectura y formato por idioma, ancho reservado, aviso si no se entiende. (S5) — pending
@@ -133,3 +133,7 @@ Fuera de alcance: «morph» entre slides (después de la v0.1), PDF y `check` en
     la secuencia del de fuera. Los hijos que no se animan no cuentan. Un elemento con `animate` y
     `stagger` pero sin hijos elemento se anima él mismo. Un `stagger` que no es un número de 0 o más
     es un error en lugar de la slide, como `step`.
+  - Animaciones a medida: el objeto viaja en el DOM como JSON en `data-animate` (las copias de la
+    slide lo conservan). La transformación se compone en el orden `translate`, `scale`, `rotate`. Su
+    `delay` se suma al retraso de `stagger`. Una opción desconocida, un `from` sin números o una
+    `easing` que el navegador no entiende también son errores en lugar de la slide.
