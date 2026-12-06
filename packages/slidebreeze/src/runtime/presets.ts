@@ -16,15 +16,20 @@ export const BASIC_PRESETS = [
   "pop",
 ] as const;
 
-export const PRESETS: readonly string[] = [...BASIC_PRESETS];
+/** The presets for data (spec §11.2): they move more than transform, opacity and filter. */
+export const SPECIAL_PRESETS = ["draw"] as const;
 
-export type PresetName = (typeof BASIC_PRESETS)[number];
+export const PRESETS: readonly string[] = [...BASIC_PRESETS, ...SPECIAL_PRESETS];
+
+export type BasicPreset = (typeof BASIC_PRESETS)[number];
+export type SpecialPreset = (typeof SPECIAL_PRESETS)[number];
+export type PresetName = BasicPreset | SpecialPreset;
 
 /** How far the `fade-*` presets travel, in canvas pixels. */
 export const DISTANCE = 48;
 
 /** The frames of a basic preset. The final frame is implicit: the element's own styles. */
-export const PRESET_FRAMES: Readonly<Record<PresetName, Keyframe[]>> = {
+export const PRESET_FRAMES: Readonly<Record<BasicPreset, Keyframe[]>> = {
   fade: [{ offset: 0, opacity: 0 }],
   "fade-up": [{ offset: 0, opacity: 0, transform: `translateY(${DISTANCE}px)` }],
   "fade-down": [{ offset: 0, opacity: 0, transform: `translateY(${-DISTANCE}px)` }],
@@ -41,6 +46,9 @@ export const PRESET_FRAMES: Readonly<Record<PresetName, Keyframe[]>> = {
 };
 
 export const isPresetName = (value: string): value is PresetName => PRESETS.includes(value);
+
+export const isSpecialPreset = (value: string): value is SpecialPreset =>
+  (SPECIAL_PRESETS as readonly string[]).includes(value);
 
 /** The closest preset to a name that does not exist, if it is close enough to be a typo. */
 export function suggestPreset(name: string): string | undefined {

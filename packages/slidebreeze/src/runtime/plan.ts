@@ -60,13 +60,15 @@ export function planSlide(container: Element): Target[] {
   const targets: Target[] = [];
   const visit = (parent: Element, base: number): void => {
     const stagger = readStagger(parent);
+    const parentAnimation = parent === container ? undefined : readAnimation(parent);
+    // `draw` on a group of strokes draws them itself, `stagger` included (spec §11.2).
     const inherited =
-      stagger !== undefined && parent !== container ? readAnimation(parent) : undefined;
+      stagger !== undefined && parentAnimation?.preset !== "draw" ? parentAnimation : undefined;
     // Position of each child among the staggered ones that start with the same trigger.
     const counters = new Map<number, number>();
     for (const child of parent.children) {
       const own = readAnimation(child);
-      const forChildren = own !== undefined && passesAnimation(child);
+      const forChildren = own !== undefined && own.preset !== "draw" && passesAnimation(child);
       const animation =
         own ?? inherited ?? (child.hasAttribute("data-step") ? STEP_ANIMATION : undefined);
       const trigger = triggerOf(child, container);
