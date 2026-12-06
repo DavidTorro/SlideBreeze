@@ -171,3 +171,5 @@ Fuera de alcance: «morph» entre slides (después de la v0.1), PDF y `check` en
     dirección reproduce la entrada; §7.2 enlaza `lang` con §11.2; §26 recoge `grow-x`, `stagger` en
     los hijos y la excepción de `draw`. `docs/en` y `docs/es` siguen siendo índices de guías
     planificadas (como en las features anteriores), así que no cambian.
+- L4 — 2026-12-06 · «Sí, que anime la primera slide». El usuario confirma que abrir la presentación
+  sin dirección reproduce la entrada de la primera slide (L3, §11.3).
