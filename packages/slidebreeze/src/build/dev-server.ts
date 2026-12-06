@@ -6,6 +6,8 @@ export interface DevServerOptions {
   readonly port?: number;
   /** Opens the presentation in the browser once the server listens. */
   readonly open?: boolean;
+  /** Vite's own messages; `silent` when another command (`check`) reports the problems itself. */
+  readonly logLevel?: "info" | "silent";
 }
 
 /**
@@ -22,6 +24,7 @@ export async function startDevServer(
     root,
     configFile: false,
     plugins: [slidebreeze()],
+    ...(options.logLevel === undefined ? {} : { logLevel: options.logLevel }),
     server: {
       ...(options.port === undefined ? {} : { port: options.port }),
       ...(options.open ? { open: true } : {}),
