@@ -1,5 +1,13 @@
 // @vitest-environment node
-import { cpSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -109,5 +117,28 @@ describe("dev with a broken presentation.json", () => {
       writeFileSync(style, original);
       changed();
     }
+  });
+
+  it("regenerates the stylesheet when styles/global.css appears, changes or breaks", async () => {
+    const global = join(root, "styles", "global.css");
+    mkdirSync(join(root, "styles"), { recursive: true });
+    const write = (css: string): void => {
+      writeFileSync(global, css);
+      server.watcher.emit("add", global);
+    };
+    try {
+      write(".badge { @apply px-2; }\n");
+      const first = await server.transformRequest("/@slidebreeze/styles.css");
+      expect(first?.code).toContain("[data-slidebreeze-canvas] .badge {");
+      write("@theme { --color-x: red; }\n");
+      await expect(server.transformRequest("/@slidebreeze/styles.css")).rejects.toThrow(
+        "styles/global.css:1:1: @theme is not allowed here",
+      );
+    } finally {
+      rmSync(join(root, "styles"), { recursive: true, force: true });
+      server.watcher.emit("unlink", global);
+    }
+    const last = await server.transformRequest("/@slidebreeze/styles.css");
+    expect(last?.code).not.toContain(".badge");
   });
 });

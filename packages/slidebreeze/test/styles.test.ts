@@ -1,5 +1,8 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
 import { stylesCss } from "../src/build/styles.ts";
 import type { Theme } from "../src/schema/presentation.ts";
 
@@ -49,6 +52,49 @@ describe("presentation stylesheet", () => {
   it("refuses a color that would break out of the stylesheet", () => {
     expect(() => css({ colors: { accent: "red; } body { color: red" } })).toThrow(
       "`theme.colors.accent` is not a CSS color",
+    );
+  });
+});
+
+describe("styles/global.css", () => {
+  let root: string | undefined;
+  afterEach(() => {
+    if (root) rmSync(root, { recursive: true, force: true });
+    root = undefined;
+  });
+
+  /** The stylesheet of a project whose styles/global.css holds `global`. */
+  const withGlobal = (global: string): string => {
+    root = mkdtempSync(join(tmpdir(), "slidebreeze-global-"));
+    mkdirSync(join(root, "styles"));
+    writeFileSync(join(root, "styles", "global.css"), global);
+    return stylesCss(root, { slides });
+  };
+
+  it("goes through Tailwind, applied inside the canvas", () => {
+    const result = withGlobal(
+      ".badge { @apply px-2 rounded-full; }\n" +
+        "@layer components { .chip { @apply px-1; } }\n" +
+        "@utility tag { padding: 4px; }",
+    );
+    expect(result).toContain("[data-slidebreeze-canvas] .badge { @apply px-2 rounded-full; }");
+    expect(result).toContain("@layer components { [data-slidebreeze-canvas] .chip {");
+    expect(result).toContain("@utility tag { padding: 4px; }");
+    // After Tailwind's own imports, so @apply and @utility know the whole theme.
+    expect(result.indexOf("[data-slidebreeze-canvas] .badge")).toBeGreaterThan(
+      result.indexOf("utilities.css"),
+    );
+  });
+
+  it("refuses rules for html, body or :root, with the file and line", () => {
+    expect(() => withGlobal(".a { color: red; }\n:root { --x: 1; }")).toThrow(
+      'styles/global.css:2:1: ":root" reaches outside the slides.',
+    );
+  });
+
+  it("refuses @theme: the theme lives in presentation.json", () => {
+    expect(() => withGlobal(".a { color: red; }\n@theme { --color-x: red; }")).toThrow(
+      'styles/global.css:2:1: @theme is not allowed here: put theme values in the "theme" of presentation.json (spec §12).',
     );
   });
 });

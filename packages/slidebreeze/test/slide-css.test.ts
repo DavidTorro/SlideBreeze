@@ -50,6 +50,12 @@ describe("a slide's style.css", () => {
     );
   });
 
+  it("refuses @theme: the theme lives in presentation.json", () => {
+    expect(() => scope("@theme { --color-x: red; }")).toThrow(
+      `${file}:1:1: @theme is not allowed here`,
+    );
+  });
+
   it("allows classes that are only named like those elements", () => {
     expect(scope(".body, .html, #root { color: red; }")).toContain(`${SLIDE} .body`);
   });

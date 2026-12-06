@@ -93,3 +93,15 @@ test.describe("style.css of a slide", () => {
     });
   });
 });
+
+test.describe("styles/global.css", () => {
+  test("a .badge made with @apply works in two slides", async ({ page }) => {
+    await open(page);
+    for (const name of ["badge-a", "badge-b"]) {
+      expect(await measure(page, name)).toMatchObject({
+        padding: "16px",
+        background: "rgb(0, 0, 0)",
+      });
+    }
+  });
+});

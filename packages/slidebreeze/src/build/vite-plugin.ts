@@ -7,7 +7,7 @@ import { findFontFaces, fontDevUrl, themeFontCss, themeFonts } from "./fonts.ts"
 import { pageHtml } from "./html.ts";
 import { loadPresentation, SLIDE_FILES, slideDir, stageTheme } from "./project.ts";
 import { SLIDE_STYLE_FILE, scopeSlideCss } from "./slide-css.ts";
-import { stylesCss } from "./styles.ts";
+import { GLOBAL_STYLE_FILE, stylesCss } from "./styles.ts";
 import { writeTextTypes } from "./text-types.ts";
 import { yamlToModule } from "./yaml-module.ts";
 
@@ -165,7 +165,8 @@ function core(): Plugin {
 
     configureServer(server) {
       const manifestPath = resolve(config.root, "presentation.json");
-      server.watcher.add(manifestPath);
+      const globalStylePath = resolve(config.root, GLOBAL_STYLE_FILE);
+      server.watcher.add([manifestPath, globalStylePath]);
       /** The entry is generated from presentation.json: drop the cached one and reload the page. */
       const reloadEntry = (): void => {
         const graph = server.environments.client.moduleGraph;
@@ -179,6 +180,11 @@ function core(): Plugin {
         const file = resolve(path);
         if (file === manifestPath) {
           updateTypes();
+          reloadEntry();
+          return;
+        }
+        // The stylesheet inlines styles/global.css: generate it again.
+        if (file === globalStylePath) {
           reloadEntry();
           return;
         }

@@ -1,0 +1,4 @@
+/* Shared by every slide, through Tailwind (spec §12). */
+.badge {
+  @apply p-2 bg-black;
+}

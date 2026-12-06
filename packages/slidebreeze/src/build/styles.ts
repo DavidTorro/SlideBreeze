@@ -1,7 +1,12 @@
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import type { Presentation } from "../schema/presentation.ts";
 import { slideDir, stageTheme } from "./project.ts";
+import { scopeCss } from "./slide-css.ts";
+
+/** The optional stylesheet shared by every slide, relative to the project root (spec §7.1, §12). */
+export const GLOBAL_STYLE_FILE = "styles/global.css";
 
 /** Folder of the `tailwindcss` package this one depends on, so users never install it. */
 const TAILWIND_DIR = dirname(createRequire(import.meta.url).resolve("tailwindcss/package.json"));
@@ -61,8 +66,24 @@ function themeCss(presentation: Pick<Presentation, "theme">): string {
 }
 
 /**
+ * `styles/global.css`, if the project has one (spec §12): shared pieces for every slide. It goes
+ * through Tailwind with the rest, so it may use `@apply` and `@utility`, and it is kept inside the
+ * canvas like a slide's `style.css` is kept inside its slide.
+ */
+function globalCss(root: string): string[] {
+  const path = resolve(root, GLOBAL_STYLE_FILE);
+  if (!existsSync(path)) return [];
+  const css = scopeCss(readFileSync(path, "utf8"), {
+    file: GLOBAL_STYLE_FILE,
+    prefix: "[data-slidebreeze-canvas]",
+    inside: "the slides",
+  });
+  return [`/* ${GLOBAL_STYLE_FILE} */`, css];
+}
+
+/**
  * The presentation's Tailwind stylesheet (spec §12): Tailwind's theme, reset and utilities, the
- * presentation theme and a minimal base, with the classes read only from the code of every slide folder in
+ * presentation theme, a minimal base and `styles/global.css`, with the classes read only from the code of every slide folder in
  * `presentation.json`. Automatic source detection is off, so classes from other files (the YAML
  * texts, `node_modules`, the output) never add CSS, and Tailwind only generates the classes the
  * slides use.
@@ -85,6 +106,7 @@ export function stylesCss(
     ...DEVICE_VARIANTS_OFF,
     themeCss(presentation),
     ...BASE,
+    ...globalCss(root),
     "",
   ].join("\n");
 }

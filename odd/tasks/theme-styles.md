@@ -95,7 +95,7 @@ fuentes de Google Fonts y recorte de fuentes (fase 2), estilos de impresión (fa
 - T3 — Escala ×2, variantes de pantalla y `dark:` desactivadas; medidas en Playwright. (S3, S4) — commit «Double Tailwind's scale and turn off device variants»
 - T4 — Base mínima: reinicio, fuente y color del lienzo, tamaños de `h1`–`h3` y texto. (S5) — commit «Add Tailwind's reset and base sizes for titles and text»
 - T5 — `style.css` aislado por slide: prefijo, `@keyframes`, error por `html`/`body`/`:root`. (S6) — commit «Scope each slide's style.css to its own slide»
-- T6 — `styles/global.css` procesado con Tailwind, dentro del lienzo, con sus restricciones. (S7) — pending
+- T6 — `styles/global.css` procesado con Tailwind, dentro del lienzo, con sus restricciones. (S7) — commit «Process styles/global.css with Tailwind inside the canvas»
 - T7 — Inter incluida en el paquete con su licencia, como fuente por defecto. (S8) — pending
 - T8 — `slidebreeze/icons` con Lucide: importación por nombre, solo los usados, accesibilidad. (S9) — pending
 - T9 — Especificación §12, §12.1, §17 y §26 (fuente, escala e iconos pasan a «Decidido») y changeset. (S1–S9) — pending
@@ -157,3 +157,11 @@ fuentes de Google Fonts y recorte de fuentes (fase 2), estilos de impresión (fa
   sus clases por la capa, no solo por especificidad: se documentará en §12 (T9). Pendiente fuera de
   alcance: un `@import` remoto en `style.css` haría una petición; lo vigilará el build completo de
   la fase 2 (§13).
+- L9 — 2026-12-06 · «Sí, sigue». Decisiones de T6: `global.css` se lee, se aísla con la misma
+  función que el `style.css` de una slide (ahora `scopeCss`, con prefijo
+  `[data-slidebreeze-canvas]` y sin renombrar `@keyframes`, que son compartidos) y se incrusta en la
+  hoja de Tailwind después de sus importaciones, así que `@apply` y `@utility` conocen todo el tema.
+  No se aíslan las reglas dentro de `@utility`, `@custom-variant`, `@variant` ni `@keyframes`. `@theme`
+  es un error con archivo y línea en `global.css` y también en el `style.css` de una slide. Crear,
+  cambiar o borrar `global.css` con `dev` abierto regenera la hoja y recarga la página. Fuera de
+  alcance: un `@import` dentro de `global.css` queda detrás de otras reglas y no se resuelve.
