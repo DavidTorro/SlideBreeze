@@ -1,10 +1,20 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { build, createLogger, type Logger, type Rolldown } from "vite";
-import { findFontFaces, fontDataUri, themeFontCss, themeFonts } from "./fonts.ts";
+import { fontDataUri, themeFontCss, themeFontFaces } from "./fonts.ts";
 import { pageHtml } from "./html.ts";
 import { loadPresentation } from "./project.ts";
 import slidebreeze, { ENTRY_URL } from "./vite-plugin.ts";
+
+/** Where the build tells what it did (a font downloaded…) and warns, as it goes. */
+export interface BuildLog {
+  readonly info?: (message: string) => void;
+  readonly warn?: (message: string) => void;
+}
+
+export interface BuildOptions {
+  readonly log?: BuildLog;
+}
 
 export interface BuildResult {
   /** Absolute path of the written file: `<root>/output/<id>.html`. */
@@ -21,14 +31,13 @@ export interface BuildResult {
  *
  * @param root Absolute path of the presentation root (the folder with `presentation.json`).
  */
-export async function buildHtml(root: string): Promise<BuildResult> {
+export async function buildHtml(root: string, options: BuildOptions = {}): Promise<BuildResult> {
   // The schema keeps the id to letters, digits, "-" and "_", so it is safe as a file name.
   const presentation = loadPresentation(root);
   const { id } = presentation;
 
-  const fontCss = themeFontCss(findFontFaces(root, themeFonts(presentation)), (face) =>
-    fontDataUri(root, face),
-  );
+  const faces = await themeFontFaces(root, presentation, options.log?.info);
+  const fontCss = themeFontCss(faces, (face) => fontDataUri(root, face));
 
   const output = await build({
     root,

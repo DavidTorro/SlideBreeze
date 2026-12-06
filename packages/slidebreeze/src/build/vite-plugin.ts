@@ -21,11 +21,10 @@ import { formatBuildError } from "./errors.ts";
 import {
   BUNDLED_FONTS_DIR,
   BUNDLED_FONTS_URL,
-  findFontFaces,
   fontDevUrl,
   isBundledFontFile,
   themeFontCss,
-  themeFonts,
+  themeFontFaces,
 } from "./fonts.ts";
 import { pageHtml } from "./html.ts";
 import { loadPresentation, SLIDE_FILES, slideDir, stageTheme } from "./project.ts";
@@ -284,10 +283,11 @@ function core(): Plugin {
           let page: string;
           try {
             const presentation = loadPresentation(config.root);
-            const css = themeFontCss(
-              findFontFaces(config.root, themeFonts(presentation)),
-              fontDevUrl,
+            // dev downloads the theme fonts too, so it looks like the final HTML.
+            const faces = await themeFontFaces(config.root, presentation, (message) =>
+              config.logger.info(`slidebreeze: ${message}`),
             );
+            const css = themeFontCss(faces, fontDevUrl);
             // What the whole presentation needs, compiled before the page is served: if any of it
             // fails, the page shows that error over the canvas instead of an empty stage.
             await server.transformRequest(ENTRY_URL);

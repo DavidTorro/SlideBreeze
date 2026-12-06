@@ -1,7 +1,9 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Presentation } from "../schema/presentation.ts";
+import { fontCodePoints, formatUnicodeRange } from "./font-coverage.ts";
+import { downloadGoogleFont, FontNotFoundError } from "./font-download.ts";
 
 /** Where a presentation keeps its own font files (spec §7.1). */
 export const FONTS_DIR = "assets/fonts";
@@ -35,8 +37,11 @@ const FORMATS = {
 
 type FontExtension = keyof typeof FORMATS;
 
-/** `<Family>-<weight>[-italic].<ext>`, e.g. `Inter-400.woff2` or `Fraunces-600-italic.woff2`. */
-const FONT_FILE = /^(.+)-([1-9]00)(-italic)?\.(woff2|woff|ttf|otf)$/i;
+/**
+ * `<Family>-<weight>[-italic][.<subset>].<ext>`, e.g. `Inter-400.woff2`, `Fraunces-600-italic.woff2`
+ * or, for one language subset of a font, `Fraunces-400.latin-ext.woff2`.
+ */
+const FONT_FILE = /^(.+)-([1-9]00)(-italic)?(?:\.([a-z0-9-]+))?\.(woff2|woff|ttf|otf)$/i;
 
 /** One font file of the theme, as an `@font-face` rule. */
 export interface FontFace {
@@ -48,6 +53,8 @@ export interface FontFace {
   readonly extension: FontExtension;
   /** `project`: the presentation's `assets/fonts/`; `bundled`: the Inter inside this package. */
   readonly source: "project" | "bundled";
+  /** The language subset the file holds (`latin`, `latin-ext`…), when it is one part of a font. */
+  readonly subset?: string;
   /** Characters the file covers, when it is one subset of a font. */
   readonly unicodeRange?: string;
 }
@@ -99,24 +106,10 @@ export function findFontFaces(root: string, fonts: Record<string, string>): Font
   const families = [...new Set(Object.values(fonts))];
   if (families.length === 0) return [];
 
-  const dir = resolve(root, FONTS_DIR);
-  const files = existsSync(dir) ? readdirSync(dir).sort() : [];
+  const files = fontFiles(root);
   const faces: FontFace[] = [];
   for (const family of families) {
-    const found = files.flatMap((file): FontFace[] => {
-      const match = FONT_FILE.exec(file);
-      if (!match || normalize(match[1] ?? "") !== normalize(family)) return [];
-      return [
-        {
-          family,
-          file,
-          weight: Number(match[2]),
-          style: match[3] ? "italic" : "normal",
-          extension: (match[4] ?? "").toLowerCase() as FontExtension,
-          source: "project",
-        },
-      ];
-    });
+    const found = projectFaces(files, family);
     if (found.length === 0 && normalize(family) === normalize(DEFAULT_BODY_FONT)) {
       faces.push(...BUNDLED_INTER);
       continue;
@@ -131,6 +124,109 @@ export function findFontFaces(root: string, fonts: Record<string, string>): Font
     faces.push(...found);
   }
   return faces;
+}
+
+/** The files of `assets/fonts/`, sorted. */
+function fontFiles(root: string): string[] {
+  const dir = resolve(root, FONTS_DIR);
+  return existsSync(dir) ? readdirSync(dir).sort() : [];
+}
+
+/** The files of `assets/fonts/` that belong to a family, as faces. */
+function projectFaces(files: readonly string[], family: string): FontFace[] {
+  return files.flatMap((file): FontFace[] => {
+    const match = FONT_FILE.exec(file);
+    if (!match || normalize(match[1] ?? "") !== normalize(family)) return [];
+    return [
+      {
+        family,
+        file,
+        weight: Number(match[2]),
+        style: match[3] ? "italic" : "normal",
+        extension: (match[5] ?? "").toLowerCase() as FontExtension,
+        source: "project",
+        ...(match[4] ? { subset: match[4].toLowerCase() } : {}),
+      },
+    ];
+  });
+}
+
+/** Families being downloaded, so two requests of `dev` at once download them once. */
+const downloads = new Map<string, Promise<string[]>>();
+
+/**
+ * Downloads from Google Fonts, once, every theme font without files in `assets/fonts/` (spec
+ * §12.1). Inter uses the copy bundled with SlideBreeze. Offline, or for a family Google Fonts does
+ * not have, the error says which file to add by hand.
+ *
+ * @param log Told about each family downloaded.
+ */
+export async function downloadThemeFonts(
+  root: string,
+  fonts: Record<string, string>,
+  log: (message: string) => void = () => {},
+): Promise<void> {
+  const families = [...new Set(Object.values(fonts))].filter(
+    (family) => normalize(family) !== normalize(DEFAULT_BODY_FONT),
+  );
+  for (const family of families) {
+    if (projectFaces(fontFiles(root), family).length > 0) continue;
+    const key = `${resolve(root)}\0${family}`;
+    let download = downloads.get(key);
+    if (!download) {
+      download = downloadGoogleFont(family, resolve(root, FONTS_DIR)).finally(() =>
+        downloads.delete(key),
+      );
+      downloads.set(key, download);
+      const files = await download.catch((error: unknown) => {
+        const reason =
+          error instanceof FontNotFoundError
+            ? "Google Fonts has no font with that name"
+            : `it could not be downloaded from Google Fonts: ${(error as Error).message}`;
+        const example = `${family.replace(/\s+/g, "")}-400.woff2`;
+        throw new Error(
+          `Font "${family}" from presentation.json has no files in ${FONTS_DIR}/ and ${reason}. ` +
+            `Check the name, or add one named like ${FONTS_DIR}/${example} (free licenses only).`,
+        );
+      });
+      log(`Downloaded font "${family}" from Google Fonts: ${files.length} files in ${FONTS_DIR}/.`);
+    } else {
+      await download.catch(() => undefined);
+    }
+  }
+}
+
+/** `unicode-range` values already read, by file and its size and change time. */
+const ranges = new Map<string, string>();
+
+/** The characters a subset file covers, read from the file itself (cached while it stays). */
+async function subsetRange(root: string, face: FontFace): Promise<FontFace> {
+  if (face.unicodeRange !== undefined || face.subset === undefined) return face;
+  const path = resolve(root, FONTS_DIR, face.file);
+  const { size, mtimeMs } = statSync(path);
+  const key = `${path}\0${size}\0${mtimeMs}`;
+  let range = ranges.get(key);
+  if (range === undefined) {
+    range = formatUnicodeRange(await fontCodePoints(readFileSync(path)));
+    ranges.set(key, range);
+  }
+  return { ...face, unicodeRange: range };
+}
+
+/**
+ * The faces of every theme font, for `dev` and the build: downloads the fonts that have no files
+ * yet, then finds the files. A file that holds one language subset of a font
+ * (`Fraunces-400.latin.woff2`) gets the `unicode-range` of the characters it has, so the browser
+ * loads it only for those.
+ */
+export async function themeFontFaces(
+  root: string,
+  presentation: Pick<Presentation, "theme">,
+  log?: (message: string) => void,
+): Promise<FontFace[]> {
+  const fonts = themeFonts(presentation);
+  await downloadThemeFonts(root, fonts, log);
+  return Promise.all(findFontFaces(root, fonts).map((face) => subsetRange(root, face)));
 }
 
 /** The font file as a data URI, for the final HTML. */

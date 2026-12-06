@@ -95,7 +95,7 @@ Fuera de alcance: los avisos de `validate` sobre enlaces externos y recursos rem
 
 ## Tasks
 
-- T1 — Imágenes: reducir a 3840 px, WebP si pesa menos, caché en `.slidebreeze/cache/`. (S1) — pending
+- T1 — Imágenes: reducir a 3840 px, WebP si pesa menos, caché en `.slidebreeze/cache/`. (S1) — ea1d937
 - T2 — Descarga de fuentes de Google Fonts en `dev` y `build`, con licencia; pruebas con servidor local. (S2) — pending
 - T3 — Recorte de fuentes a los subconjuntos de los caracteres usados; peso del showcase antes y después. (S3) — pending
 - T4 — Recursos remotos: descargar, comprobar e incrustar, o fallar; error por `@import` remoto. (S4) — pending
@@ -134,3 +134,20 @@ Fuera de alcance: los avisos de `validate` sobre enlaces externos y recursos rem
   resultados viejos. Las imágenes de `url()` en `style.css` y en `styles/global.css` las incrusta
   SlideBreeze al construir (las de `global.css` parten de `styles/`), con la misma optimización; un
   `import` con consulta (`?url`, `?raw`) se deja a Vite.
+- L5 — 2026-12-06 · T2, decisiones de implementación. Cada archivo descargado lleva el subconjunto
+  en el nombre: `<Familia>-<peso>[-italic].<subconjunto>.woff2` (`Fraunces-600.latin-ext.woff2`),
+  una ampliación del nombre de §12.1 que también vale para archivos propios. El `unicode-range` de un
+  archivo con subconjunto se lee del propio archivo (su mapa de caracteres), así que sirve para
+  cualquier subconjunto, también los numerados de las fuentes CJK, sin tabla ni archivo aparte.
+  Para leerlo, `harfbuzzjs` (MIT) y `fontverter` (BSD-3-Clause, desempaqueta WOFF2), que llegan
+  también con el recortador de T3; las herramientas WebAssembly dan resultados erróneos si dos
+  llamadas se solapan, así que van de una en una. Se pide cada estilo por separado (400, 600, 700 y
+  cursiva 400) y se salta el que la familia no tiene; si no llega ninguno, la familia no existe. La
+  licencia sale del repositorio `google/fonts` (`ofl/`, `apache/` o `ufl/`) y se guarda como
+  `OFL-<Familia>.txt` (o `Apache-…`, `UFL-…`); sin licencia no se escribe nada. Las descargas no son
+  de fiar (§19): solo se aceptan archivos que empiezan como una fuente, de 10 MB como mucho. Las
+  pruebas apuntan las direcciones a un servidor local con `SLIDEBREEZE_GOOGLE_FONTS_CSS` y
+  `SLIDEBREEZE_GOOGLE_FONTS_LICENSES` (variables internas, sin documentar). Prueba real a mano: un
+  proyecto con `"heading": "Playfair Display"` descargó 17 archivos (400, 600, 700 y cursiva 400 en
+  `latin`, `latin-ext`, `cyrillic` y `vietnamese`) y `OFL-PlayfairDisplay.txt`; el segundo build no
+  descargó nada.

@@ -14,7 +14,11 @@ export const buildCommand: CommandDefinition = {
       .example("slidebreeze build")
       .action(async (folder: string | undefined) => {
         const root = resolveProject(cwd, folder);
-        const { file, html } = await buildHtml(root).catch((error: unknown) => {
+        const log = {
+          info: (message: string) => console.log(`slidebreeze: ${message}`),
+          warn: (message: string) => console.warn(`slidebreeze: warning: ${message}`),
+        };
+        const { file, html } = await buildHtml(root, { log }).catch((error: unknown) => {
           throw new CliError(formatBuildError(error, root));
         });
         const size = (Buffer.byteLength(html) / 1024).toFixed(1);
