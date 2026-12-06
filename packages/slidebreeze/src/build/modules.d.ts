@@ -9,3 +9,13 @@ declare module "fontverter" {
   const fontverter: { convert: typeof convert };
   export default fontverter;
 }
+
+/** Types of `subset-font` (BSD-3-Clause), which ships none. */
+declare module "subset-font" {
+  interface SubsetOptions {
+    targetFormat?: "sfnt" | "woff" | "woff2" | "truetype";
+  }
+  /** A font with only the glyphs needed to draw `text`. */
+  function subsetFont(font: Buffer, text: string, options?: SubsetOptions): Promise<Buffer>;
+  export default subsetFont;
+}

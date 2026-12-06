@@ -70,7 +70,8 @@ test("everything is inlined: no URLs, no external files, no build tools", () => 
     .filter((value) => !value.startsWith("data:") && !value.startsWith("#"));
   expect(references).toEqual([]);
 
-  expect(html).toContain("data:image/jpeg;base64,");
+  // The hero photo arrives as WebP, which weighs less than its JPEG (spec §13, step 4).
+  expect(html).toContain("data:image/webp;base64,");
   expect(html).toContain("data:font/woff2;base64,");
   expect(html.match(/<script\b/g)).toHaveLength(1);
 

@@ -1,8 +1,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { build, createLogger, type Logger, type Rolldown } from "vite";
-import { fontDataUri, themeFontCss, themeFontFaces } from "./fonts.ts";
+import { deckCharacters, embeddedFaces } from "./font-subset.ts";
+import { type FontFace, fontMime, themeFontCss, themeFontFaces } from "./fonts.ts";
 import { pageHtml } from "./html.ts";
+import { dataUri } from "./images.ts";
 import { loadPresentation } from "./project.ts";
 import slidebreeze, { ENTRY_URL } from "./vite-plugin.ts";
 
@@ -27,7 +29,7 @@ export interface BuildResult {
  * are bundled by Vite into a single script, and every asset (images, CSS, the theme fonts) is
  * inlined as text or data URIs, so the file makes no network requests.
  *
- * Phase 0 scope: the first slide, no Tailwind, no image optimization, no font subsetting.
+ * Images are optimized and fonts cut down to the deck's characters on the way (§13, steps 4–5).
  *
  * @param root Absolute path of the presentation root (the folder with `presentation.json`).
  */
@@ -36,8 +38,17 @@ export async function buildHtml(root: string, options: BuildOptions = {}): Promi
   const presentation = loadPresentation(root);
   const { id } = presentation;
 
-  const faces = await themeFontFaces(root, presentation, options.log?.info);
-  const fontCss = themeFontCss(faces, (face) => fontDataUri(root, face));
+  // Only the parts of each font the deck's characters need (spec §13, step 5).
+  const faces = await embeddedFaces(
+    root,
+    await themeFontFaces(root, presentation, options.log?.info),
+    deckCharacters(root, presentation),
+  );
+  const files = new Map<FontFace, Buffer>(faces.map(({ face, bytes }) => [face, bytes]));
+  const fontCss = themeFontCss(
+    faces.map(({ face }) => face),
+    (face) => dataUri(fontMime(face), files.get(face) as Buffer),
+  );
 
   const output = await build({
     root,

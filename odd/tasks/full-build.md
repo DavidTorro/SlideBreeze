@@ -96,7 +96,7 @@ Fuera de alcance: los avisos de `validate` sobre enlaces externos y recursos rem
 ## Tasks
 
 - T1 — Imágenes: reducir a 3840 px, WebP si pesa menos, caché en `.slidebreeze/cache/`. (S1) — ea1d937
-- T2 — Descarga de fuentes de Google Fonts en `dev` y `build`, con licencia; pruebas con servidor local. (S2) — pending
+- T2 — Descarga de fuentes de Google Fonts en `dev` y `build`, con licencia; pruebas con servidor local. (S2) — 646fe0f
 - T3 — Recorte de fuentes a los subconjuntos de los caracteres usados; peso del showcase antes y después. (S3) — pending
 - T4 — Recursos remotos: descargar, comprobar e incrustar, o fallar; error por `@import` remoto. (S4) — pending
 - T5 — Revisión final del HTML: ninguna dirección salvo enlaces y excepciones; clic en enlace sin cambio de slide. (S4) — pending
@@ -151,3 +151,18 @@ Fuera de alcance: los avisos de `validate` sobre enlaces externos y recursos rem
   proyecto con `"heading": "Playfair Display"` descargó 17 archivos (400, 600, 700 y cursiva 400 en
   `latin`, `latin-ext`, `cyrillic` y `vietnamese`) y `OFL-PlayfairDisplay.txt`; el segundo build no
   descargó nada.
+- L6 — 2026-12-06 · T3, decisiones de implementación. Recortador: `subset-font` (BSD-3-Clause),
+  que usa HarfBuzz en WebAssembly (`harfbuzzjs`, MIT) y `fontverter` (BSD-3-Clause) para WOFF2;
+  solo al construir. Caracteres del deck: todos los valores de texto de cada `text.yaml` (notas
+  incluidas), los nombres de sección (los pinta la vista general) y lo que escribe `count`: cifras,
+  `.,+-−%`, los espacios con los que algunos idiomas agrupan miles, y los separadores y el signo
+  menos del `lang` de la presentación (`Intl.NumberFormat`). Ese es el papel del `lang`. Un archivo
+  con `unicode-range` (subconjunto) entra si el deck usa alguno de sus caracteres. Un archivo sin
+  subconjuntos se recorta, en WOFF2, a los subconjuntos de Google Fonts que el deck toca, enteros
+  (`latin`, `latin-ext`, `vietnamese`, `cyrillic`, `cyrillic-ext`, `greek`, `greek-ext`), más
+  cualquier otro carácter suelto que use (una flecha, CJK…); el resultado se guarda en
+  `.slidebreeze/cache/fonts/`. `dev` sirve los archivos sin recortar. Peso del HTML del showcase:
+  207,5 KB (212 503 bytes) antes de esta feature, en `c7502af`; 157,7 KB con las imágenes de T1 (la
+  foto de portada pasa de JPEG de 48 KB a WebP de 10 KB); 145,3 KB (148 823 bytes) con el recorte.
+  Las fuentes del showcase ya eran solo `latin`: el recorte le quita poco. La comparación de `dev`
+  con el HTML final sigue en verde con la foto en WebP, sin tocar la tolerancia.

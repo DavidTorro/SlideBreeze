@@ -229,6 +229,9 @@ export async function themeFontFaces(
   return Promise.all(findFontFaces(root, fonts).map((face) => subsetRange(root, face)));
 }
 
+/** The MIME type of a face's file: `font/woff2`… */
+export const fontMime = (face: FontFace): string => FORMATS[face.extension].mime;
+
 /** The font file as a data URI, for the final HTML. */
 export function fontDataUri(root: string, face: FontFace): string {
   const dir = face.source === "bundled" ? BUNDLED_FONTS_DIR : resolve(root, FONTS_DIR);
