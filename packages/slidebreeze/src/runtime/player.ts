@@ -1,4 +1,5 @@
 import { bindAddress, startPosition } from "./address.ts";
+import { type Animations, startAnimations } from "./animations.ts";
 import type { Deck, SlideSource } from "./deck.ts";
 import { bindKeyboard, type KeyAction, toggleFullscreen } from "./keyboard.ts";
 import { createNavigator, type Navigator } from "./navigator.ts";
@@ -14,6 +15,7 @@ export interface PlayerOptions {
 
 export interface Player {
   readonly navigator: Navigator;
+  readonly animations: Animations;
   /** Renders one slide again with new code or text and reads its steps again (hot updates). */
   update(index: number, source: Partial<Pick<SlideSource, "module" | "text">>): void;
   /** Removes every listener the player added. */
@@ -31,7 +33,8 @@ export function startPlayer(deck: Deck, options: PlayerOptions = {}): Player {
   const steps = deck.slides.map((container) => collectSteps(container).levels.length);
   const navigator = createNavigator(deck, startPosition(win, steps));
 
-  const overview = createOverview(deck, navigator);
+  const animations = startAnimations(deck, navigator);
+  const overview = createOverview(deck, navigator, animations.finish);
 
   const onKey = (action: KeyAction): boolean => {
     switch (action) {
@@ -69,6 +72,7 @@ export function startPlayer(deck: Deck, options: PlayerOptions = {}): Player {
       () => overview.isOpen,
     ),
     () => overview.close(),
+    () => animations.destroy(),
   ];
   if (options.progress && canvas) {
     cleanups.push(createProgressBar(canvas, navigator, deck.slides.length));
@@ -76,7 +80,9 @@ export function startPlayer(deck: Deck, options: PlayerOptions = {}): Player {
 
   return {
     navigator,
+    animations,
     update(index, source) {
+      animations.refresh(index);
       deck.update(index, source);
       navigator.refresh(index);
     },

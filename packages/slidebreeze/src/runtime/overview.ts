@@ -3,11 +3,11 @@
  * the canvas, grouped by section. A click or Enter opens a slide at step 0; H or Escape close it
  * where the presentation was.
  */
+import { finalState } from "./animations.ts";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "./canvas.ts";
 import type { Deck } from "./deck.ts";
 import type { Navigator } from "./navigator.ts";
 import type { Section } from "./sections.ts";
-import { setRevealed } from "./steps.ts";
 
 /** A group of the overview: a section with its name, or a run of slides without one. */
 export interface OverviewGroup {
@@ -91,17 +91,12 @@ const style = (element: HTMLElement, styles: Record<string, string>): void => {
     element.style.setProperty(property, value);
 };
 
-/** A still copy of a slide, with every step revealed, that cannot be focused or clicked. */
+/** A still copy of a slide in its final state, that cannot be focused or clicked. */
 function thumbnailOf(container: HTMLElement): HTMLElement {
-  const clone = container.cloneNode(true) as HTMLElement;
-  clone.hidden = false;
+  const clone = finalState(container);
   clone.removeAttribute("data-slide-index");
   clone.setAttribute("data-slidebreeze-thumbnail", "");
   clone.setAttribute("inert", "");
-  for (const element of clone.querySelectorAll<HTMLElement>("[data-step]")) {
-    setRevealed(element, true);
-  }
-  for (const media of clone.querySelectorAll("video, audio")) media.removeAttribute("autoplay");
   return clone;
 }
 
@@ -111,7 +106,15 @@ function labelOf(container: HTMLElement, slide: number): string {
   return heading ? `${slide + 1}: ${heading}` : String(slide + 1);
 }
 
-export function createOverview(deck: Deck, navigator: Navigator): Overview {
+/**
+ * @param settle Brings every animation to its end before the thumbnails are copied, so none is
+ * caught half-way.
+ */
+export function createOverview(
+  deck: Deck,
+  navigator: Navigator,
+  settle: () => void = () => {},
+): Overview {
   const canvas = deck.slides[0]?.parentElement as HTMLElement;
   const doc = canvas.ownerDocument;
   let layer: HTMLElement | undefined;
@@ -201,6 +204,7 @@ export function createOverview(deck: Deck, navigator: Navigator): Overview {
 
   const open = (): void => {
     if (layer) return;
+    settle();
     restoreFocus = doc.activeElement;
     groups = overviewGroups(deck.slides.length, deck.sections);
     layer = doc.createElement("div");
