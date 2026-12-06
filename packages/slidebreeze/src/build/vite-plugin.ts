@@ -3,15 +3,20 @@ import { basename, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import type { Plugin, ResolvedConfig } from "vite";
+import { ProjectFileError } from "../schema/errors.ts";
 import type { Presentation } from "../schema/presentation.ts";
 import {
   devEntryBody,
   devErrorHandler,
   type EntrySlide,
+  ERROR_SCREEN_CODE,
+  ERROR_SCREEN_URL,
+  errorPageHtml,
   SLIDE_ERROR_URL,
   slideErrorMiddleware,
   slideUrls,
 } from "./dev-slides.ts";
+import { formatBuildError } from "./errors.ts";
 import {
   BUNDLED_FONTS_DIR,
   BUNDLED_FONTS_URL,
@@ -54,9 +59,8 @@ const ENTRY_ID = "\0slidebreeze:entry";
 /** The generated Tailwind stylesheet, imported by the entry (spec §12). */
 export const STYLES_URL = "/@slidebreeze/styles.css";
 const STYLES_ID = "\0slidebreeze:styles.css";
+const ERROR_SCREEN_ID = "\0slidebreeze:error-screen";
 const TEXT_FILE = /[\\/]text\.ya?ml$/;
-/** Title and language of the page shown while presentation.json has errors. */
-const FALLBACK_DOCUMENT = { lang: "en", title: "SlideBreeze" } as const;
 
 /**
  * Code of the entry: builds the scaled stage, imports every slide and its text in the order of
@@ -165,7 +169,8 @@ function core(): Plugin {
     try {
       writeTextTypes(config.root, dirs);
     } catch (error) {
-      if (error instanceof TextYamlError) return;
+      // The slide or the page shows these, and dev prints them once.
+      if (error instanceof TextYamlError || error instanceof ProjectFileError) return;
       config.logger.warn(`slidebreeze: text types not updated: ${(error as Error).message}`);
     }
   };
@@ -275,14 +280,19 @@ function core(): Plugin {
               findFontFaces(config.root, themeFonts(presentation)),
               fontDevUrl,
             );
+            // What the whole presentation needs, compiled before the page is served: if any of it
+            // fails, the page shows that error over the canvas instead of an empty stage.
+            await server.transformRequest(ENTRY_URL);
+            await server.transformRequest(STYLES_URL);
             page = pageHtml(presentation, { css, script: { src: ENTRY_URL } });
-          } catch {
-            // A broken presentation still gets a page: loading the entry fails with the same
-            // error, which Vite shows in its overlay and updates when the file is fixed.
-            page = pageHtml(FALLBACK_DOCUMENT, { script: { src: ENTRY_URL } });
+          } catch (error) {
+            const message = formatBuildError(error, config.root);
+            errors.log(message);
+            page = errorPageHtml(message);
           }
           const html = await server.transformIndexHtml(url, page);
           res.setHeader("Content-Type", "text/html; charset=utf-8");
+          res.setHeader("Cache-Control", "no-store");
           res.end(html);
         } catch (error) {
           next(error);
@@ -298,11 +308,13 @@ function core(): Plugin {
 
     resolveId(id) {
       if (id === ENTRY_URL) return ENTRY_ID;
+      if (id === ERROR_SCREEN_URL) return ERROR_SCREEN_ID;
       if (id === STYLES_URL) return STYLES_ID;
       return undefined;
     },
 
     load(id) {
+      if (id === ERROR_SCREEN_ID) return ERROR_SCREEN_CODE;
       if (id !== ENTRY_ID && id !== STYLES_ID) return undefined;
       try {
         const presentation = loadPresentation(config.root);

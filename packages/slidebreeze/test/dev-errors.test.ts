@@ -59,16 +59,44 @@ const update = (content: string): void => {
 };
 
 describe("dev with a broken presentation.json", () => {
-  it("still serves the page, so Vite's overlay can show the error", async () => {
+  it("serves a page that shows the error on the canvas, and reloads when the file is fixed", async () => {
     update(JSON.stringify({ ...JSON.parse(original), transtion: "fade" }));
     const response = await fetch(new URL("/", server.resolvedUrls?.local[0]));
     expect(response.status).toBe(200);
     const html = await response.text();
-    expect(html).toContain('src="/@slidebreeze/entry"');
+    expect(html).toContain('src="/@slidebreeze/error-screen"');
+    expect(html).not.toContain('src="/@slidebreeze/entry"');
+    expect(html).toContain(
+      "presentation.json: `transtion` is not a known key. Did you mean `transition`?",
+    );
     expect(html).toContain("/@vite/client");
   });
 
+  it("puts the whole message in the page safely, as data", async () => {
+    update(JSON.stringify({ ...JSON.parse(original), "</script><b>": 1 }));
+    const html = await (await fetch(new URL("/", server.resolvedUrls?.local[0]))).text();
+    expect(html).not.toContain("</script><b>");
+    expect(html).toContain("\\u003c/script>\\u003cb>");
+  });
+
+  it("shows an error of styles/global.css on the canvas too", async () => {
+    update(original);
+    const global = join(root, "styles", "global.css");
+    mkdirSync(join(root, "styles"), { recursive: true });
+    writeFileSync(global, "@theme { --color-x: red; }\n");
+    server.watcher.emit("add", global);
+    try {
+      const html = await (await fetch(new URL("/", server.resolvedUrls?.local[0]))).text();
+      expect(html).toContain('src="/@slidebreeze/error-screen"');
+      expect(html).toContain("styles/global.css:1:1: @theme is not allowed here");
+    } finally {
+      rmSync(join(root, "styles"), { recursive: true, force: true });
+      server.watcher.emit("unlink", global);
+    }
+  });
+
   it("fails the entry with the formatted message", async () => {
+    update(JSON.stringify({ ...JSON.parse(original), transtion: "fade" }));
     await expect(server.transformRequest("/@slidebreeze/entry")).rejects.toThrow(
       "presentation.json: `transtion` is not a known key. Did you mean `transition`?",
     );
@@ -76,6 +104,8 @@ describe("dev with a broken presentation.json", () => {
 
   it("serves the fixed presentation once the file is saved again", async () => {
     update(original);
+    const html = await (await fetch(new URL("/", server.resolvedUrls?.local[0]))).text();
+    expect(html).toContain('src="/@slidebreeze/entry"');
     const result = await server.transformRequest("/@slidebreeze/entry");
     expect(result?.code).toContain("/slides/01-intro/slide.tsx");
   });

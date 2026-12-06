@@ -6,6 +6,46 @@ import { formatBuildError } from "./errors.ts";
 import { loadPresentation, slideDir } from "./project.ts";
 import { SLIDE_STYLE_FILE } from "./slide-css.ts";
 
+/** The module of the `dev` page shown while the whole presentation has an error. */
+export const ERROR_SCREEN_URL = "/@slidebreeze/error-screen";
+/** Bands around the error screen: a dark red that tells it apart from any theme. */
+const ERROR_LETTERBOX = "#1f0707";
+
+/**
+ * Code of the error screen: the scaled stage of every presentation, with the error box filling the
+ * canvas. The message comes from the page, so the module itself never changes.
+ */
+export const ERROR_SCREEN_CODE = `import { createStage, showError } from "slidebreeze/internal";
+
+const message = JSON.parse(document.getElementById("slidebreeze-error").textContent);
+const stage = createStage(document.getElementById("slidebreeze"), { letterbox: "${ERROR_LETTERBOX}" });
+showError(new Error(message), stage.canvas, { log: false });
+`;
+
+/**
+ * The `dev` page while the whole presentation has an error (\`presentation.json\`, the theme,
+ * \`styles/global.css\`): the message drawn over the canvas, where slide errors show too. Saving a
+ * fix reloads the page.
+ */
+export function errorPageHtml(message: string): string {
+  // As data in a JSON script: "<" is escaped so the text can never end the element.
+  const data = JSON.stringify(message).replace(/</g, "\\u003c");
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SlideBreeze: error</title>
+  </head>
+  <body>
+    <div id="slidebreeze"></div>
+    <script type="application/json" id="slidebreeze-error">${data}</script>
+    <script type="module" src="${ERROR_SCREEN_URL}"></script>
+  </body>
+</html>
+`;
+}
+
 /** Where the `dev` page asks why a slide cannot be loaded: `?index=<position>`. */
 export const SLIDE_ERROR_URL = "/@slidebreeze/slide-error";
 
@@ -172,6 +212,8 @@ export function slideErrorMiddleware(
 }
 
 export interface DevErrorHandler {
+  /** Prints an error in the terminal of `dev`, unless it is the one printed last. */
+  readonly log: (message: string) => void;
   readonly handle: (
     error: unknown,
     req: IncomingMessage,
@@ -189,13 +231,16 @@ export interface DevErrorHandler {
  */
 export function devErrorHandler(root: string, logger: Logger): DevErrorHandler {
   let last = "";
+  const log = (message: string): void => {
+    if (message === last) return;
+    last = message;
+    logger.error(`\nError: ${message}\n`);
+  };
   return {
+    log,
     handle: (error: unknown, _req: IncomingMessage, res: ServerResponse, _next: () => void) => {
       const message = formatBuildError(error, root);
-      if (message !== last) {
-        last = message;
-        logger.error(`\nError: ${message}\n`);
-      }
+      log(message);
       res.statusCode = 500;
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
       res.end(message);

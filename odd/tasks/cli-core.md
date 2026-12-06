@@ -100,7 +100,7 @@ con tsdown y publicarlo (fase 4).
 - T1 — Esqueleto de la CLI con cac: `bin`, `--help`, `--version`, comando desconocido, errores sin traza y códigos de salida; `vite` como dependencia. (S1, S7) — 9d3250a
 - T2 — `slidebreeze build` sobre `buildHtml`; el showcase lo usa; `build.ts` fuera y los demás scripts a `scripts/`. (S2, S6) — c63cc87
 - T3 — `slidebreeze dev` sin `vite.config.ts`; las pruebas de Playwright del showcase lo arrancan. (S3) — bdbc9aa
-- T4 — Errores de compilación sobre la slide afectada, con línea y trozo de código, que se van sin recargar. (S4) — pending
+- T4 — Errores de compilación sobre la slide afectada, con línea y trozo de código, que se van sin recargar. (S4) — d3c39ac
 - T5 — Errores de toda la presentación sobre el lienzo, sin overlay de Vite. (S4) — pending
 - T6 — `slidebreeze add slide <nombre>` con `--after`, archivos base dentro del paquete y tipos. (S5) — pending
 - T7 — Prueba con un proyecto enlazado fuera del repo, `docs/en` y `docs/es`, especificación, `AGENTS.md` y changeset. (S7, S8) — pending
@@ -156,3 +156,12 @@ con tsdown y publicarlo (fase 4).
   borrar un archivo en la carpeta de una slide (la imagen que faltaba) recarga su código y su
   texto. El recuadro de error se agranda para el lienzo de 1920 (letra de 28 px, ocupa la slide
   entera), también para los errores al pintar que ya existían.
+- L7 — 2026-12-06 · T5, decisiones de implementación. Antes de servir la página, `dev` lee
+  `presentation.json`, las fuentes del tema y compila la entrada y la hoja de estilos (tema y
+  `styles/global.css`). Si algo falla, sirve una página de error: el mismo lienzo escalado, con
+  bandas rojo oscuro, y el recuadro de error ocupándolo; el mensaje viaja como dato JSON en la
+  página y lo pinta un módulo fijo (`/@slidebreeze/error-screen`). Al guardar el arreglo la página
+  se recarga, como ya pasaba con el manifiesto. Vite 8 reenvía a la terminal lo que la página
+  escribe con `console.error`: se mantiene, porque así los errores al pintar también llegan a la
+  terminal, pero los errores que `dev` ya imprimió no se escriben otra vez en la consola, y el
+  aviso «text types not updated» calla cuando el error es del manifiesto o del YAML.

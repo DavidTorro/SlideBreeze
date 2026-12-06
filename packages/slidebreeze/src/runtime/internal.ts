@@ -10,6 +10,7 @@ export {
   type DeckSlide,
   mountSlide,
   type SlideSource,
+  showError,
   type TextModule,
 } from "./deck.ts";
 export type { Position } from "./navigation.ts";

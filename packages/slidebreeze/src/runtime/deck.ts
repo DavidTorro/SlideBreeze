@@ -51,7 +51,8 @@ export interface Deck {
 /** Renders one slide into `container`. Errors are shown in place so they are visible in `dev`. */
 export function mountSlide(source: SlideSource, container: Element): void {
   if (source.error !== undefined) {
-    showError(new Error(source.error), container);
+    // dev already printed it in its terminal.
+    showError(new Error(source.error), container, { log: false });
     return;
   }
   try {
@@ -70,8 +71,16 @@ export function mountSlide(source: SlideSource, container: Element): void {
   }
 }
 
-function showError(error: unknown, container: Element): void {
-  console.error(error);
+/**
+ * Shows an error in place of what `container` holds, in the same box everywhere in `dev`. It is also
+ * logged to the console, unless `log` is false (an error `dev` has already printed).
+ */
+export function showError(
+  error: unknown,
+  container: Element,
+  { log = true }: { log?: boolean } = {},
+): void {
+  if (log) console.error(error);
   const doc = container.ownerDocument;
   const box = doc.createElement("pre");
   box.setAttribute("data-slidebreeze-error", "");

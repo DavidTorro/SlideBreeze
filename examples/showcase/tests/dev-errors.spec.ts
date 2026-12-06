@@ -127,3 +127,24 @@ test("Vite's overlay never covers the presentation", async ({ page }) => {
   }
   await expect(dataError(page)).toHaveCount(0);
 });
+
+test("a broken presentation.json shows its error over the canvas until it is fixed", async ({
+  page,
+}) => {
+  const path = "presentation.json";
+  const original = read(path);
+  await open(page);
+  write(path, original.replace('"progress"', '"progres"'));
+  try {
+    const error = page.locator("[data-slidebreeze-canvas] [data-slidebreeze-error]");
+    await expect(error).toContainText(
+      "presentation.json: `progres` is not a known key. Did you mean `progress`?",
+    );
+    await expect(page.locator("vite-error-overlay")).toHaveCount(0);
+    expect(dev.output()).toContain("`progres` is not a known key");
+  } finally {
+    write(path, original);
+  }
+  await expect(page.locator("[data-slide-index]")).toHaveCount(3);
+  await expect(page.locator("[data-slidebreeze-error]")).toHaveCount(0);
+});
