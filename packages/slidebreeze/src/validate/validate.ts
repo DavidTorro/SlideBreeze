@@ -1,5 +1,7 @@
 import { createReport, type Report, type ReportIssue } from "../cli/report.ts";
 import { didYouMean } from "../schema/errors.ts";
+import { PRESENTATION_FILE } from "../schema/presentation.ts";
+import { checkGlobalCss, checkSlideCss } from "./css.ts";
 import { checkManifest } from "./manifest.ts";
 
 /**
@@ -28,19 +30,28 @@ export class UnknownSlideError extends Error {
 }
 
 /**
- * Reviews the presentation at `root` and returns every problem found.
+ * Reviews the presentation at `root` and returns every problem found, in this order: the
+ * manifest, each slide in the order of the manifest, then the shared files.
  *
  * @throws UnknownSlideError when `options.slide` is not a slide of the presentation.
  */
 export function validateProject(root: string, options: ValidateOptions = {}): Report {
   const manifest = checkManifest(root);
-  const issues: ReportIssue[] = [...manifest.issues];
   const only = options.slide;
-  if (only !== undefined && !manifest.slides.some((slide) => slide.id === only)) {
-    throw new UnknownSlideError(
-      only,
-      manifest.slides.map((slide) => slide.id),
-    );
+  if (only !== undefined && !manifest.ids.includes(only)) {
+    throw new UnknownSlideError(only, manifest.ids);
   }
-  return createReport(issues);
+
+  const issues: ReportIssue[] = [...manifest.issues];
+  for (const slide of manifest.slides) {
+    issues.push(...checkSlideCss(root, slide));
+  }
+  issues.push(...checkGlobalCss(root));
+
+  // With --slide, only that slide's files and the manifest are reported.
+  return createReport(
+    only === undefined
+      ? issues
+      : issues.filter((issue) => issue.slide === only || issue.file === PRESENTATION_FILE),
+  );
 }

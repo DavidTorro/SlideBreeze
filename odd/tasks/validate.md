@@ -86,7 +86,7 @@ de sintaxis, para seguir en torno a 1 s), todo lo que necesita un navegador (`ch
 
 ## Tasks
 
-- T1 — Comando `validate` con `--slide`, informe en texto y `--json`, códigos de salida. (S1, S2) — pending
+- T1 — Comando `validate` con `--slide`, informe en texto y `--json`, códigos de salida. (S1, S2) — 7eb8c23
 - T2 — Manifiesto, carpetas y CSS aislado con los mensajes de `dev`. (S3, S7) — pending
 - T3 — Claves del YAML frente al diseño, YAML ilegible y texto escrito en `slide.tsx`. (S4) — pending
 - T4 — Rutas que no existen y números de `count`. (S5, S9) — pending
@@ -117,3 +117,10 @@ de sintaxis, para seguir en torno a 1 s), todo lo que necesita un navegador (`ch
   sin `presentation.json`) sale como en los demás comandos, `Error: …` en stderr. Para salir con 1
   sin `Error:`, una acción puede devolver su código de salida y `runCli` lo usa (cambio pequeño en
   `main.ts`, que `check` necesitará igual).
+- L4 — 2026-12-06 · T2, decisiones de implementación. Los errores del manifiesto llevan línea y
+  columna: `presentation.json` se lee también como YAML (el JSON lo es) para saber dónde está cada
+  campo, y una clave que falta señala su objeto. Si el manifiesto no cumple el esquema, la revisión
+  sigue con las slides que aún se pueden leer (id válido, carpeta dentro del proyecto, sin repetir).
+  Los errores de CSS se llaman `css-scope` (`html`, `body`, `:root`), `css-theme` y `css-syntax`;
+  como en `dev`, cada archivo da su primer error. Con `--slide`, el informe solo lleva esa slide y
+  `presentation.json` (ni `styles/global.css` ni las demás slides).
