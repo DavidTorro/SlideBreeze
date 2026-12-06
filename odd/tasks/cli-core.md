@@ -118,3 +118,10 @@ con tsdown y publicarlo (fase 4).
   repositorio en `packages/slidebreeze/scripts/` (S6); ejecutar desde TypeScript hasta la fase 4
   (S7); y la referencia `docs/en/cli.md` + `docs/es/cli.md` (S8).
 - L2 — 2026-12-06 · «Sí, apruebo». El usuario aprueba el documento con todas las propuestas de L1.
+- L3 — 2026-12-06 · T1, decisiones de implementación. Cada comando vive en
+  `src/cli/commands/<nombre>.ts` y se apunta en `src/cli/commands/index.ts`: ahí registrarán los
+  suyos `validate` y `check`. `--version` usa el formato de cac (`slidebreeze/0.0.0 darwin-arm64
+  node-v26…`), que incluye la versión del paquete. `slidebreeze` sin comando muestra la ayuda y sale
+  con 0. Los errores salen en stderr como `Error: <mensaje>`, sin traza, con código 1; una opción
+  desconocida también es error. Las pruebas ejecutan el `bin` en un proceso aparte, como lo haría
+  una terminal.

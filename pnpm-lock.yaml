@@ -39,6 +39,9 @@ importers:
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.1(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1))
+      cac:
+        specifier: ^7.1.1
+        version: 7.1.1
       lucide:
         specifier: ^1.88.0
         version: 1.88.0
@@ -51,6 +54,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      vite:
+        specifier: ^8.4.1
+        version: 8.4.1(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1)
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
@@ -64,9 +70,6 @@ importers:
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
-      vite:
-        specifier: ^8.4.1
-        version: 8.4.1(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1)
 
 packages:
 
