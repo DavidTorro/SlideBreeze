@@ -1,3 +1,33 @@
-title: Data
+eyebrow: The engine in numbers
+title: Every move runs on *one clock*.
+metrics:
+  - value: "12"
+    label: animation presets
+  - value: "4"
+    label: slide transitions
+  - value: "500 ms"
+    label: default duration
+timing:
+  title: How long things take
+  bars:
+    - label: Presets
+      ms: 500
+      value: 500 ms
+    - label: Count
+      ms: 1200
+      value: 1,200 ms
+    - label: Reduced motion
+      ms: 200
+      value: 200 ms
+curve:
+  title: One curve for every move
+  formula: cubic-bezier(0.33, 1, 0.68, 1)
+  time: time
+  progress: progress
+  legend: "dotted: linear, for comparison"
 notes: |
-  Placeholder until its task lands.
+  The numbers behind the motion. Twelve presets and four transitions,
+  all on the same clock: 500 ms with one smooth ease-out curve.
+  Click: how long each kind of animation lasts. Count takes longer so you can read it,
+  and reduced motion turns everything into a short fade.
+  Click: the curve itself. Fast start, gentle landing, compared with a straight line.
