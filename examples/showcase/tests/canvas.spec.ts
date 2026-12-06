@@ -58,7 +58,10 @@ test("keeps the title text sharp at 3840×2160 (review the screenshot)", async (
   const title = page.locator(`${CANVAS} h1`);
   // The canvas is scaled ×2, so the title must be rendered at twice its 1920-canvas size…
   const box = await title.boundingBox();
-  const layoutWidth = await title.evaluate((element) => (element as HTMLElement).offsetWidth);
+  // The computed width is the unscaled layout width, without offsetWidth's rounding.
+  const layoutWidth = await title.evaluate((element) =>
+    Number.parseFloat(getComputedStyle(element).width),
+  );
   expect(box?.width).toBeCloseTo(layoutWidth * 2, 0);
   // …and nothing may ask the browser to scale a cached bitmap instead of drawing the text again.
   const willChange = await page

@@ -1,6 +1,11 @@
 /** Every slide is designed for this fixed 16:9 canvas, in CSS pixels (spec §9). */
 export const CANVAS_WIDTH = 1920;
 export const CANVAS_HEIGHT = 1080;
+/**
+ * Size of 1 rem. Tailwind measures in rem, so every class is twice Tailwind's size on the
+ * 1920 px canvas: design as for a 960 px wide web page (spec §12).
+ */
+export const ROOT_FONT_SIZE = 32;
 
 /** The uniform scale that makes the whole canvas fit a window of the given size. */
 export function computeScale(width: number, height: number): number {
@@ -33,6 +38,7 @@ export function createStage(container: HTMLElement, options: StageOptions): Stag
   const win = doc.defaultView;
   if (!win) throw new Error("The SlideBreeze stage needs a container inside a window.");
 
+  doc.documentElement.style.setProperty("font-size", `${ROOT_FONT_SIZE}px`);
   for (const element of [doc.documentElement, doc.body]) {
     setStyles(element, {
       margin: "0",

@@ -12,6 +12,16 @@ const cssPath = (path: string): string => JSON.stringify(path.replaceAll("\\", "
 /** Files Tailwind reads classes from in each slide folder: the code, never the text. */
 const SLIDE_CODE = "**/*.{tsx,ts,jsx,js}";
 
+/**
+ * Variants that would make a slide depend on the device that opens it (spec §9, §12): the screen
+ * sizes (`sm:` to `2xl:`, `max-md:`…) and `dark:`, which follows the system's mode. An empty body
+ * makes `dark:` generate no CSS at all. `motion-safe:` and `motion-reduce:` stay.
+ */
+const DEVICE_VARIANTS_OFF = [
+  "@theme { --breakpoint-*: initial; }",
+  "@custom-variant dark { @media not all { } }",
+];
+
 /** Text that could end a declaration or a rule, or open a comment, inside the stylesheet. */
 const UNSAFE_VALUE = /[;{}\\\r\n]|\/\*/;
 
@@ -58,6 +68,7 @@ export function stylesCss(
     `@import ${cssPath(`${TAILWIND_DIR}/theme.css`)} layer(theme);`,
     `@import ${cssPath(`${TAILWIND_DIR}/utilities.css`)} layer(utilities) source(none);`,
     ...sources,
+    ...DEVICE_VARIANTS_OFF,
     themeCss(presentation),
     "",
   ].join("\n");

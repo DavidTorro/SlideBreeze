@@ -65,6 +65,10 @@ describe("createStage", () => {
     expect(document.documentElement.style.background).toBe("#0B0B12");
   });
 
+  it("makes 1 rem 32 px, so Tailwind sizes double on the 1920 px canvas", () => {
+    expect(document.documentElement.style.fontSize).toBe("32px");
+  });
+
   it("paints the canvas with the theme variables of the stylesheet", () => {
     // The variables themselves come from Tailwind's theme (spec §12), not from the stage.
     expect(stage.canvas.style.getPropertyValue("--color-bg")).toBe("");

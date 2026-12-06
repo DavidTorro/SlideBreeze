@@ -30,6 +30,11 @@ describe("presentation stylesheet", () => {
     expect(block).toContain("--color-red: #E24B4A;");
   });
 
+  it("turns off the screen and dark variants, so a slide looks the same on every device", () => {
+    expect(css()).toContain("--breakpoint-*: initial;");
+    expect(css()).toContain("@custom-variant dark { @media not all { } }");
+  });
+
   it("reads classes from the code of every slide folder, never from its texts", () => {
     expect(css()).toContain('@source "/deck/slides/01-intro/**/*.{tsx,ts,jsx,js}";');
   });
