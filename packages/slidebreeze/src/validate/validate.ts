@@ -2,6 +2,7 @@ import { createReport, type Report, type ReportIssue } from "../cli/report.ts";
 import { didYouMean } from "../schema/errors.ts";
 import { PRESENTATION_FILE } from "../schema/presentation.ts";
 import { checkGlobalCss, checkSlideCss } from "./css.ts";
+import { checkLiteralText } from "./literal-text.ts";
 import { checkManifest } from "./manifest.ts";
 import { loadSlide } from "./slide.ts";
 
@@ -48,6 +49,7 @@ export function validateProject(root: string, options: ValidateOptions = {}): Re
     const slide = loadSlide(root, ref);
     issues.push(...slide.issues);
     issues.push(...checkSlideCss(root, ref));
+    for (const code of slide.code) issues.push(...checkLiteralText(code, ref.id, slide.yamlFile));
   }
   issues.push(...checkGlobalCss(root));
 
