@@ -67,3 +67,163 @@ export async function goToPosition({
   const shown = document.querySelector<HTMLElement>(`[data-slide-index="${index}"]`);
   return shown !== null && !shown.hidden;
 }
+
+/** A box on the canvas, in CSS pixels of the 1920×1080 viewport. */
+export interface Box {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+}
+
+/** Text that does not fit where it is shown. */
+export interface TextOverflow {
+  /** Out of the canvas, or out of a box of the slide. */
+  readonly kind: "canvas" | "box";
+  /** By how many pixels, rounded. */
+  readonly by: number;
+  /** For `box`: the box as a short selector (`div.h-[100px].w-[400px]`). */
+  readonly box?: string;
+  /** For `box`: whether the box cuts the text off (its `overflow` is not `visible`). */
+  readonly clipped?: boolean;
+}
+
+/** One element of the slide on screen that shows text, as `check` measures it. */
+export interface PageText {
+  /** The start of its text, to name it in the report. */
+  readonly text: string;
+  /** The `text.yaml` it comes from and its keys (`dev` marks, spec §14.2); none if written in the design. */
+  readonly file: string | null;
+  readonly keys: readonly string[];
+  /** One box per line of its text. */
+  readonly lines: readonly Box[];
+  readonly overflow: TextOverflow | null;
+}
+
+/**
+ * Measures every visible text of the slide at `index`: what is hidden, transparent or still waiting
+ * for its step is left out. Text that goes past the canvas, or past a box that cuts it off or that
+ * keeps it in its flow (a box with a fixed size), overflows; the tolerance is 1 px, plus the
+ * half-leading of tight line heights, where the glyphs may pass the line box without harm.
+ */
+export function readTexts(index: number): PageText[] {
+  const container = document.querySelector<HTMLElement>(`[data-slide-index="${index}"]`);
+  if (!container) return [];
+  const canvas = container.parentElement?.getBoundingClientRect() ?? {
+    left: 0,
+    top: 0,
+    right: innerWidth,
+    bottom: innerHeight,
+  };
+  const groups = new Map<Element, Text[]>();
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const parent = node.parentElement;
+    if (!parent || !node.textContent?.trim()) continue;
+    if (parent.closest("script, style, [data-slidebreeze-error]")) continue;
+    const group = groups.get(parent);
+    if (group) group.push(node as Text);
+    else groups.set(parent, [node as Text]);
+  }
+
+  const past = (box: Box, outer: Box, slack: { x: number; y: number }): number =>
+    Math.max(
+      outer.left - box.left - slack.x,
+      box.right - outer.right - slack.x,
+      outer.top - box.top - slack.y,
+      box.bottom - outer.bottom - slack.y,
+      0,
+    );
+  const describe = (element: Element): string =>
+    [element.localName, ...[...element.classList].slice(0, 3)].join(".");
+
+  const texts: PageText[] = [];
+  for (const [parent, nodes] of groups) {
+    const style = getComputedStyle(parent);
+    if (style.visibility !== "visible") continue;
+    let opacity = 1;
+    for (let element: Element | null = parent; element && element !== container; ) {
+      opacity *= Number(getComputedStyle(element).opacity);
+      element = element.parentElement;
+    }
+    if (opacity < 0.01) continue;
+    const lines: Box[] = [];
+    for (const node of nodes) {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) {
+        if (rect.width > 0 && rect.height > 0) {
+          lines.push({ left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom });
+        }
+      }
+    }
+    if (lines.length === 0) continue;
+    const bounds: Box = {
+      left: Math.min(...lines.map((line) => line.left)),
+      top: Math.min(...lines.map((line) => line.top)),
+      right: Math.max(...lines.map((line) => line.right)),
+      bottom: Math.max(...lines.map((line) => line.bottom)),
+    };
+    const lineHeight = Number.parseFloat(style.lineHeight);
+    const glyphs = Math.max(...lines.map((line) => line.bottom - line.top));
+    const slack = {
+      x: 1,
+      y: 1 + (Number.isFinite(lineHeight) ? Math.max(0, (glyphs - lineHeight) / 2) : 0),
+    };
+
+    let overflow: TextOverflow | null = null;
+    let hidden = false;
+    // Out of the flow (positioned or moved) a text may leave the boxes around it on purpose, but
+    // never its own box, nor a box that cuts it off.
+    let escaped = false;
+    for (let element: Element | null = parent; element && element !== container; ) {
+      const box = getComputedStyle(element);
+      const clips = box.overflowX !== "visible" || box.overflowY !== "visible";
+      const rect = element.getBoundingClientRect();
+      if (clips && (element.clientWidth <= 1 || element.clientHeight <= 1)) {
+        hidden = true; // Text only for screen readers (`sr-only`).
+        break;
+      }
+      if (!overflow && (clips || !escaped) && box.display !== "inline") {
+        const inner: Box = clips
+          ? {
+              left: rect.left + element.clientLeft,
+              top: rect.top + element.clientTop,
+              right: rect.left + element.clientLeft + element.clientWidth,
+              bottom: rect.top + element.clientTop + element.clientHeight,
+            }
+          : rect;
+        const by = past(bounds, inner, slack);
+        if (by > 0)
+          overflow = { kind: "box", by: Math.round(by), box: describe(element), clipped: clips };
+      }
+      if (
+        box.position === "absolute" ||
+        box.position === "fixed" ||
+        box.transform !== "none" ||
+        box.translate !== "none"
+      ) {
+        escaped = true;
+      }
+      element = element.parentElement;
+    }
+    if (hidden) continue;
+    const offCanvas = past(bounds, canvas, slack);
+    if (!overflow && offCanvas > 0) overflow = { kind: "canvas", by: Math.round(offCanvas) };
+
+    const marked = parent.closest("[data-slidebreeze-key]");
+    const text = nodes
+      .map((node) => node.textContent ?? "")
+      .join("")
+      .trim()
+      .replace(/\s+/g, " ");
+    texts.push({
+      text: text.length > 60 ? `${text.slice(0, 57)}…` : text,
+      file: marked?.getAttribute("data-slidebreeze-file") ?? null,
+      keys: marked?.getAttribute("data-slidebreeze-key")?.split(" ") ?? [],
+      lines,
+      overflow,
+    });
+  }
+  return texts;
+}

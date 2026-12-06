@@ -5,8 +5,10 @@ import { startDevServer } from "../build/dev-server.ts";
 import { loadPresentation } from "../build/project.ts";
 import type { Issue } from "../cli/report.ts";
 import type { Presentation } from "../schema/presentation.ts";
-import { goToPosition, type PageDeck, readDeck } from "./page.ts";
+import { goToPosition, type PageDeck, readDeck, readTexts } from "./page.ts";
+import { overflowIssue, type TextPlace } from "./rules.ts";
 import { fileInStack, projectFile, slideFile, slideOfFile } from "./sources.ts";
+import { createKeyFinder } from "./yaml-keys.ts";
 
 /** The canvas of every slide (spec §9): `check` looks at it at its real size. */
 export const CANVAS = { width: 1920, height: 1080 } as const;
@@ -139,6 +141,7 @@ export async function runCheck(root: string, options: CheckOptions = {}): Promis
     clearScreenshots(root, checkedSlides(presentation, options.slide));
     mkdirSync(resolve(root, SCREENSHOTS_DIR), { recursive: true });
     const screenshots: string[] = [];
+    const findKey = createKeyFinder(root);
     for (const position of positions) {
       current = position;
       const shown = await page.evaluate(goToPosition, {
@@ -146,6 +149,16 @@ export async function runCheck(root: string, options: CheckOptions = {}): Promis
         index: position.index,
       });
       if (!shown) throw new Error(`check could not show slide \`${position.slide}\`.`);
+      const place: TextPlace = {
+        design: slideFile(presentation, position.slide),
+        slide: position.slide,
+        step: position.step,
+        findKey,
+      };
+      for (const text of await page.evaluate(readTexts, position.index)) {
+        const overflow = overflowIssue(text, place);
+        if (overflow) issues.add(overflow);
+      }
       const screenshot = screenshotPath(position);
       await page.screenshot({
         path: resolve(root, screenshot),

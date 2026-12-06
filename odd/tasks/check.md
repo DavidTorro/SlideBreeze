@@ -90,7 +90,7 @@ repositorio, §20), `pdf` (fase 3), revisar en varios sistemas operativos (fase 
 
 - T1 — Comando `check`: servidor de `dev` en el proceso, Chromium a 1920×1080, recorrido por posiciones, red bloqueada, `--slide`. (S1) — 51b6582
 - T2 — Capturas en `.slidebreeze/check/`, limpieza e informe con `--json` y `screenshots`. (S2, S3) — 1eb7adb
-- T3 — Marcas de archivo y clave en `dev`, ausentes en el HTML final. (S4) — pending
+- T3 — Marcas de archivo y clave en `dev`, ausentes en el HTML final. (S4) — 3186208
 - T4 — Texto que se sale del lienzo o de su caja. (S5) — pending
 - T5 — Contraste medido en la captura, error o aviso según el fondo. (S6) — pending
 - T6 — Imágenes que no cargan, consola, cajas de error y recursos remotos. (S7) — pending
@@ -136,3 +136,15 @@ repositorio, §20), `pdf` (fase 3), revisar en varios sistemas operativos (fase 
   dónde viene y marca el elemento donde se pinta, también cuando va en un atributo (`src`, `alt`). La
   entrada del HTML final no pasa la opción, así que su DOM no lleva marcas (prueba de Vitest sobre la
   entrada y sobre el DOM). El código que marca sí viaja en el runtime del HTML final, sin usarse.
+- L5 — 2026-12-06 · T4, decisiones de implementación. Se mide cada elemento que tiene texto propio,
+  con una caja por línea (`Range.getClientRects`). Se deja fuera lo que no se ve: `visibility` no
+  visible (pasos aún ocultos), opacidad acumulada por debajo de 0,01 y el texto solo para lectores de
+  pantalla (`sr-only`, una caja que recorta y mide 1 px). Para cada texto se recorren sus cajas de
+  dentro afuera, sin contar los elementos en línea: una caja que lo recorta siempre cuenta; una que
+  no recorta solo cuenta mientras el texto está en su flujo, es decir, hasta el primer elemento con
+  `position: absolute`/`fixed` o movido con `transform`/`translate`, que puede salir de las cajas de
+  alrededor a propósito. Se informa la caja más interna que el texto desborda; si ninguna, el lienzo.
+  La tolerancia es 1 px y, en vertical, también la mitad del exceso de los glifos sobre el
+  interlineado: con `leading-[0.9]` los glifos pasan de la caja de línea sin que se vea nada mal. El
+  informe da la línea y la columna (desde 0, como el resto) del valor de la clave en el `text.yaml`.
+  Cada problema sale una vez, con el primer paso en que aparece.
