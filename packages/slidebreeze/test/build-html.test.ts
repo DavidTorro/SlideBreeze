@@ -63,6 +63,13 @@ describe("single HTML build", () => {
     expect(result.html).not.toContain("/@slidebreeze/fonts/");
   });
 
+  it("brings only the icons the slides import", () => {
+    expect(result.html).toContain("M5 12h14");
+    // ArrowLeft and AArrowDown are not used: their drawings stay out.
+    expect(result.html).not.toContain("M19 12H5");
+    expect(result.html).not.toContain("M3.304 13h6.392");
+  });
+
   it("embeds each slide's style.css, applied only to its own slide", () => {
     expect(result.html).toMatch(/\[data-slide="?intro"?\] \.photo\{border-radius:8px\}/);
   });

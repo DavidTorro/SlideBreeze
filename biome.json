@@ -7,7 +7,12 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!.changeset/*.md", "!packages/slidebreeze/schema/presentation.schema.json"]
+    "includes": [
+      "**",
+      "!.changeset/*.md",
+      "!packages/slidebreeze/schema/presentation.schema.json",
+      "!packages/slidebreeze/src/runtime/icons.ts"
+    ]
   },
   "formatter": {
     "enabled": true,

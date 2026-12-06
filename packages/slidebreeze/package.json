@@ -11,6 +11,7 @@
     "./jsx-dev-runtime": "./src/runtime/jsx-dev-runtime.ts",
     "./vite": "./src/build/vite-plugin.ts",
     "./internal": "./src/runtime/internal.ts",
+    "./icons": "./src/runtime/icons.ts",
     "./schema/presentation.schema.json": "./schema/presentation.schema.json"
   },
   "files": [
@@ -20,10 +21,12 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "schema": "node src/cli/write-schema.ts"
+    "schema": "node src/cli/write-schema.ts",
+    "icons": "node src/cli/write-icons.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "lucide": "^1.88.0",
     "postcss": "^8.5.34",
     "postcss-selector-parser": "^7.2.1",
     "tailwindcss": "^4.3.5",

@@ -1,4 +1,5 @@
 import { defineSlide } from "slidebreeze";
+import { ArrowRight } from "slidebreeze/icons";
 
 // Tailwind measures on the 1920 px canvas: everything is twice Tailwind's size (spec §12).
 // Screen and dark variants generate nothing: the slide looks the same on every device.
@@ -29,5 +30,7 @@ export default defineSlide(({ text }) => (
     <h1 data-measure="h1-class" class="text-base">
       {text.label}
     </h1>
+    {/* A Lucide icon: inline SVG in the text color, sized by its class (spec §17). */}
+    <ArrowRight data-measure="icon" class="size-12 text-[rgb(255,0,0)]" />
   </section>
 ));

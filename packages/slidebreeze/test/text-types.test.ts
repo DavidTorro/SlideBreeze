@@ -102,6 +102,7 @@ describe("writeTextTypes", () => {
           paths: {
             slidebreeze: [join(src, "index.ts")],
             "slidebreeze/jsx-runtime": [join(src, "runtime/jsx-runtime.ts")],
+            "slidebreeze/icons": [join(src, "runtime/icons.ts")],
           },
         },
         include: ["slides", ".slidebreeze/types"],

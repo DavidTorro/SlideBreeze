@@ -13,6 +13,8 @@ describe("runtime boundary", () => {
         (match) => match[1],
       );
       for (const specifier of specifiers) {
+        // The icon module is the one exception: it brings Lucide's icon data, nothing else.
+        if (name === "icons.ts" && specifier === "lucide") continue;
         expect(specifier, `${name} imports ${specifier}`).toMatch(/^\.\/[\w-]+\.ts$/);
       }
     }

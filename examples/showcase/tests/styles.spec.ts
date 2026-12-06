@@ -105,3 +105,20 @@ test.describe("styles/global.css", () => {
     }
   });
 });
+
+test.describe("icons", () => {
+  test("an icon is an inline SVG drawn in the text color, sized by Tailwind", async ({ page }) => {
+    await open(page);
+    const icon = await page.evaluate(() => {
+      const svg = document.querySelector('[data-measure="icon"]') as SVGSVGElement;
+      const path = svg.querySelector("path") as SVGPathElement;
+      return {
+        tag: svg.localName,
+        width: getComputedStyle(svg).width,
+        stroke: getComputedStyle(path).stroke,
+        hidden: svg.getAttribute("aria-hidden"),
+      };
+    });
+    expect(icon).toEqual({ tag: "svg", width: "96px", stroke: "rgb(255, 0, 0)", hidden: "true" });
+  });
+});

@@ -97,7 +97,7 @@ fuentes de Google Fonts y recorte de fuentes (fase 2), estilos de impresión (fa
 - T5 — `style.css` aislado por slide: prefijo, `@keyframes`, error por `html`/`body`/`:root`. (S6) — commit «Scope each slide's style.css to its own slide»
 - T6 — `styles/global.css` procesado con Tailwind, dentro del lienzo, con sus restricciones. (S7) — commit «Process styles/global.css with Tailwind inside the canvas»
 - T7 — Inter incluida en el paquete con su licencia, como fuente por defecto. (S8) — commit «Bundle Inter as the default font»
-- T8 — `slidebreeze/icons` con Lucide: importación por nombre, solo los usados, accesibilidad. (S9) — pending
+- T8 — `slidebreeze/icons` con Lucide: importación por nombre, solo los usados, accesibilidad. (S9) — commit «Add slidebreeze/icons with every Lucide icon»
 - T9 — Especificación §12, §12.1, §17 y §26 (fuente, escala e iconos pasan a «Decidido») y changeset. (S1–S9) — pending
 
 ## Log
@@ -176,3 +176,14 @@ fuentes de Google Fonts y recorte de fuentes (fase 2), estilos de impresión (fa
   en `assets/fonts/` usa también la copia incluida en vez de dar error; los archivos propios ganan.
   `dev` sirve solo esos archivos en `/@slidebreeze/fonts/`. Playwright arranca un segundo `dev`
   (puerto 5198) con el fixture de estilos como raíz para probar `dev` sin fuentes del tema.
+- L11 — 2026-12-06 · «Sí, sigue». Decisiones de T8: dependencia `lucide` 1.88.0 (ISC). Se probó
+  que el runtime aceptase el dibujo de Lucide directamente como etiqueta JSX, pero TypeScript lo
+  rechaza (TS2604), así que `src/runtime/icons.ts` se genera (`pnpm --filter slidebreeze icons`,
+  con prueba de sincronía): un componente por nombre que exporta Lucide, alias incluidos (2507), cada
+  uno una función sin efectos, así que el build deja fuera los que no se importan (probado: el HTML
+  no trae los trazos de iconos no usados). El archivo generado queda fuera de Biome. La prueba de
+  frontera del runtime permite solo `lucide` y solo en `icons.ts`. `icon()` dibuja un `<svg>` con los
+  atributos de Lucide; propuesta no pedida en S9: tamaño por defecto `1em` (sigue al texto; una
+  clase como `size-12` lo cambia) en vez de los 24 px de Lucide, que en el lienzo serían
+  diminutos. `aria-hidden="true"` por defecto; con `aria-label`, `role="img"`. Los iconos aceptan
+  `step`, `animate` y cualquier atributo, como cualquier elemento.

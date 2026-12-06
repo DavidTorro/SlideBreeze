@@ -40,6 +40,7 @@ beforeAll(async () => {
       alias: {
         "slidebreeze/internal": src("runtime/internal.ts"),
         "slidebreeze/jsx-dev-runtime": src("runtime/jsx-dev-runtime.ts"),
+        "slidebreeze/icons": src("runtime/icons.ts"),
       },
     },
   });
