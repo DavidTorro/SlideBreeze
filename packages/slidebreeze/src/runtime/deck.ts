@@ -16,6 +16,11 @@ export interface SlideSource {
   /** The module namespace of `slide.tsx`. */
   readonly module: { readonly default?: unknown };
   readonly text: TextModule;
+  /**
+   * Why the slide could not be loaded (a file that does not compile, in `dev`): shown in place of
+   * the slide, already formatted with its file, line and code.
+   */
+  readonly error?: string | undefined;
 }
 
 /** A slide of the presentation, as listed in `presentation.json`. */
@@ -39,12 +44,16 @@ export interface Deck {
   readonly current: number;
   /** Shows the slide at `index` and hides the others. */
   show(index: number): void;
-  /** Renders one slide again with new code or text (hot updates in `dev`). */
-  update(index: number, source: Partial<Pick<SlideSource, "module" | "text">>): void;
+  /** Renders one slide again with new code, text or a load error (hot updates in `dev`). */
+  update(index: number, source: Partial<Pick<SlideSource, "module" | "text" | "error">>): void;
 }
 
 /** Renders one slide into `container`. Errors are shown in place so they are visible in `dev`. */
 export function mountSlide(source: SlideSource, container: Element): void {
+  if (source.error !== undefined) {
+    showError(new Error(source.error), container);
+    return;
+  }
   try {
     const slide = source.module.default;
     if (!isSlideDefinition(slide)) {
@@ -68,7 +77,8 @@ function showError(error: unknown, container: Element): void {
   box.setAttribute("data-slidebreeze-error", "");
   box.setAttribute(
     "style",
-    "margin:0;padding:32px;font:16px/1.5 ui-monospace,monospace;white-space:pre-wrap;color:#ffd7d7;background:#3b0d0d",
+    // Sized for the 1920×1080 canvas, filling the slide, so it can be read once scaled down.
+    "box-sizing:border-box;width:100%;height:100%;margin:0;padding:64px;overflow:auto;font:28px/1.5 ui-monospace,monospace;white-space:pre-wrap;color:#ffd7d7;background:#3b0d0d",
   );
   box.textContent = error instanceof Error ? error.message : String(error);
   container.replaceChildren(box);

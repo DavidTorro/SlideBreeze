@@ -104,4 +104,23 @@ describe("createDeck", () => {
     deck.update(1, { module: { default: defineSlide(({ text }) => <p>{text.title}!</p>) } });
     expect(deck.slides[1]?.innerHTML).toBe("<p>B2!</p>");
   });
+
+  it("shows a load error in place of its slide until an update clears it", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const failed: DeckSlide = {
+      ...slide("b", "B"),
+      error: "slides/b/slide.tsx:1:5: Unexpected token",
+    };
+    const deck = createDeck(canvas(), [slide("a", "A"), failed], { lang: "en" });
+    expect(deck.slides[1]?.querySelector("[data-slidebreeze-error]")?.textContent).toBe(
+      "slides/b/slide.tsx:1:5: Unexpected token",
+    );
+    expect(deck.slides[0]?.textContent).toBe("A");
+
+    deck.update(1, { error: "slides/b/text.yaml:2:1: Invalid YAML: …" });
+    expect(deck.slides[1]?.textContent).toBe("slides/b/text.yaml:2:1: Invalid YAML: …");
+
+    deck.update(1, { error: undefined });
+    expect(deck.slides[1]?.textContent).toBe("B");
+  });
 });

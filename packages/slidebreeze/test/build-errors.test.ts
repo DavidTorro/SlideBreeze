@@ -88,6 +88,17 @@ describe("build error messages", () => {
     );
   });
 
+  it("drops the long path Vite gives to an import it cannot resolve", () => {
+    const error = {
+      message:
+        'Failed to resolve import "./nope.jpg" from "../../../../tmp/p/slides/01-intro/slide.tsx". Does the file exist?',
+      id: slide,
+    };
+    expect(formatBuildError(error, root)).toBe(
+      'slides/01-intro/slide.tsx: Failed to resolve import "./nope.jpg". Does the file exist?',
+    );
+  });
+
   it("strips terminal colors", () => {
     expect(formatBuildError(new Error("\u001b[31mred\u001b[39m"), root)).toBe("red");
   });

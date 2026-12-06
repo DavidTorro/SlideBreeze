@@ -21,8 +21,8 @@ export interface PlayerOptions {
 export interface Player {
   readonly navigator: Navigator;
   readonly animations: Animations;
-  /** Renders one slide again with new code or text and reads its steps again (hot updates). */
-  update(index: number, source: Partial<Pick<SlideSource, "module" | "text">>): void;
+  /** Renders one slide again with new code, text or a load error and reads its steps again. */
+  update(index: number, source: Partial<Pick<SlideSource, "module" | "text" | "error">>): void;
   /** Removes every listener the player added. */
   destroy(): void;
 }

@@ -99,7 +99,7 @@ con tsdown y publicarlo (fase 4).
 
 - T1 — Esqueleto de la CLI con cac: `bin`, `--help`, `--version`, comando desconocido, errores sin traza y códigos de salida; `vite` como dependencia. (S1, S7) — 9d3250a
 - T2 — `slidebreeze build` sobre `buildHtml`; el showcase lo usa; `build.ts` fuera y los demás scripts a `scripts/`. (S2, S6) — c63cc87
-- T3 — `slidebreeze dev` sin `vite.config.ts`; las pruebas de Playwright del showcase lo arrancan. (S3) — pending
+- T3 — `slidebreeze dev` sin `vite.config.ts`; las pruebas de Playwright del showcase lo arrancan. (S3) — bdbc9aa
 - T4 — Errores de compilación sobre la slide afectada, con línea y trozo de código, que se van sin recargar. (S4) — pending
 - T5 — Errores de toda la presentación sobre el lienzo, sin overlay de Vite. (S4) — pending
 - T6 — `slidebreeze add slide <nombre>` con `--after`, archivos base dentro del paquete y tipos. (S5) — pending
@@ -144,3 +144,15 @@ con tsdown y publicarlo (fase 4).
   `localhost` por defecto, las pruebas de Playwright pasan de `127.0.0.1` a `localhost`. Al quitar
   `vite.config.ts`, el showcase declara `@types/node` para sus pruebas (antes llegaba de rebote por
   Vite).
+- L6 — 2026-12-06 · T4, decisiones de implementación (`src/build/dev-slides.ts`). En `dev`, la
+  entrada carga cada slide con su propio `import()`; el HTML final sigue importándolas de forma
+  estática, en un único script, y no lleva nada de esto. Si una slide no carga, la página pregunta
+  a `dev` por qué (`/@slidebreeze/slide-error?index=n`): el servidor transforma sus archivos y los
+  del proyecto que importan, y responde con el mensaje de `formatBuildError`. Tras cada
+  actualización en caliente, incluso si el código nuevo no carga, cada slide tocada vuelve a
+  preguntar, y así el error se va al guardar el arreglo sin recargar la página. Un manejador de
+  errores propio, colocado antes del de Vite, imprime en la terminal el mismo mensaje (una vez,
+  hasta que cambie un archivo) y responde sin el overlay, que además queda desactivado. Crear o
+  borrar un archivo en la carpeta de una slide (la imagen que faltaba) recarga su código y su
+  texto. El recuadro de error se agranda para el lienzo de 1920 (letra de 28 px, ocupa la slide
+  entera), también para los errores al pintar que ya existían.

@@ -50,7 +50,11 @@ const isToolError = (value: unknown): value is ToolError =>
 
 /** The message alone: no colors, no plugin name, no frame or stack trace of the tool. */
 function cleanMessage(raw: string): { message: string; hints: string[] } {
-  const text = raw.replace(ANSI, "").replace(PLUGIN_PREFIX, "");
+  const text = raw
+    .replace(ANSI, "")
+    .replace(PLUGIN_PREFIX, "")
+    // Vite names the importing file with a long relative path; the location already says it.
+    .replace(/ from "[^"]*"(?=\. Does the file exist\?)/, "");
   const hints = [...text.matchAll(HELP_LINE)].map((match) => (match[1] ?? "").trim());
   const end = text.search(MESSAGE_END);
   const message = (end === -1 ? text : text.slice(0, end)).replace(HELP_LINE, "").trim();

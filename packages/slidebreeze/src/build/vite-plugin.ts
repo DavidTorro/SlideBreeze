@@ -1,9 +1,17 @@
 import { existsSync, readFileSync } from "node:fs";
-import { basename, relative, resolve } from "node:path";
+import { basename, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import type { Plugin, ResolvedConfig } from "vite";
 import type { Presentation } from "../schema/presentation.ts";
+import {
+  devEntryBody,
+  devErrorHandler,
+  type EntrySlide,
+  SLIDE_ERROR_URL,
+  slideErrorMiddleware,
+  slideUrls,
+} from "./dev-slides.ts";
 import {
   BUNDLED_FONTS_DIR,
   BUNDLED_FONTS_URL,
@@ -53,8 +61,9 @@ const FALLBACK_DOCUMENT = { lang: "en", title: "SlideBreeze" } as const;
 /**
  * Code of the entry: builds the scaled stage, imports every slide and its text in the order of
  * `presentation.json`, mounts them all on the canvas and starts the player (steps, controls,
- * address, overview). In `dev` it also hot-updates each slide on its own; the final HTML gets no
- * HMR code.
+ * address, overview). The final HTML imports the slides statically, into one script. In `dev` each
+ * slide loads on its own and hot-updates on its own, so a slide that does not compile shows its
+ * error in its place (see `devEntryBody`); the final HTML gets none of that code.
  *
  * @param styled For each slide, whether its folder has a `style.css` to import.
  */
@@ -63,26 +72,15 @@ export function entryCode(
   hot: boolean,
   styled: readonly boolean[] = [],
 ): string {
-  const urls: string[] = [];
-  const imports: string[] = [];
-  const slides = presentation.slides.map((slide, index) => {
+  const slides: EntrySlide[] = presentation.slides.map((slide, index) => {
     const dir = slideDir(slide.dir);
-    const slideUrl = JSON.stringify(`/${dir}/slide.tsx`);
-    const textUrl = JSON.stringify(`/${dir}/text.yaml`);
-    urls.push(slideUrl, textUrl);
-    imports.push(
-      `import * as slide${index} from ${slideUrl};`,
-      `import text${index} from ${textUrl};`,
-      ...(styled[index] ? [`import ${JSON.stringify(`/${dir}/${SLIDE_STYLE_FILE}`)};`] : []),
-    );
     const fields = [
       `id: ${JSON.stringify(slide.id)}`,
       `dir: ${JSON.stringify(dir)}`,
       ...(slide.section === undefined ? [] : [`section: ${JSON.stringify(slide.section)}`]),
-      `module: slide${index}`,
-      `text: text${index}`,
-    ];
-    return `  { ${fields.join(", ")} },`;
+    ].join(", ");
+    const urls = slideUrls(dir, styled[index] ?? false).map((url) => JSON.stringify(url));
+    return { dir, urls, fields };
   });
   const stageOptions = JSON.stringify({ letterbox: stageTheme(presentation).letterbox });
   const deckOptions = JSON.stringify({ lang: presentation.lang });
@@ -91,34 +89,27 @@ export function entryCode(
     transitions: presentation.slides.map((slide) => slide.transition ?? presentation.transition),
     ...(hot ? { dev: true } : {}),
   });
-  return `import ${JSON.stringify(STYLES_URL)};
-import { createDeck, createStage, startPlayer } from "slidebreeze/internal";
-${imports.join("\n")}
-
+  const start = (sources: string): string => `
 const stage = createStage(document.getElementById("slidebreeze"), ${stageOptions});
-const deck = createDeck(stage.canvas, [
-${slides.join("\n")}
-], ${deckOptions});
-const player = startPlayer(deck, ${playerOptions});
-${hot ? hotCode(urls) : ""}`;
-}
+const deck = createDeck(stage.canvas, ${sources}, ${deckOptions});
+const player = startPlayer(deck, ${playerOptions});`;
+  const head = `import ${JSON.stringify(STYLES_URL)};
+import { createDeck, createStage, startPlayer } from "slidebreeze/internal";`;
+  if (hot)
+    return `${head}
+${devEntryBody(slides, start)}`;
 
-/** Each slide accepts its own `slide.tsx` and `text.yaml`; only that slide is rendered again. */
-function hotCode(urls: readonly string[]): string {
-  return `
-if (import.meta.hot) {
-  import.meta.hot.accept([${urls.join(", ")}], (modules) => {
-    for (let index = 0; index < modules.length / 2; index++) {
-      const nextSlide = modules[index * 2];
-      const nextText = modules[index * 2 + 1];
-      if (!nextSlide && !nextText) continue;
-      player.update(index, {
-        ...(nextSlide ? { module: nextSlide } : {}),
-        ...(nextText ? { text: nextText.default } : {}),
-      });
-    }
-  });
-}
+  const imports = slides.flatMap((slide, index) => [
+    `import * as slide${index} from ${slide.urls[0]};`,
+    `import text${index} from ${slide.urls[1]};`,
+    ...slide.urls.slice(2).map((url) => `import ${url};`),
+  ]);
+  const sources = slides.map(
+    (slide, index) => `  { ${slide.fields}, module: slide${index}, text: text${index} },`,
+  );
+  return `${head}
+${imports.join("\n")}
+${start(`[\n${sources.join("\n")}\n]`)}
 `;
 }
 
@@ -187,6 +178,8 @@ function core(): Plugin {
         oxc: { jsx: { runtime: "automatic", importSource: "slidebreeze" } },
         resolve: { alias: FRAMEWORK_ALIASES },
         appType: "custom",
+        // Errors show on the slide they belong to, never in an overlay over the presentation.
+        server: { hmr: { overlay: false } },
       };
     },
 
@@ -211,8 +204,32 @@ function core(): Plugin {
         }
         server.ws.send({ type: "full-reload" });
       };
+      const errors = devErrorHandler(config.root, config.logger);
+      /**
+       * A file that appears or disappears in a slide folder (an image the YAML or the code points
+       * at) can fix or break that slide: load its code and text again.
+       */
+      const reloadSlideOf = (file: string): void => {
+        let dirs: string[];
+        try {
+          dirs = loadPresentation(config.root).slides.map((slide) => slideDir(slide.dir));
+        } catch {
+          return;
+        }
+        const dir = dirs.find((dir) => file.startsWith(resolve(config.root, dir) + sep));
+        if (dir === undefined) return;
+        for (const name of SLIDE_FILES) {
+          for (const module of server.moduleGraph.getModulesByFile(
+            resolve(config.root, dir, name),
+          ) ?? []) {
+            void server.reloadModule(module);
+          }
+        }
+      };
       const onFileEvent = (event: "add" | "change" | "unlink", path: string): void => {
         const file = resolve(path);
+        errors.reset();
+        if (event !== "change") reloadSlideOf(file);
         if (file === manifestPath) {
           updateTypes();
           reloadEntry();
@@ -245,6 +262,8 @@ function core(): Plugin {
         res.end(readFileSync(resolve(BUNDLED_FONTS_DIR, name)));
       });
 
+      server.middlewares.use(SLIDE_ERROR_URL, slideErrorMiddleware(server, config.root));
+
       server.middlewares.use(async (req, res, next) => {
         const url = req.url?.split("?")[0];
         if (url !== "/" && url !== "/index.html") return next();
@@ -269,6 +288,12 @@ function core(): Plugin {
           next(error);
         }
       });
+
+      // After Vite's own middlewares, before its error handler: errors of the files dev serves
+      // are printed in the terminal and answered without Vite's overlay.
+      return () => {
+        server.middlewares.use(errors.handle);
+      };
     },
 
     resolveId(id) {
