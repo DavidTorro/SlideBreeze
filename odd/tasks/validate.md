@@ -88,7 +88,7 @@ de sintaxis, para seguir en torno a 1 s), todo lo que necesita un navegador (`ch
 
 - T1 — Comando `validate` con `--slide`, informe en texto y `--json`, códigos de salida. (S1, S2) — 7eb8c23
 - T2 — Manifiesto, carpetas y CSS aislado con los mensajes de `dev`. (S3, S7) — a192ffd
-- T3 — Claves del YAML frente al diseño, YAML ilegible y texto escrito en `slide.tsx`. (S4) — pending
+- T3 — Claves del YAML frente al diseño, YAML ilegible y texto escrito en `slide.tsx`. (S4) — 3838ebc, f182222, 1291655
 - T4 — Rutas que no existen y números de `count`. (S5, S9) — pending
 - T5 — `vw`/`vh`, variantes de Tailwind y colores repetidos. (S6) — pending
 - T6 — Enlaces externos, recursos remotos y `@import` remoto. (S8) — pending
@@ -137,5 +137,12 @@ de sintaxis, para seguir en torno a 1 s), todo lo que necesita un navegador (`ch
   `.js` de la carpeta, como lee Tailwind) y los del YAML, `yaml-syntax`. El detector de texto
   escrito en el código pasa de la prueba del showcase a `src/validate/literal-text.ts` y revisa
   todos los archivos de código de la carpeta. `parseYaml`, `IMAGE_PATH` y `NOT_LOCAL` de
-  `yaml-module.ts` pasan a exportarse. T3 son tres commits: 3838ebc (leer YAML y código), 2dbcaa1
-  (texto escrito en el código) y el de las claves.
+  `yaml-module.ts` pasan a exportarse. T3 son tres commits: 3838ebc (leer YAML y código), f182222
+  (texto escrito en el código) y 1291655 (las claves).
+- L6 — 2026-12-06 · T4, decisiones de implementación. Las rutas que no existen usan la misma regla
+  que `dev` para saber qué valor es una imagen (`IMAGE_PATH` y `NOT_LOCAL` de `yaml-module.ts`);
+  las de vídeo se añaden cuando `full-build` las incruste (su S6), cambiando solo `isLocalFile` de
+  `src/validate/assets.ts`. Para `count` se miran los elementos con `animate="count"` escrito tal
+  cual, y en ellos cada expresión que lee un texto, también desde los elementos de una lista
+  (`metric.value` dentro de `text.metrics.map(…)`): cada valor de texto se lee con `parseCount` del
+  runtime y el `lang` del manifiesto. Los números escritos sin comillas en el YAML siempre valen.
