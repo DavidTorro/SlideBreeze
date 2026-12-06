@@ -1,3 +1,26 @@
-title: Demo
+eyebrow: How it works
+title: From a folder to *one file*.
+folder:
+  name: slides/01-intro/
+  files:
+    - name: slide.tsx
+      role: the design
+    - name: text.yaml
+      role: the words
+    - name: style.css
+      role: optional styles
+build:
+  name: slidebreeze build
+  detail: styles, fonts and images inlined
+output:
+  name: showcase.html
+  detail: one file, no network
+destinations:
+  - Any laptop
+  - A projector
+  - Email
 notes: |
-  Placeholder until its task lands.
+  Each slide is a folder: the design in slide.tsx, the words in text.yaml.
+  Click: the build packs code, styles, fonts and images together.
+  Click: out comes one HTML file that never touches the network.
+  Click: open it anywhere, project it, or send it by email.
