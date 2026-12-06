@@ -27,6 +27,11 @@ export interface AnimationOptions {
   readonly dev?: boolean;
   /** The transition into each slide (its own, or the presentation's). `fade` when missing. */
   readonly transitions?: readonly Transition[];
+  /**
+   * Plays the entrance of the slide the presentation opens on. True when it opens without a
+   * position in the address; with one, that position appears in its final state (spec §10.2).
+   */
+  readonly animateStart?: boolean;
 }
 
 export function startAnimations(
@@ -68,11 +73,15 @@ export function startAnimations(
     playTransition(motion, deck.slides[left] as HTMLElement, event.container, {
       transition: options.transitions?.[event.slide] ?? "fade",
       forward: event.direction === "backward" ? false : event.slide > left,
+      reduced: motion.reduced,
       stillLeft: () => deck.current !== left,
     });
-    if (event.direction === "forward") play(event.slide, 0);
+    // Going back, or jumping to a step past 0, shows the slide in its final state; entering it from
+    // the start (forward, or a jump such as a click in the overview) plays its entrance.
+    if (event.step === 0 && event.direction !== "backward") play(event.slide, 0);
   };
   const off = navigator.on(onEvent);
+  if (options.animateStart && navigator.position.step === 0) play(navigator.position.slide, 0);
 
   return {
     motion,

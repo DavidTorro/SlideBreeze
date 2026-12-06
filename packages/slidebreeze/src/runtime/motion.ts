@@ -14,6 +14,8 @@ export const DURATION = 500;
 export const EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
 /** Length of the short fade that replaces every animation with reduced motion (spec §18). */
 export const REDUCED_DURATION = 200;
+/** That fade: opacity only, from 0 to the element's own. */
+export const REDUCED_FRAMES: Keyframe[] = [{ offset: 0, opacity: 0 }];
 
 export interface PlayOptions {
   /** The slide container the animation belongs to, so a slide's animations can be dropped. */

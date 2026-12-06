@@ -4,7 +4,7 @@
  * runs the other way when going back. Both slides are visible while it runs, and only `transform`
  * and `opacity` move.
  */
-import type { Motion } from "./motion.ts";
+import { type Motion, REDUCED_DURATION } from "./motion.ts";
 
 export const TRANSITIONS = ["none", "fade", "slide", "zoom"] as const;
 export type Transition = (typeof TRANSITIONS)[number];
@@ -44,7 +44,8 @@ export function transitionFrames(
 export interface TransitionOptions {
   readonly transition: Transition;
   readonly forward: boolean;
-  readonly duration?: number;
+  /** Reduced motion: any transition but `none` becomes a short cross-fade. */
+  readonly reduced?: boolean;
   /** Whether the slide being left should be hidden when the transition ends. */
   readonly stillLeft: () => boolean;
 }
@@ -59,9 +60,10 @@ export function playTransition(
   entering: HTMLElement,
   options: TransitionOptions,
 ): void {
-  const frames = transitionFrames(options.transition, options.forward);
+  const reduced = options.reduced === true && options.transition !== "none";
+  const frames = transitionFrames(reduced ? "fade" : options.transition, options.forward);
   if (!frames || leaving === entering) return;
-  const duration = options.duration === undefined ? {} : { duration: options.duration };
+  const duration = reduced ? { duration: REDUCED_DURATION } : {};
 
   // The slide being entered is drawn above the one being left, whatever their order.
   entering.style.setProperty("z-index", "1");

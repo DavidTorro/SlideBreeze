@@ -2,7 +2,7 @@
 import { playCount } from "./count.ts";
 import { customFrames } from "./custom.ts";
 import { playDraw } from "./draw.ts";
-import type { Motion } from "./motion.ts";
+import { type Motion, REDUCED_DURATION, REDUCED_FRAMES } from "./motion.ts";
 import { readStagger, type Target } from "./plan.ts";
 import { GROW_FRAMES, PRESET_FRAMES } from "./presets.ts";
 
@@ -20,6 +20,16 @@ export function playTarget(
   context: EffectContext,
 ): void {
   const { element, animation, delay } = target;
+  if (motion.reduced) {
+    // Reduced motion (spec §18): every animation becomes a short fade, and draw, count and grow
+    // show their final state straight away.
+    motion.play(element, REDUCED_FRAMES, {
+      group,
+      delay: delay + (animation.custom?.delay ?? 0),
+      duration: REDUCED_DURATION,
+    });
+    return;
+  }
   if (animation.custom) {
     const { duration, easing } = animation.custom;
     motion.play(element, customFrames(animation.custom), {

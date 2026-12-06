@@ -1,4 +1,4 @@
-import { bindAddress, startPosition } from "./address.ts";
+import { bindAddress, parseAddress, startPosition } from "./address.ts";
 import { type Animations, startAnimations } from "./animations.ts";
 import type { Deck, SlideSource } from "./deck.ts";
 import { bindKeyboard, type KeyAction, toggleFullscreen } from "./keyboard.ts";
@@ -40,6 +40,7 @@ export function startPlayer(deck: Deck, options: PlayerOptions = {}): Player {
 
   const animations = startAnimations(deck, navigator, {
     dev: options.dev ?? false,
+    animateStart: parseAddress(win.location.hash) === null,
     ...(options.transitions ? { transitions: options.transitions } : {}),
   });
   const overview = createOverview(deck, navigator, animations.finish);

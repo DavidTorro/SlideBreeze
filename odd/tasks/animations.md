@@ -103,7 +103,7 @@ Fuera de alcance: «morph» entre slides (después de la v0.1), PDF y `check` en
 - T5 — `draw` en trazos y en `<svg>`, con `stagger`. (S4) — a9a25d6
 - T6 — `count`: lectura y formato por idioma, ancho reservado, aviso si no se entiende. (S5) — c4427ab
 - T7 — `grow` y `grow-x`. (S6) — 3383fdc
-- T8 — Transiciones entre slides en ambos sentidos. (S7) — pending
+- T8 — Transiciones entre slides en ambos sentidos. (S7) — c995e4a
 - T9 — Movimiento reducido y estado final al volver atrás o abrir con dirección. (S8, S9) — pending
 - T10 — Pruebas de Playwright: estados intermedios y finales, navegación rápida, limpieza y movimiento reducido. (S1–S9) — pending
 - T11 — Especificación §11 (reglas de `stagger`, claves a medida, excepción de `draw`, `grow-x`, duración de `count`, transiciones) y changeset. (S1–S9) — pending
@@ -155,3 +155,10 @@ Fuera de alcance: «morph» entre slides (después de la v0.1), PDF y `check` en
     queda `inert` y conserva su último fotograma hasta ocultarse, para no reaparecer un instante. En
     un salto (vista general o dirección editada), `slide` va hacia delante si la slide de destino está
     después. El reproductor recibe la transición de cada slide ya resuelta (`transitions`).
+  - Movimiento reducido: cada elemento hace un fundido de 200 ms solo con `opacity` y conserva sus
+    retrasos (`stagger` y `delay`); `draw`, `count` y `grow` aparecen ya en su estado final con ese
+    fundido, y cualquier transición salvo `none` pasa a un fundido cruzado de 200 ms.
+  - Abrir la presentación **sin** posición en la dirección reproduce la entrada de la primera slide
+    (sin transición); con posición (`#/3/2`, también al recargar) aparece en su estado final, como dice
+    §10.2. Un salto al paso 0 (clic en la vista general) reproduce la entrada de la slide; un salto a un
+    paso mayor la muestra en su estado final. En ambos casos hay transición.
