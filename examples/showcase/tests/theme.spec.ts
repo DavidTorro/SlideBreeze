@@ -14,7 +14,7 @@ async function themeStyles(page: Page) {
       sectionBackground: style("section").backgroundColor,
       sectionColor: style("section").color,
       titleFont: style("h1").fontFamily,
-      subtitleColor: style("p").color,
+      subtitleColor: style("h1 + p").color,
     };
   });
 }

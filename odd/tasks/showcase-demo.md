@@ -66,7 +66,7 @@ Fuera de alcance: `check` y `pnpm showcase:check` (fase 2), PDF de la demo (fase
 
 ## Tasks
 
-- T1 — `presentation.json` de la demo: cinco slides, secciones, transiciones, tema y barra de progreso. (S1, S3) — pending
+- T1 — `presentation.json` de la demo: cinco slides, secciones, transiciones, tema y barra de progreso. (S1, S3) — 2499134
 - T2 — Slide 1 `intro`: portada editorial con entrada animada (rehace la de la fase 0). (S1–S4) — pending
 - T3 — Slide 2 `problem`: composición asimétrica con pasos. (S1–S4) — pending
 - T4 — Slide 3 `data`: métricas con `count` y gráfico con `grow` y `draw`. (S1–S4) — pending

@@ -10,7 +10,7 @@ export const readHtml = (): string => readFileSync(HTML_PATH, "utf8");
 /** Waits until the first slide is on screen with its fonts loaded and its image decoded. */
 export async function expectSlideReady(page: Page): Promise<void> {
   const intro = page.locator('[data-slide="intro"]');
-  await expect(intro.locator("h1")).toHaveText("Meet SlideBreeze");
+  await expect(intro.locator("h1")).toHaveText("Slides that breathe.");
   await expect(page.locator("[data-slidebreeze-error]")).toHaveCount(0);
   const ready = await page.evaluate(async () => {
     await document.fonts.ready;

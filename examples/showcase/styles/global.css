@@ -1,0 +1,15 @@
+/* Pieces shared by every slide of the showcase, through Tailwind (spec §12). */
+
+/* Big editorial titles in the heading font; emphasis is the accent color, not italics. */
+.display {
+  @apply font-heading leading-[1.02] tracking-[-0.02em];
+
+  & em {
+    @apply not-italic text-accent;
+  }
+}
+
+/* A small label above a title. */
+.eyebrow {
+  @apply text-sm font-semibold uppercase tracking-[0.18em] text-accent;
+}

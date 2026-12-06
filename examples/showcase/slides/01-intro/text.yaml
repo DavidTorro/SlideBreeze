@@ -1,9 +1,12 @@
-title: Meet **SlideBreeze**
-subtitle: Slides that *breathe*
+kicker: SlideBreeze · the showcase
+title: Slides that *breathe*.
+subtitle: Designed by your AI agent. Shipped as one HTML file that opens anywhere, even offline.
 points:
   - Free-form design
-  - Built-in animation
-  - One single HTML file
+  - Animation built in
+  - Text in plain YAML
 photo: images/hero.jpg
 notes: |
-  Say hello and explain in 30 seconds what this is about.
+  Welcome. This deck is the SlideBreeze showcase, built with SlideBreeze itself.
+  In one sentence: your AI agent designs the slides, SlideBreeze plays them,
+  and everything ends up in a single HTML file that works without internet.
