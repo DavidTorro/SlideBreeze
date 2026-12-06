@@ -10,6 +10,9 @@ export default defineConfig({
   // Writes output/showcase.html fresh, for the tests of the single HTML file.
   globalSetup: "./tests/build-html.ts",
   outputDir: "test-results",
+  // Reference screenshots of the demo (spec §20): strict per-pixel colors, so that a theme color
+  // with a similar brightness still fails the comparison (the default 0.2 lets it through).
+  expect: { toHaveScreenshot: { threshold: 0.02 } },
   reporter: "list",
   use: {
     baseURL: `http://127.0.0.1:${port}`,

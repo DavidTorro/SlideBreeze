@@ -67,3 +67,39 @@ for (const [width, height] of [
     expect(ratio).toBeLessThanOrEqual(MAX_DIFF_RATIO);
   });
 }
+
+/** Each slide of the demo with every step revealed, in `dev` and in the final HTML (spec §13). */
+for (const [slide, hash] of [
+  ["intro", "#/1"],
+  ["problem", "#/2/3"],
+  ["data", "#/3/2"],
+  ["demo", "#/4/3"],
+  ["closing", "#/5"],
+] as const) {
+  test(`${slide}: the final HTML looks like dev`, async ({ browser }, testInfo) => {
+    const shoot = async (url: string, name: string): Promise<Buffer> => {
+      const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+      await page.goto(url + hash);
+      await expect(page.locator(`[data-slide="${slide}"] h1`)).toBeVisible();
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await Promise.all([...document.images].map((image) => image.decode().catch(() => null)));
+      });
+      await page.waitForFunction(() => document.getAnimations().length === 0);
+      const shot = await page.screenshot({ path: testInfo.outputPath(`${name}-${slide}.png`) });
+      await page.close();
+      return shot;
+    };
+    const dev = await shoot("/", "dev");
+    const html = await shoot(HTML_URL, "html");
+
+    const page = await browser.newPage();
+    const ratio = await diffRatio(page, dev, html);
+    await page.close();
+    testInfo.annotations.push({
+      type: "diff",
+      description: `${(ratio * 100).toFixed(4)}% of pixels`,
+    });
+    expect(ratio).toBeLessThanOrEqual(MAX_DIFF_RATIO);
+  });
+}
