@@ -2,11 +2,12 @@ import { createReport, type Report, type ReportIssue } from "../cli/report.ts";
 import { didYouMean } from "../schema/errors.ts";
 import { PRESENTATION_FILE } from "../schema/presentation.ts";
 import { checkMissingFiles } from "./assets.ts";
+import { checkCanvas } from "./canvas.ts";
 import { checkCountNumbers } from "./count.ts";
 import { checkGlobalCss, checkSlideCss } from "./css.ts";
 import { checkLiteralText } from "./literal-text.ts";
 import { checkManifest } from "./manifest.ts";
-import { loadSlide } from "./slide.ts";
+import { type LoadedSlide, loadSlide } from "./slide.ts";
 import { checkTextKeys } from "./text-keys.ts";
 
 /**
@@ -48,8 +49,10 @@ export function validateProject(root: string, options: ValidateOptions = {}): Re
   }
 
   const issues: ReportIssue[] = [...manifest.issues];
+  const slides: LoadedSlide[] = [];
   for (const ref of manifest.slides) {
     const slide = loadSlide(root, ref);
+    slides.push(slide);
     issues.push(...slide.issues);
     issues.push(...checkSlideCss(root, ref));
     issues.push(...checkTextKeys(slide));
@@ -58,11 +61,28 @@ export function validateProject(root: string, options: ValidateOptions = {}): Re
     for (const code of slide.code) issues.push(...checkLiteralText(code, ref.id, slide.yamlFile));
   }
   issues.push(...checkGlobalCss(root));
+  issues.push(...checkCanvas(root, slides, manifest.colors));
 
   // With --slide, only that slide's files and the manifest are reported.
-  return createReport(
+  const kept =
     only === undefined
       ? issues
-      : issues.filter((issue) => issue.slide === only || issue.file === PRESENTATION_FILE),
+      : issues.filter((issue) => issue.slide === only || issue.file === PRESENTATION_FILE);
+  return createReport(sortIssues(kept, manifest.ids));
+}
+
+/** The manifest first, then each slide in the order of the manifest, then shared files; by place. */
+function sortIssues(issues: readonly ReportIssue[], ids: readonly string[]): ReportIssue[] {
+  const group = (issue: ReportIssue): number => {
+    if (issue.file === PRESENTATION_FILE) return -1;
+    const index = issue.slide === undefined ? -1 : ids.indexOf(issue.slide);
+    return index === -1 ? ids.length : index;
+  };
+  return [...issues].sort(
+    (a, b) =>
+      group(a) - group(b) ||
+      (a.file < b.file ? -1 : a.file > b.file ? 1 : 0) ||
+      (a.line ?? 0) - (b.line ?? 0) ||
+      (a.column ?? 0) - (b.column ?? 0),
   );
 }

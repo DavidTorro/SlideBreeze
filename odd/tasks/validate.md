@@ -89,7 +89,7 @@ de sintaxis, para seguir en torno a 1 s), todo lo que necesita un navegador (`ch
 - T1 — Comando `validate` con `--slide`, informe en texto y `--json`, códigos de salida. (S1, S2) — 7eb8c23
 - T2 — Manifiesto, carpetas y CSS aislado con los mensajes de `dev`. (S3, S7) — a192ffd
 - T3 — Claves del YAML frente al diseño, YAML ilegible y texto escrito en `slide.tsx`. (S4) — 3838ebc, f182222, 1291655
-- T4 — Rutas que no existen y números de `count`. (S5, S9) — pending
+- T4 — Rutas que no existen y números de `count`. (S5, S9) — aadffda
 - T5 — `vw`/`vh`, variantes de Tailwind y colores repetidos. (S6) — pending
 - T6 — Enlaces externos, recursos remotos y `@import` remoto. (S8) — pending
 - T7 — Tipos del YAML; fuera `write-text-types.ts`; `typecheck` del showcase con `validate`; tiempo medido. (S1, S10) — pending
@@ -146,3 +146,15 @@ de sintaxis, para seguir en torno a 1 s), todo lo que necesita un navegador (`ch
   cual, y en ellos cada expresión que lee un texto, también desde los elementos de una lista
   (`metric.value` dentro de `text.metrics.map(…)`): cada valor de texto se lee con `parseCount` del
   runtime y el `lang` del manifiesto. Los números escritos sin comillas en el YAML siempre valen.
+- L7 — 2026-12-06 · T5, decisiones de implementación. Las clases se buscan en todas las cadenas del
+  código de la carpeta (también en constantes y plantillas), porque Tailwind genera CSS para
+  cualquiera de ellas; `h-screen`, `min-h-dvh`, `w-svw`… también son `vw-vh`, porque miden la
+  ventana. En `style` se revisan las cadenas del atributo (también `${n}vh`). Un `@media` que
+  depende de la ventana o del equipo (`width`, `height`, `aspect-ratio`, `orientation`,
+  `prefers-color-scheme`…) en `style.css` o `global.css` es un aviso `media-query`, porque §9 dice
+  que `validate` avisa de las media queries; `prefers-reduced-motion` y `print` valen. Los colores
+  a mano se buscan en los valores entre corchetes de las clases (`text-[#5DCAA5]`), en `style` y en
+  `style.css`, no en atributos de SVG como `stroke="#5DCAA5"` (el showcase los usa y no tienen
+  clase equivalente directa); `styles/global.css` no cuenta, porque ya es compartido. Un aviso por
+  slide, en su primer uso; si el color ya está en el tema, la pista dice su nombre. El informe se
+  ordena: manifiesto, cada slide en el orden del manifiesto y los archivos compartidos al final.
