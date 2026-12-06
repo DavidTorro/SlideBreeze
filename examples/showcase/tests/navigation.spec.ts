@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, type Page, test } from "@playwright/test";
-import { NAVIGATION_FIXTURE } from "./build-html.ts";
+import { NAVIGATION_FIXTURE, STYLES_FIXTURE } from "./build-html.ts";
 
 /**
  * Steps and navigation in the final HTML (spec §10), on the framework's three-slide fixture:
@@ -276,8 +276,9 @@ test.describe("progress bar", () => {
   });
 
   test("is not in the DOM when presentation.json does not ask for it", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.locator("[data-slidebreeze-canvas] h1")).toBeVisible();
+    // The styles fixture leaves `progress` out (the showcase asks for the bar).
+    await page.goto(pathToFileURL(join(STYLES_FIXTURE, "output", "styles.html")).href);
+    await expect(page.locator("[data-slide-index]")).toHaveCount(3);
     await expect(page.locator("[data-slidebreeze-progress]")).toHaveCount(0);
   });
 });

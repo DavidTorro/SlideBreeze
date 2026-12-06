@@ -3,11 +3,13 @@ import { expect, type Page, test } from "@playwright/test";
 // Band color derived from the showcase background #14141F (see odd/tasks/canvas-scaling.md, Log).
 const LETTERBOX = "rgb(9, 9, 17)";
 const CANVAS = "[data-slidebreeze-canvas]";
+/** The first slide of the showcase, the one the deck opens on. */
+const INTRO = '[data-slide="intro"]';
 
 async function openDeck(page: Page, width: number, height: number): Promise<void> {
   await page.setViewportSize({ width, height });
   await page.goto("/");
-  await expect(page.locator(`${CANVAS} h1`)).toBeVisible();
+  await expect(page.locator(`${INTRO} h1`)).toBeVisible();
   await expect(page.locator("[data-slidebreeze-error]")).toHaveCount(0);
 }
 
@@ -55,7 +57,7 @@ test("keeps the title text sharp at 3840×2160 (review the screenshot)", async (
   page,
 }, testInfo) => {
   await openDeck(page, 3840, 2160);
-  const title = page.locator(`${CANVAS} h1`);
+  const title = page.locator(`${INTRO} h1`);
   // The canvas is scaled ×2, so the title must be rendered at twice its 1920-canvas size…
   const box = await title.boundingBox();
   // The computed width is the unscaled layout width, without offsetWidth's rounding.

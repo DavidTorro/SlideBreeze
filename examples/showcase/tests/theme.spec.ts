@@ -7,7 +7,7 @@ async function themeStyles(page: Page) {
   return page.evaluate(() => {
     const canvas = document.querySelector("[data-slidebreeze-canvas]") as HTMLElement;
     const style = (selector: string) =>
-      getComputedStyle(canvas.querySelector(selector) as HTMLElement);
+      getComputedStyle(canvas.querySelector(`[data-slide="intro"] ${selector}`) as HTMLElement);
     return {
       canvasBackground: getComputedStyle(canvas).backgroundColor,
       canvasFont: getComputedStyle(canvas).fontFamily,

@@ -4,8 +4,23 @@
   "title": "SlideBreeze showcase",
   "lang": "en",
   "theme": {
-    "colors": { "bg": "#14141F", "text": "#F1EFE8", "accent": "#5DCAA5", "muted": "#B4B2A9" },
+    "colors": {
+      "bg": "#14141F",
+      "surface": "#1D1D2C",
+      "text": "#F1EFE8",
+      "accent": "#5DCAA5",
+      "warm": "#E8A86B",
+      "muted": "#B4B2A9"
+    },
     "fonts": { "heading": "Fraunces", "body": "Inter" }
   },
-  "slides": [{ "id": "intro", "dir": "slides/01-intro", "section": "Opening" }]
+  "transition": "fade",
+  "progress": true,
+  "slides": [
+    { "id": "intro", "dir": "slides/01-intro", "section": "Opening" },
+    { "id": "problem", "dir": "slides/02-problem", "section": "Why", "transition": "none" },
+    { "id": "data", "dir": "slides/03-data", "section": "The engine", "transition": "slide" },
+    { "id": "demo", "dir": "slides/04-demo", "section": "The engine" },
+    { "id": "closing", "dir": "slides/05-closing", "section": "Closing", "transition": "zoom" }
+  ]
 }
