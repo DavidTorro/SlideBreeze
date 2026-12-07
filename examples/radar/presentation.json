@@ -1,0 +1,32 @@
+{
+  "$schema": "./node_modules/slidebreeze/schema/presentation.schema.json",
+  "id": "radar",
+  "title": "Radar: a local AI news workflow",
+  "lang": "en",
+  "theme": {
+    "colors": {
+      "bg": "#F5F1E8",
+      "paper": "#FFFDF8",
+      "text": "#15151D",
+      "accent": "#C8234F",
+      "glow": "#F27199",
+      "muted": "#56565E",
+      "line": "#D7D0C4",
+      "night": "#15151D"
+    },
+    "fonts": { "heading": "Inter", "body": "Inter", "mono": "JetBrains Mono" }
+  },
+  "transition": "fade",
+  "progress": true,
+  "slides": [
+    { "id": "cover", "dir": "slides/01-cover", "section": "Opening" },
+    { "id": "noise", "dir": "slides/02-noise", "section": "The problem" },
+    { "id": "workflow", "dir": "slides/03-workflow", "section": "The workflow" },
+    { "id": "focus", "dir": "slides/04-focus", "section": "The workflow", "transition": "none" },
+    { "id": "zoom", "dir": "slides/04-zoom", "section": "The workflow", "transition": "none" },
+    { "id": "local", "dir": "slides/05-local", "section": "Local AI" },
+    { "id": "prompt", "dir": "slides/06-prompt", "section": "Local AI" },
+    { "id": "limits", "dir": "slides/07-limits", "section": "Honest limits" },
+    { "id": "demo", "dir": "slides/08-demo", "section": "Closing", "transition": "zoom" }
+  ]
+}

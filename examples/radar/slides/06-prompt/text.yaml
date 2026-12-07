@@ -1,0 +1,26 @@
+kicker: 06 — Prompt and output
+title: A narrow prompt, *a short answer.*
+promptTitle: Prompt template
+prompt:
+  - You summarise changes for a busy reader.
+  - Use only the context below.
+  - If nothing important changed, say so.
+  - "Answer with a subject and at most three bullets."
+  - "CONTEXT:"
+  - "{{changes}}"
+via: Local model
+outputTitle: Draft email
+illustrative: Illustrative output · not a real run
+subjectLabel: Subject
+subject: "Radar: two changes worth reading"
+bullets:
+  - Source A published a release that renames a configuration option.
+  - Source B's README now describes an offline install.
+  - Nothing else changed since yesterday.
+footer: Each bullet should link back to the line it came from.
+folio:
+  left: Radar · A local AI workflow
+  right: "07 / 09"
+notes: |
+  The prompt is short and strict: only the context, at most three bullets, and permission to say nothing changed.
+  Click: the draft appears. Click: its bullets. This output is illustrative, written for the talk, not captured from a real run.

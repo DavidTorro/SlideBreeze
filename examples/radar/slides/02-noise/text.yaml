@@ -1,0 +1,25 @@
+kicker: 02 — The problem
+title: Too much *input*, not enough reading time.
+lede: Every project you follow publishes something. Reading all of it is a job nobody signed up for.
+verdict: Radar reads the **two sources you choose** and ignores the rest on purpose.
+sources:
+  - Release tags
+  - Issue threads
+  - Changelogs
+  - Newsletters
+  - Project README
+  - Forum posts
+  - Blog posts
+  - Social feeds
+  - Roadmaps
+  - Release notes
+  - Discussions
+  - Model cards
+kept: Kept
+illustrative: Illustrative sources · not a real feed
+folio:
+  left: Radar · A local AI workflow
+  right: "02 / 09"
+notes: |
+  Every project publishes in many places at once. Nobody reads all of it.
+  Click: Radar keeps two sources you choose. Click: ignoring the rest is a decision, not a gap.

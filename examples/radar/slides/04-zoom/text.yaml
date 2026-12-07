@@ -1,0 +1,31 @@
+kicker: 04 — Zoom in
+title: "Zoom in: where the *context* is built."
+graphAlt: "Enlarged view of three steps: merge, changes and local model."
+nodes:
+  - label: Schedule
+    detail: Every morning
+  - label: Source A
+    detail: Release notes
+  - label: Source B
+    detail: Project README
+  - label: Merge
+    detail: One document
+  - label: Changes
+    detail: Only what is new
+  - label: Local model
+    detail: Writes a summary
+  - label: Email
+    detail: One short draft
+callouts:
+  - title: Merge
+    body: Both sources become one plain-text document.
+  - title: Changes
+    body: Only lines that differ from yesterday's copy stay.
+  - title: Local model
+    body: Reads that short document, never the whole web.
+folio:
+  left: Radar · A local AI workflow
+  right: "05 / 09"
+notes: |
+  We zoom into the frame: merge, keep only what changed, and only then ask the local model.
+  Click: one sentence per step. The model never needs more than this short document.

@@ -1,0 +1,18 @@
+kicker: 07 — Honest limits
+title: Local is not *automatically* right.
+lede: Running the model at home changes where the data goes. It does not change what a small model gets wrong.
+limits:
+  - title: It can be wrong.
+    body: A model can miss or misread a change. Keep a link from every bullet to its source.
+  - title: Private needs checking.
+    body: The prompt stays on your machine; logs, synced folders and the email itself still deserve a look.
+  - title: Hardware sets the pace.
+    body: Speed depends on your computer and the model size. Measure it before promising a schedule.
+  - title: You still decide.
+    body: Radar drafts a reading list. Acting on it remains a human step.
+folio:
+  left: Radar · A local AI workflow
+  right: "08 / 09"
+notes: |
+  Four honest limits, one per click. The model can be wrong; local is not automatically private; hardware sets the pace; and a person still decides.
+  No performance or reliability numbers are claimed in this deck.
