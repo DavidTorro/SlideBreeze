@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { copyFixture, runBin } from "./cli-helpers.ts";
@@ -124,6 +124,16 @@ describe("slidebreeze validate (validate.md S1, S2)", () => {
     const result = runBin(["validate"], { cwd: root });
     expect(result.stdout).toContain("0 errors, 1 warning.");
     expect(result.status).toBe(0);
+  });
+
+  it("writes the types of text.yaml, also when it finds errors (spec §8.3)", () => {
+    const root = project();
+    breakManifest(root);
+    const types = join(root, ".slidebreeze/types/slides/01-intro/text.d.yaml.ts");
+    expect(existsSync(types)).toBe(false);
+    const result = runBin(["validate"], { cwd: root });
+    expect(result.status).toBe(1);
+    expect(readFileSync(types, "utf8")).toContain("export type Text = {");
   });
 
   it("rejects an unknown --slide id with a suggestion", () => {

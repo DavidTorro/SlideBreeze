@@ -165,3 +165,11 @@ de sintaxis, para seguir en torno a 1 s), todo lo que necesita un navegador (`ch
   aviso señala su clave en el YAML. Un `@import` remoto es el error `remote-import`; su mensaje
   sigue a S4 de `full-build.md` (poner la fuente en `theme.fonts` o copiar el archivo) y, si el
   build lo escribe distinto, se igualan al fusionar.
+- L9 — 2026-12-07 · T7. `validate` escribe los tipos de cada `text.yaml` que se puede leer, también
+  con `--slide` (de todas las slides) y aunque encuentre errores; lo hace el comando
+  (`writeTypes` de `validateProject`), no las pruebas que solo revisan. El `typecheck` del showcase
+  es ahora `slidebreeze validate && tsc --noEmit` y `scripts/write-text-types.ts` desaparece.
+  Comprobado: borrando `examples/showcase/.slidebreeze/`, `pnpm typecheck` pasa. Tiempo medido en
+  la máquina del mantenedor (Apple M4 Pro, Node 26): `slidebreeze validate` sobre el showcase tarda
+  0,21–0,22 s de principio a fin (5 ejecuciones), arranque de Node y de la CLI incluidos; la
+  revisión en sí, unos 15 ms. Sin errores ni avisos.

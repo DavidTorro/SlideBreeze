@@ -1,3 +1,4 @@
+import { writeTextTypes } from "../build/text-types.ts";
 import { createReport, type Report, type ReportIssue } from "../cli/report.ts";
 import { didYouMean } from "../schema/errors.ts";
 import { PRESENTATION_FILE } from "../schema/presentation.ts";
@@ -20,6 +21,11 @@ import { checkTextKeys } from "./text-keys.ts";
 export interface ValidateOptions {
   /** Review only this slide (and the manifest). */
   readonly slide?: string;
+  /**
+   * Write the types of every `text.yaml` that can be read to `.slidebreeze/types/` (spec §8.3),
+   * whatever else the review finds, so the editor and `tsc` know the texts.
+   */
+  readonly writeTypes?: boolean;
 }
 
 /** `--slide` names a slide that is not in `presentation.json`. */
@@ -60,6 +66,9 @@ export function validateProject(root: string, options: ValidateOptions = {}): Re
     issues.push(...checkMissingFiles(root, slide));
     issues.push(...checkCountNumbers(slide, manifest.lang));
     for (const code of slide.code) issues.push(...checkLiteralText(code, ref.id, slide.yamlFile));
+  }
+  if (options.writeTypes) {
+    for (const slide of slides) if (slide.yaml !== undefined) writeTextTypes(root, [slide.ref.dir]);
   }
   issues.push(...checkGlobalCss(root));
   issues.push(...checkCanvas(root, slides, manifest.colors));
