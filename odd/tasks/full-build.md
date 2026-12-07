@@ -102,7 +102,7 @@ Fuera de alcance: los avisos de `validate` sobre enlaces externos y recursos rem
 - T5 — Revisión final del HTML: ninguna dirección salvo enlaces y excepciones; clic en enlace sin cambio de slide. (S4) — 5acc6f1
 - T6 — Aviso de 25 MB con desglose. (S5) — 0814539
 - T7 — Rutas de vídeo en `text.yaml`, incrustación y aviso de vídeo largo. (S6) — 3453377, e36a7c1
-- T8 — Pruebas del showcase, `docs/en` y `docs/es`, especificación y changeset. (S7) — pending
+- T8 — Pruebas del showcase, `docs/en` y `docs/es`, especificación y changeset. (S7) — c55075d
 
 ## Log
 
