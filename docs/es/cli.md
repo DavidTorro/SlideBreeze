@@ -8,7 +8,8 @@ ejecuta con `pnpm slidebreeze <comando>` o desde los scripts del `package.json` 
   "scripts": {
     "dev": "slidebreeze dev",
     "build": "slidebreeze build",
-    "validate": "slidebreeze validate"
+    "validate": "slidebreeze validate",
+    "pdf": "slidebreeze pdf"
   }
 }
 ```
@@ -23,12 +24,11 @@ Tailwind.
 | `slidebreeze add slide <nombre>` | Crea la carpeta de una slide con archivos base y la añade        |
 | `slidebreeze validate [carpeta]` | Revisa la presentación sin navegador, en menos de un segundo     |
 | `slidebreeze check [carpeta]`    | Pinta cada slide en cada paso, hace capturas y mide problemas    |
-
-`pdf` se añadirá a esta página cuando llegue.
+| `slidebreeze pdf [carpeta]`      | Genera el HTML y lo imprime en un PDF en `output/pdf/`           |
 
 ## Comportamiento común
 
-- **Qué proyecto.** `dev`, `build`, `validate` y `check` trabajan en la carpeta actual o en la que
+- **Qué proyecto.** `dev`, `build`, `validate`, `check` y `pdf` trabajan en la carpeta actual o en la que
   se les pase: `slidebreeze build charlas/q3`. `add slide` trabaja en la carpeta actual. Si ahí no hay
   `presentation.json`, el comando lo dice y propone `pnpm create slidebreeze`.
 - **Ayuda y versión.** `slidebreeze --help` lista los comandos, `slidebreeze <comando> --help`
@@ -216,26 +216,28 @@ Los errores terminan con código de salida 1; solo avisos, con 0.
 
 ### Reglas
 
-| Regla             | Gravedad | Qué encuentra                                                                                        |
-| ----------------- | -------- | ---------------------------------------------------------------------------------------------------- |
-| `manifest`        | error    | `presentation.json`: esquema, ids repetidos, carpetas que no existen o sin `slide.tsx`/`text.yaml`   |
-| `syntax`          | error    | Un archivo de código de la carpeta de una slide que no se puede analizar                             |
-| `yaml-syntax`     | error    | Un `text.yaml` que no se puede leer                                                                  |
-| `missing-key`     | error    | Un texto que el diseño lee y `text.yaml` no tiene (`text.title`, `text.a.b`, elementos de una lista) |
-| `unused-key`      | aviso    | Una clave de `text.yaml` que el diseño nunca lee (`notes` vale)                                      |
-| `literal-text`    | aviso    | Texto escrito en el código en vez de en `text.yaml` (texto JSX, `alt`, `title`, `aria-label`…)       |
-| `missing-file`    | error    | Una ruta de imagen de `text.yaml` que no existe                                                      |
-| `count-number`    | error    | Un valor de `count` que no se puede leer como número con el `lang` de la presentación                |
-| `css-scope`       | error    | `html`, `body` o `:root` en un `style.css` o en `styles/global.css`                                  |
-| `css-theme`       | error    | `@theme` en esos archivos: el tema vive en `presentation.json`                                       |
-| `css-syntax`      | error    | CSS que no se puede leer                                                                             |
-| `vw-vh`           | error    | Unidades de la ventana (`vw`, `vh`, `dvh`…) o clases como `h-screen`: el lienzo mide 1920×1080       |
-| `device-variant`  | aviso    | `sm:`…`2xl:`, `max-md:`, `dark:` (no hacen nada) y `min-[800px]:` (siguen a la ventana)              |
-| `media-query`     | aviso    | `@media` sobre la ventana o el equipo en CSS (`prefers-reduced-motion` y `print` valen)              |
-| `repeated-color`  | aviso    | Un color hexadecimal escrito a mano en varias slides: llévalo a `theme.colors`                       |
-| `external-link`   | aviso    | `<a href="https://…">`: se permite, pero necesita internet al hacer clic                             |
-| `remote-resource` | aviso    | Una imagen o `url()` de internet: el build la descarga e incrusta; mejor una copia local             |
-| `remote-import`   | error    | Un `@import` remoto en CSS: pon la fuente en `theme.fonts` o copia el archivo                        |
+| Regla             | Gravedad | Qué encuentra                                                                                                 |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
+| `manifest`        | error    | `presentation.json`: esquema, ids repetidos, carpetas que no existen o sin `slide.tsx`/`text.yaml`            |
+| `syntax`          | error    | Un archivo de código de la carpeta de una slide que no se puede analizar                                      |
+| `yaml-syntax`     | error    | Un `text.yaml` que no se puede leer                                                                           |
+| `missing-key`     | error    | Un texto que el diseño lee y `text.yaml` no tiene (`text.title`, `text.a.b`, elementos de una lista)          |
+| `unused-key`      | aviso    | Una clave de `text.yaml` que el diseño nunca lee (`notes` vale)                                               |
+| `literal-text`    | aviso    | Texto escrito en el código en vez de en `text.yaml` (texto JSX, `alt`, `title`, `aria-label`…)                |
+| `missing-file`    | error    | Una ruta de imagen de `text.yaml` que no existe                                                               |
+| `img-alt`         | error    | Un `<img>` sin `alt`; `alt=""` solo para imágenes decorativas, y la descripción en `text.yaml` para las demás |
+| `tabindex`        | aviso    | Un `tabindex` literal mayor que 0, que desordena el recorrido del teclado                                     |
+| `count-number`    | error    | Un valor de `count` que no se puede leer como número con el `lang` de la presentación                         |
+| `css-scope`       | error    | `html`, `body` o `:root` en un `style.css` o en `styles/global.css`                                           |
+| `css-theme`       | error    | `@theme` en esos archivos: el tema vive en `presentation.json`                                                |
+| `css-syntax`      | error    | CSS que no se puede leer                                                                                      |
+| `vw-vh`           | error    | Unidades de la ventana (`vw`, `vh`, `dvh`…) o clases como `h-screen`: el lienzo mide 1920×1080                |
+| `device-variant`  | aviso    | `sm:`…`2xl:`, `max-md:`, `dark:` (no hacen nada) y `min-[800px]:` (siguen a la ventana)                       |
+| `media-query`     | aviso    | `@media` sobre la ventana o el equipo en CSS (`prefers-reduced-motion` y `print` valen)                       |
+| `repeated-color`  | aviso    | Un color hexadecimal escrito a mano en varias slides: llévalo a `theme.colors`                                |
+| `external-link`   | aviso    | `<a href="https://…">`: se permite, pero necesita internet al hacer clic                                      |
+| `remote-resource` | aviso    | Una imagen o `url()` de internet: el build la descarga e incrusta; mejor una copia local                      |
+| `remote-import`   | error    | Un `@import` remoto en CSS: pon la fuente en `theme.fonts` o copia el archivo                                 |
 
 Un texto leído con una clave que solo existe al ejecutar el código (`text[clave]`) no se revisa. Los
 errores de tipos son cosa del editor y de `tsc`; lo que necesita un navegador (texto que se sale,
@@ -276,6 +278,7 @@ así que nunca queda una vieja; con `--slide`, las de las demás slides se queda
 | `presentation-error` | error         | Toda la presentación muestra un error (`presentation.json`, el tema, `styles/global.css`). No se comprueba nada más hasta arreglarlo.                                                                                                  |
 | `console-error`      | error         | La página escribe `console.error`.                                                                                                                                                                                                     |
 | `uncaught-error`     | error         | La página lanza una excepción que nadie captura.                                                                                                                                                                                       |
+| `slide-title`        | aviso         | En el último paso no hay un encabezado `h1`–`h6` visible o accesible para lectores de pantalla. Una caja de error se informa con `slide-error`.                                                                                        |
 | `console-warning`    | aviso         | La página escribe `console.warn`.                                                                                                                                                                                                      |
 | `remote-resource`    | aviso         | Una imagen o un archivo de internet. `check` lo bloquea, así que no sale en las capturas; el build lo incrusta.                                                                                                                        |
 
@@ -334,7 +337,78 @@ proyecto.
 
 ### Chromium
 
-`check` necesita Chromium; `dev` y `build` no lo cargan nunca. La primera vez, `check` lo descarga
-(unos 150 MB) en la caché de Playwright de tu equipo, que comparten todos los proyectos, con un aviso
-antes de empezar y su progreso. Sin conexión, el error lo dice: vuelve a ejecutar
-`slidebreeze check` cuando tengas conexión.
+`check` y `pdf` necesitan Chromium; `dev` y `build` no lo cargan nunca. La primera vez, el comando lo
+descarga (unos 150 MB) en la caché de Playwright de tu equipo, que comparten todos los proyectos, con
+un aviso antes de empezar y su progreso. Sin conexión, el error lo dice: vuelve a ejecutar el mismo
+comando cuando tengas conexión.
+
+## `slidebreeze pdf [carpeta]`
+
+Hace un PDF de la presentación para compartirla o imprimirla. Genera el HTML final igual que `build`
+(también escribe `output/<id>.html`), abre ese archivo en un Chromium sin interfaz y lo imprime; al
+terminar dice dónde está el PDF, sus páginas, su peso y cuánto ha tardado:
+
+```text
+slidebreeze: wrote output/mi-charla.html (151.1 KB)
+slidebreeze: wrote output/pdf/mi-charla.pdf (5 pages, 395.2 KB, 0.5 s)
+```
+
+Por defecto el PDF es vectorial: una página de 1920×1080 px (16:9) por slide, en su estado final,
+con todos los pasos revelados y las animaciones terminadas. El texto se puede seleccionar y buscar,
+sigue nítido con zoom, los enlaces se pueden pulsar y las fuentes del tema van incrustadas. Un vídeo
+se imprime como su portada o, si no tiene, como su primer fotograma.
+
+```bash
+pnpm slidebreeze pdf
+pnpm slidebreeze pdf --steps --slides 2-4
+pnpm slidebreeze pdf --notes
+```
+
+| Opción             | Significado                                                                                  |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| `--steps`          | Una página por paso: cada slide desde el paso 0 (nada revelado) hasta el último.             |
+| `--notes`          | Páginas A4 verticales: la slide arriba y debajo sus `notes` del `text.yaml`.                 |
+| `--slides <lista>` | Solo esas slides, contadas desde 1 como en la dirección: `3`, `2-4` o `1,3,5-7`.             |
+| `--raster`         | Cada página es una captura a doble tamaño (3840×2160): para efectos que no se imprimen bien. |
+
+### Archivos
+
+Cada ejecución escribe un solo PDF en `output/pdf/`, con el `id` de `presentation.json`:
+
+| Opciones  | Archivo                     |
+| --------- | --------------------------- |
+| ninguna   | `output/pdf/<id>.pdf`       |
+| `--steps` | `output/pdf/<id>-steps.pdf` |
+| `--notes` | `output/pdf/<id>-notes.pdf` |
+
+`--slides` y `--raster` mantienen el mismo nombre (todo lo de `output/` se vuelve a generar); con
+`--slides`, la última línea dice además qué slides tiene el PDF: `with slides 2-3: problem, data`.
+`--steps` y `--notes` juntos son un error: ejecuta `pdf` una vez para cada uno.
+
+### Páginas de notas
+
+Con `--notes`, cada slide tiene una página A4 vertical: la slide a todo el ancho de la página y
+debajo sus `notes`, en negro sobre blanco, con la fuente `body` del tema, con `**negrita**`,
+`*cursiva*` y los saltos de línea del YAML. Las notas nunca se leen como HTML. Una slide sin `notes`
+tiene su página con el espacio de debajo vacío. Unas notas que no caben en una página siguen en la
+siguiente, sin repetir la slide.
+
+### `--raster`
+
+Un plan B cuando un efecto (un filtro, una mezcla) no se ve bien en el PDF vectorial. Cada slide se
+captura a 3840×2160 y las capturas se imprimen con el mismo Chromium en páginas del mismo tamaño (las
+páginas A4 de `--notes` mantienen sus notas como texto). El texto de la slide no se puede
+seleccionar y el archivo pesa más. Vale con `--steps`, `--notes` y `--slides`.
+
+### Errores
+
+Cualquier error sale con código 1 y no deja ningún PDF (uno anterior no se toca):
+
+- el build falla: el mismo mensaje que `build`;
+- un `--slides` incorrecto (`--slides 9: the presentation has 5 slides, numbered from 1 to 5.`), un
+  rango al revés (`4-2`) o `--steps` con `--notes`: se comprueban antes de generar o escribir nada;
+- la página falla al imprimirse: una slide que lanza una excepción al pintarse (con su
+  `slide.tsx`), una excepción sin capturar, un `console.error` o un archivo que no carga. Ejecuta
+  `slidebreeze check` para ver el problema sobre su slide;
+- la página pide algo que no es su propio archivo: la petición se bloquea y se informa, porque el
+  HTML final no debe hacer ninguna petición. Nada sale de tu equipo.

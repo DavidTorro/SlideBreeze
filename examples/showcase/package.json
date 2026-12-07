@@ -8,6 +8,7 @@
     "dev": "slidebreeze dev",
     "build": "slidebreeze build",
     "check": "slidebreeze check",
+    "pdf": "slidebreeze pdf",
     "typecheck": "slidebreeze validate && tsc --noEmit",
     "test:visual": "playwright test"
   },

@@ -188,12 +188,19 @@ title: Slower, softer entrance
 | `pnpm slidebreeze validate`                     | Reviews every file without a browser, in under a second      |
 | `pnpm slidebreeze check`                        | Screenshots every slide at every step and measures problems  |
 | `pnpm slidebreeze build`                        | Writes `output/<id>.html`, one self-contained file           |
+| `pnpm slidebreeze pdf`                          | Builds HTML and writes `output/pdf/<id>.pdf`                 |
 
 `validate` and `check` take `--slide <id>` (only that slide) and `--json` (one JSON object
 `{ ok, errors, warnings, issues }`, plus `screenshots` in `check`). Each issue has `severity`,
 `rule`, `file`, `line`, `key` (of `text.yaml`), `slide`, `step`, `message` and `hint`. Errors exit
 with code 1; warnings alone with 0. The first `check` downloads Chromium (about 150 MB) once.
 `pnpm typecheck` runs `validate` and then TypeScript.
+
+`pdf` downloads the same Chromium on first use. It supports `--steps` (one page per step,
+`<id>-steps.pdf`), `--notes` (A4 slide and speaker notes, `<id>-notes.pdf`), `--slides 1,3,5-7`
+(counted from 1), and `--raster` (double-resolution images for effects that do not print well).
+Choose either `--steps` or `--notes`, never both. Ctrl+P / Cmd+P also prints every slide in its
+final state from the offline HTML; closing print preserves the current slide and step.
 
 ## The loop: write → validate → check → fix
 
@@ -209,6 +216,7 @@ After each change, until both are clean:
 | `check` rule                       | Usual fix                                                        |
 | ---------------------------------- | ---------------------------------------------------------------- |
 | `text-overflow`, `text-off-canvas` | Shorter text in `text.yaml`, a smaller font or more room         |
+| `slide-title`                      | Add a visible or screen-reader-only `h1`–`h6` heading            |
 | `contrast`                         | Darker text or lighter background (4.5:1, 3:1 from 48 px)        |
 | `image-not-loaded`                 | Wrong path in `text.yaml` (it starts at the slide folder)        |
 | `slide-error`                      | The slide shows an error instead of its design: read the message |
@@ -217,6 +225,9 @@ After each change, until both are clean:
 
 Finish with `pnpm slidebreeze build` and say where `output/<id>.html` is: it opens with a double
 click. Keys: → and ← move, F full screen, H overview.
+
+In a framework clone, `docs/en/visual-storytelling.md` and `examples/radar/` show diagram/zoom
+recipes; `examples/adapter-lab/` shows optional 3D with static PDF fallbacks, not built-in components.
 
 ## How to work
 
@@ -230,5 +241,8 @@ click. Keys: → and ← move, F full screen, H overview.
 5. Run the loop and look at every screenshot before you say you are done.
 6. Asked to change one slide: touch only that slide's folder (and its entry in `presentation.json`
    if needed), keep the theme and the other slides, and check it with `check --slide <id>`.
-7. Never present as available something this version does not have: there is no PDF export and no
-   speaker view yet. If asked for one, say so.
+7. Never present as available something this version does not have: there is no speaker view yet.
+   PDF export is available with `pnpm slidebreeze pdf`.
+8. Give every slide a heading (`h1`–`h6`). Every image needs `alt`: use `alt=""` only when decorative.
+   `validate` rejects missing `alt` (`img-alt`) and warns about positive `tabindex`; keep normal Tab
+   order instead. `check` warns about a missing slide heading (`slide-title`).

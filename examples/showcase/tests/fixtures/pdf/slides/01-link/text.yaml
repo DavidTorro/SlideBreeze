@@ -1,0 +1,6 @@
+title: A slide with a link
+label: Read the docs
+url: https://slidebreeze.com/docs
+notes: |
+  Say **this** first and *that* after.
+  <b>Not HTML</b> stays as text.

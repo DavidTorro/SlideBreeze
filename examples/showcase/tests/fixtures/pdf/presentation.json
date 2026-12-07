@@ -1,0 +1,25 @@
+{
+  "id": "pdf",
+  "title": "PDF fixture",
+  "lang": "en",
+  "theme": {
+    "colors": {
+      "bg": "#FFFFFF",
+      "text": "#111111"
+    }
+  },
+  "slides": [
+    {
+      "id": "link",
+      "dir": "slides/01-link"
+    },
+    {
+      "id": "quiet",
+      "dir": "slides/02-quiet"
+    },
+    {
+      "id": "long",
+      "dir": "slides/03-long"
+    }
+  ]
+}

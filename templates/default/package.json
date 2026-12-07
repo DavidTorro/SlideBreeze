@@ -7,6 +7,7 @@
     "build": "slidebreeze build",
     "validate": "slidebreeze validate",
     "check": "slidebreeze check",
+    "pdf": "slidebreeze pdf",
     "typecheck": "slidebreeze validate && tsc --noEmit"
   },
   "dependencies": {

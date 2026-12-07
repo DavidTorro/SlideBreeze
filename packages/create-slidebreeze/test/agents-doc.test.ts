@@ -80,7 +80,7 @@ describe("AGENTS.md of the template names every preset, transition and command",
     expect(all(/`pnpm slidebreeze (\w+)/g, section("## Commands"))).toEqual(unique(COMMAND_NAMES));
   });
 
-  it("only names commands that exist (no pdf in this phase)", () => {
+  it("only names commands that exist", () => {
     for (const name of all(/slidebreeze (\w+)/g)) expect(COMMAND_NAMES).toContain(name);
     for (const name of all(/(?:`| )(?:validate|check|build|dev) --([\w-]+)/g)) {
       expect(["slide", "json", "port", "open"]).toContain(name);
