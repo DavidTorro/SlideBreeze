@@ -1,0 +1,41 @@
+kicker: The Adapter Lab · parameter arithmetic
+chip: 05 — Count the numbers
+title: Count what you *train.*
+dimensions: "One layer: d = 4096 rows, k = 4096 columns, adapter rank r = 8."
+sizes:
+  d: 4096
+  k: 4096
+  r: 8
+full: Full update ΔW · d × k
+adapter: Rank-8 adapter · r × (d + k)
+sliver: ← the whole adapter, drawn to scale
+share:
+  percent: " %"
+  times: ×
+  middle: of the full update.
+  end: fewer numbers to train and to store.
+model:
+  caption: "Hypothetical model: 32 layers with 4 adapted 4096 × 4096 matrices each, 2 bytes per number."
+  sizes:
+    layers: 32
+    matrices: 4
+    bytes: 2
+  headers:
+    what: Update
+    parameters: Parameters
+    size: Size
+  rows:
+    full: Full update
+    adapter: Rank-8 adapters
+  gib: GiB
+  mib: MiB
+  honesty: Arithmetic only, for illustration. Nothing on this slide was measured or trained.
+folio:
+  deck: SlideBreeze · The Adapter Lab
+  page: 05 / 08
+notes: |
+  Now the real sizes. A full update of one 4096 by 4096 layer is 16,777,216 numbers.
+  Click: a rank-8 adapter is 8 times 8,192, which is 65,536. The bar is drawn to scale.
+  Click: that is 0.39 percent, 256 times fewer.
+  Click: across a hypothetical model, 4 GiB of update becomes 16 MiB. Pure arithmetic, nothing
+  measured.

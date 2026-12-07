@@ -1,0 +1,42 @@
+kicker: The Adapter Lab · in code
+chip: 06 — A dozen lines
+title: The whole idea fits *on one screen.*
+lineOne: Line
+lineLabel: Lines
+lineRange: –
+code:
+  caption: An illustrative PyTorch sketch for reading, not a library. Shapes follow nn.Linear.
+  lines:
+    - "class LowRankAdapter(nn.Module):"
+    - "    def __init__(self, base, r=8, alpha=16):"
+    - "        super().__init__()"
+    - "        self.base = base.requires_grad_(False)"
+    - "        d, k = base.out_features, base.in_features"
+    - "        self.A = nn.Parameter(torch.randn(r, k) * 0.01)"
+    - "        self.B = nn.Parameter(torch.zeros(d, r))"
+    - "        self.scale = alpha / r"
+    - ""
+    - "    def forward(self, x):"
+    - "        low_rank = x @ self.A.T @ self.B.T"
+    - "        return self.base(x) + low_rank * self.scale"
+remarks:
+  - from: 4
+    to: 4
+    title: W stays frozen
+    body: The original layer gets no gradients, so training never changes it.
+  - from: 6
+    to: 7
+    title: B starts at zero
+    body: So B·A is zero at first, and the adapted layer begins exactly as the original.
+  - from: 11
+    to: 12
+    title: The small path is added
+    body: The input goes through A (r numbers wide) and B, then joins the frozen output.
+folio:
+  deck: SlideBreeze · The Adapter Lab
+  page: 06 / 08
+notes: |
+  The idea in code. It is a sketch for reading, not a library to install.
+  Click: line 4 freezes the base layer.
+  Click: A starts small and random, B starts at zero, so nothing changes until training moves B.
+  Click: the forward pass adds the low-rank path, scaled by alpha over r.

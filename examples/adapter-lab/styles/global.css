@@ -1,0 +1,100 @@
+/* Pieces shared by every slide of the Adapter Lab, through Tailwind (spec §12). */
+
+/* The page: 112 px margins, room at the bottom for the folio. */
+.lab-slide {
+  @apply relative flex h-full flex-col overflow-hidden px-[112px] pt-[88px] pb-[132px];
+}
+
+/* Small uppercase label above a title. */
+.kicker {
+  @apply text-[24px] leading-none font-bold tracking-[4px] uppercase;
+}
+
+/* Chapter marker: number and name of the idea. */
+.chip {
+  @apply text-[22px] leading-none font-semibold tracking-[2px] text-accent uppercase;
+}
+
+/* Big titles: tight, heavy, emphasis in the accent color instead of italics. */
+.display {
+  @apply font-heading leading-[1.02] font-bold tracking-[-0.045em];
+
+  & em {
+    @apply text-accent not-italic;
+  }
+}
+
+.on-navy .display em,
+.on-navy .chip {
+  @apply text-sky;
+}
+
+.lede {
+  @apply text-[34px] leading-[1.42];
+}
+
+/* Footer line with the deck name and the page number. */
+.folio {
+  @apply absolute right-[112px] bottom-[48px] left-[112px] flex justify-between border-t border-current pt-[20px] text-[20px] tracking-[2px] uppercase;
+}
+
+/* Formulas and code: tabular figures keep columns of numbers aligned. */
+.formula {
+  @apply font-semibold tracking-[-0.02em] tabular-nums;
+}
+
+/* ── <lab-scene>: the 3D scene and its still (components/lab-scene.ts) ───────────────────── */
+
+lab-scene {
+  @apply relative block;
+}
+
+lab-scene > canvas {
+  @apply block;
+}
+
+/* While the scene draws, its still steps aside; without WebGL the still stays. */
+lab-scene[data-scene-state="ready"] > [data-scene-fallback] {
+  @apply hidden;
+}
+
+/* Controls only make sense on a live scene. */
+lab-scene:not([data-scene-state="ready"]) [data-scene-controls] {
+  @apply hidden;
+}
+
+[data-scene-command="rotate"] [data-when="rotating"],
+[data-scene-command="rotate"][data-rotating="true"] [data-when="paused"] {
+  @apply hidden;
+}
+
+[data-scene-command="rotate"][data-rotating="true"] [data-when="rotating"] {
+  @apply inline;
+}
+
+/*
+ * Overview thumbnails and print/PDF pages are still copies of the slide: never a canvas there
+ * (a copied canvas is blank), always the still, and no controls. These rules come after the ones
+ * above with the same specificity, so they win.
+ */
+:is([data-slidebreeze-thumbnail], [data-slidebreeze-page]) lab-scene > canvas,
+:is([data-slidebreeze-thumbnail], [data-slidebreeze-page]) lab-scene [data-scene-controls] {
+  display: none;
+}
+
+:is([data-slidebreeze-thumbnail], [data-slidebreeze-page]) lab-scene > [data-scene-fallback] {
+  display: block;
+}
+
+/* Buttons over the scene: quiet, with a clear focus ring (spec §18). */
+.scene-button {
+  @apply cursor-pointer rounded-full border-2 border-accent bg-bg px-[22px] py-[10px] text-[20px] font-semibold text-accent;
+
+  &:hover {
+    @apply bg-frost;
+  }
+
+  &:focus-visible {
+    @apply outline-[6px] outline-offset-[4px] outline-text outline-solid;
+  }
+}

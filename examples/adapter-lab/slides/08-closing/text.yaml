@@ -1,0 +1,17 @@
+kicker: The Adapter Lab · what to remember
+title: Freeze the big part. *Learn the small part.* Then measure.
+lede: Low-rank adapters make adaptation cheap to train and to store. They do not make evaluation optional.
+takeaways:
+  - title: A layer multiplies by W.
+    detail: Adapting the model means changing what that multiplication does.
+  - title: ΔW = B·A is stored thin.
+    detail: r · (d + k) numbers instead of d · k; 0.39 % at rank 8 for a 4096 × 4096 layer.
+  - title: Rank is a dial, not a score.
+    detail: Choose it by evaluating on your own task.
+honesty: Every number in this deck is arithmetic on stated sizes. No model was trained or benchmarked to make it.
+folio:
+  deck: SlideBreeze · The Adapter Lab
+  page: 08 / 08
+notes: |
+  Three things to take home: what a layer does, why the adapter is small, and why the rank is a
+  choice you test. Everything shown was arithmetic; nothing was benchmarked.
