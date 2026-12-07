@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "slidebreeze dev",
     "build": "slidebreeze build",
+    "check": "slidebreeze check",
     "typecheck": "node ../../packages/slidebreeze/scripts/write-text-types.ts && tsc --noEmit",
     "test:visual": "playwright test"
   },

@@ -22,10 +22,12 @@ relevant section before changing behavior. Key sections: §7 project format · �
   also the visual test fixture (reference screenshots in `tests/showcase.spec.ts-snapshots/`).
 - Phase 2 (tools for the AI) in progress. Done: `cli-core`, the `slidebreeze` command with `dev`
   (compile errors shown on their own slide, whole-presentation errors over the canvas), `build`
-  and `add slide` (spec §14, user docs in `docs/en/cli.md` and `docs/es/cli.md`). Next, in
-  parallel: `full-build`, `validate` and `check`; then `create-slidebreeze`. See spec §23 and
-  `odd/tasks/`.
-- The commands below exist, except `pnpm showcase:check`, which arrives with `check` in phase 2.
+  and `add slide` (spec §14, user docs in `docs/en/cli.md` and `docs/es/cli.md`), and `check`
+  (headless Chromium screenshots of every step and visual problems, spec §14.2; code in
+  `src/check/`). Next, in parallel: `full-build` and `validate`; then `create-slidebreeze`. See
+  spec §23 and `odd/tasks/`.
+- The commands below exist. `pnpm showcase:check` must stay green (0 errors); review the
+  screenshots it writes in `examples/showcase/.slidebreeze/check/`.
 - New CLI commands go in `packages/slidebreeze/src/cli/commands/<name>.ts` and are listed in
   `src/cli/commands/index.ts`. Repo scripts that generate files of the repository (schema, icons,
   showcase text types) live in `packages/slidebreeze/scripts/`.

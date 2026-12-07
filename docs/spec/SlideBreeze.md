@@ -531,7 +531,7 @@ Reglas:
 - El comando lo instala el paquete `slidebreeze` (campo `bin`): en un proyecto se ejecuta con
   `pnpm slidebreeze <comando>` o desde los scripts de su `package.json`. El proyecto no necesita
   `vite.config.ts` ni instalar Vite o Tailwind: los trae el paquete.
-- `dev` y `build` trabajan en la carpeta actual o en la que se les pase (`slidebreeze build
+- `dev`, `build` y `check` trabajan en la carpeta actual o en la que se les pase (`slidebreeze build
   charlas/q3`); sin `presentation.json`, el error lo dice y explica cómo crear un proyecto.
 - `--help` (general y por comando) y `--version`. Un comando desconocido da error con sugerencia
   («Did you mean `build`?»).
@@ -545,13 +545,50 @@ Esquema del manifiesto, IDs únicos, rutas, claves de YAML frente a las usadas e
 
 ### 14.2 `check`
 
-- Abre la presentación en Chromium sin interfaz, pinta cada slide en cada paso y guarda capturas en `.slidebreeze/check/<slide>@<paso>.png`.
-- Detecta: texto que se sale de su caja o del lienzo, contraste insuficiente, imágenes que no cargan, errores de consola.
-- Cada problema indica archivo, clave del YAML si aplica y una pista de solución.
-- `--slide <id>` comprueba una sola slide; `--json` da salida para agentes (por defecto, texto legible con colores).
-- Los errores terminan con código de salida distinto de cero; los avisos no.
+- `slidebreeze check [carpeta]` arranca dentro de su propio proceso el mismo servidor que `dev` (sin
+  escribir nada en `output/`), lo abre en Chromium sin interfaz a 1920×1080 y recorre cada slide en
+  cada paso, de 0 (nada revelado) al último, con la dirección de §10.2. Mide cada posición en su
+  estado final, con las animaciones terminadas.
+- **Nada sale a internet:** bloquea toda petición que no vaya al servidor local (§19).
+- Guarda una captura por slide y paso en `.slidebreeze/check/<slide>@<paso>.png` (`intro@0.png`). Cada
+  ejecución borra antes las capturas de las slides que comprueba, así que nunca quedan capturas viejas.
+- `--slide <id>` comprueba una sola slide (y deja las capturas de las demás); `--json` da salida para
+  agentes (por defecto, texto legible con colores).
+- **Informe:** el mismo formato que `validate` (§14.1). Cada problema lleva su gravedad, una regla
+  (`rule`), el archivo, la clave del YAML y su línea si aplica, la slide, el paso en que aparece por
+  primera vez y una pista de solución. `--json` da un único objeto
+  `{ ok, errors, warnings, issues, screenshots }`, con las rutas de las capturas relativas al
+  proyecto.
+- **Saber de dónde viene cada texto:** en `dev`, el runtime marca cada elemento que pinta un valor del
+  YAML con su archivo y su clave (`data-slidebreeze-file`, `data-slidebreeze-key`). El HTML final no
+  lleva esas marcas.
+- **Reglas:**
+
+  | Regla                | Gravedad      | Cuándo                                                                                                                                         |
+  | -------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `text-off-canvas`    | error         | Texto visible que se sale del lienzo de 1920×1080.                                                                                             |
+  | `text-overflow`      | error         | Texto visible que se sale de una caja que lo recorta (`overflow` distinto de `visible`) o de una caja de tamaño fijo que lo tiene en su flujo. |
+  | `contrast`           | error o aviso | Por debajo de WCAG AA (§18). Error sobre un fondo liso; aviso sobre un fondo que cambia (imagen, degradado), donde la medida es menos fiable.  |
+  | `image-not-loaded`   | error         | Una imagen que no carga, también un `url()` de CSS.                                                                                            |
+  | `slide-error`        | error         | Una slide muestra su caja de error de `dev` (§14.3).                                                                                           |
+  | `presentation-error` | error         | Toda la presentación muestra un error; no se comprueba nada más.                                                                               |
+  | `console-error`      | error         | `console.error` en la página.                                                                                                                  |
+  | `uncaught-error`     | error         | Una excepción sin capturar.                                                                                                                    |
+  | `console-warning`    | aviso         | `console.warn` en la página.                                                                                                                   |
+  | `remote-resource`    | aviso         | Un recurso de internet, bloqueado; el build lo descargará (§13).                                                                               |
+  - Solo se mide el texto que ya se ve: un paso aún oculto o un texto sin opacidad se ignoran, y
+    también el texto solo para lectores de pantalla. Tolerancia de 1 px (más la mitad del exceso de
+    los glifos sobre un interlineado muy apretado).
+  - Un texto posicionado (`absolute`, `fixed`) o movido (`transform`) puede salir de las cajas de
+    alrededor; de la suya propia y de las que lo recortan, no.
+  - El contraste se mide en la propia captura: el fondo son los píxeles bajo cada línea de texto en
+    una segunda captura sin los glifos. Un fondo es liso si cada canal varía como mucho 8 de 255
+    (percentil 5 a 95); si cambia, cuenta la razón que alcanza el 90 % de esos píxeles.
+- Los errores terminan con código de salida 1; los avisos, con 0.
 - **Bucle de autocorrección:** el agente escribe → `validate` → `check` → lee el informe y mira las capturas → corrige → repite.
-- La primera ejecución de `check` o `pdf` descarga Chromium (~150 MB). `dev` y `build` no lo necesitan.
+- La primera ejecución de `check` o `pdf` descarga Chromium (~150 MB) en la caché de Playwright del
+  equipo, que comparten todos los proyectos, con un aviso y el progreso. Sin conexión, el error
+  explica cómo reintentar. `dev` y `build` no lo cargan nunca.
 
 ### 14.3 `dev`
 
@@ -680,7 +717,9 @@ Mínimos para la v0.1:
 - Semántica HTML adecuada y un título por diapositiva.
 - Texto alternativo en imágenes informativas.
 - Respeto de `prefers-reduced-motion`.
-- Contraste suficiente (vigilado por `check`).
+- Contraste suficiente, vigilado por `check` (§14.2): WCAG AA, 4,5:1 para texto normal y 3:1 para
+  texto grande. Por la escala ×2 del lienzo (§12), «grande» es a partir de 48 px, o de 37 px en
+  negrita (el doble de los 24 px y 18,66 px de WCAG).
 - Sin trampas de foco ni animaciones que bloqueen el contenido.
 
 **Mejora posterior:** modo ponente accesible y formatos alternativos de exportación.
@@ -838,11 +877,12 @@ Demo sugerida: portada editorial con entrada animada · problema con composició
 ### Fase 2 — Herramientas para la IA
 
 **Hito: una IA crea una presentación sola, solo con la documentación.** En curso: el comando
-`slidebreeze` con `dev` (errores sobre la propia slide), `build` y `add slide` ya existe (§14).
+`slidebreeze` con `dev` (errores sobre la propia slide), `build`, `add slide` y `check` ya existe
+(§14).
 
 - `pnpm create slidebreeze`, plantilla y su `AGENTS.md`.
 - `dev` con errores sobre la slide y `add slide` (hecho).
-- `validate` y `check` con capturas y `--json`.
+- `validate` y `check` con capturas y `--json` (`check` hecho).
 - Build completo: imágenes, fuentes, sin internet, aviso de 25 MB.
 
 ### Fase 3 — PDF y pulido

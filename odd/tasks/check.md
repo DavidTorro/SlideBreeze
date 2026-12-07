@@ -94,7 +94,7 @@ repositorio, §20), `pdf` (fase 3), revisar en varios sistemas operativos (fase 
 - T4 — Texto que se sale del lienzo o de su caja. (S5) — 1136597
 - T5 — Contraste medido en la captura, error o aviso según el fondo. (S6) — 065c83b
 - T6 — Imágenes que no cargan, consola, cajas de error y recursos remotos. (S7) — 0039e01
-- T7 — Descarga de Chromium la primera vez, con el instalador simulado en las pruebas. (S8) — pending
+- T7 — Descarga de Chromium la primera vez, con el instalador simulado en las pruebas. (S8) — 43d83a4
 - T8 — `pnpm showcase:check` en verde, `docs/en` y `docs/es`, especificación, `AGENTS.md` y changeset. (S9) — pending
 
 ## Log
@@ -186,3 +186,12 @@ repositorio, §20), `pdf` (fase 3), revisar en varios sistemas operativos (fase 
   showcase descargó Chrome Headless Shell 159 (v1255) y FFmpeg, 209 MB ya descomprimidos, y terminó
   en 12 s en total con el JSON limpio en stdout y 0 problemas; la segunda ejecución no descargó nada.
   Con un proxy inexistente (sin conexión), sale con 1 en 1 s y el mensaje de reintento.
+- L9 — 2026-12-07 · T8, cierre. `pnpm showcase:check` (script de la raíz, que ejecuta el script
+  `check` del showcase) sale en verde: 0 errores y 0 avisos, 13 capturas, unos 6 s en total en el Mac
+  del mantenedor (5 s el propio `check`). Se revisaron las capturas `intro@0`, `problem@1`, `data@2`
+  y `demo@3`: cada una en su estado final, con los pasos revelados que tocan y los contadores ya en su
+  valor. `docs/en/cli.md` y `docs/es/cli.md` explican `check`, sus reglas, las capturas, `--json` y
+  la descarga de Chromium; los mensajes del informe están en inglés, como los de los demás comandos.
+  La especificación recoge en §14.2 el comando, el informe, las marcas y la tabla de reglas con sus
+  criterios, y en §18 los umbrales de contraste. En verde: `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (552 pruebas) y `pnpm --filter showcase test:visual` (85 pruebas).

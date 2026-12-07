@@ -20,12 +20,13 @@ to install.
 | `slidebreeze dev [folder]`     | Live preview that updates on save; errors show on their slide  |
 | `slidebreeze build [folder]`   | Builds `output/<id>.html`, one self-contained file             |
 | `slidebreeze add slide <name>` | Creates a slide folder with base files and adds it to the deck |
+| `slidebreeze check [folder]`   | Renders every slide in every step, screenshots and measures it |
 
-`validate`, `check` and `pdf` will be added to this page when they arrive.
+`validate` and `pdf` will be added to this page when they arrive.
 
 ## Common behavior
 
-- **Which project.** `dev` and `build` work on the current folder or on the folder you pass:
+- **Which project.** `dev`, `build` and `check` work on the current folder or on the folder you pass:
   `slidebreeze build talks/q3`. `add slide` works on the current folder. Without a
   `presentation.json` there, the command says so and suggests `pnpm create slidebreeze`.
 - **Help and version.** `slidebreeze --help` lists the commands, `slidebreeze <command> --help`
@@ -109,3 +110,96 @@ pnpm slidebreeze add slide data --after intro
   restart.
 - A wrong name, a repeated id, an unknown `--after` slide or a broken `presentation.json` is an
   error, and nothing is changed.
+
+## `slidebreeze check [folder]`
+
+Looks at the presentation the way the audience will see it. It opens it in a headless Chromium at
+1920×1080, shows every slide in every step, from step 0 (nothing revealed) to the last, each in its
+final state with the animations finished, saves a screenshot of each and measures visual problems.
+It is the second half of the loop an AI agent follows to fix its own slides: write → `check` → read
+the report and look at the screenshots → fix → repeat.
+
+| Option         | Meaning                                                 |
+| -------------- | ------------------------------------------------------- |
+| `--slide <id>` | Checks only that slide (faster after editing just one). |
+| `--json`       | Prints the report as one JSON object, for AI agents.    |
+
+- It starts the same server as `dev` inside its own process and writes nothing to `output/`.
+- Nothing leaves your computer: every request to anything but that local server is blocked.
+- **Exit code:** 1 when there is at least one error; warnings alone exit with 0.
+
+### Screenshots
+
+One per slide and step, in `.slidebreeze/check/<slide>@<step>.png` (`intro@0.png`,
+`problem@3.png`), at 1920×1080. Each run first deletes the screenshots of the slides it checks, so
+there is never an old one left over; with `--slide`, the screenshots of the other slides stay.
+
+### What it reports
+
+| Rule                 | Severity      | When                                                                                                                                                                                                             |
+| -------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text-off-canvas`    | error         | Visible text goes past the 1920×1080 canvas.                                                                                                                                                                     |
+| `text-overflow`      | error         | Visible text goes past a box that cuts it off (`overflow` other than `visible`), or past a box that holds it in its flow and cannot grow (a fixed size). Positioned or moved text may leave the boxes around it. |
+| `contrast`           | error/warning | Text below WCAG AA: 4.5:1, or 3:1 for large text (48 px, or 37 px bold, on the 1920 canvas). Error over a plain background, warning over an image or a gradient.                                                 |
+| `image-not-loaded`   | error         | An image that does not load: an `<img>`, or a CSS `url()`.                                                                                                                                                       |
+| `slide-error`        | error         | A slide shows its error box instead of its design (the errors of `dev`).                                                                                                                                         |
+| `presentation-error` | error         | The whole presentation shows an error (`presentation.json`, the theme, `styles/global.css`). Nothing else is checked until it is fixed.                                                                          |
+| `console-error`      | error         | The page logs `console.error`.                                                                                                                                                                                   |
+| `uncaught-error`     | error         | The page throws an exception nobody catches.                                                                                                                                                                     |
+| `console-warning`    | warning       | The page logs `console.warn`.                                                                                                                                                                                    |
+| `remote-resource`    | warning       | An image or file on the internet. `check` blocks it, so it is missing from the screenshots; the build embeds it.                                                                                                 |
+
+- Text is measured only once it is visible: a step not yet revealed, or text with no opacity, is
+  left out. The tolerance is 1 px. Text only for screen readers (`sr-only`) is not measured.
+- Contrast is measured on the screenshot itself, against the pixels under the text, so it also works
+  over images and gradients. Over a background that changes, it takes the ratio that 90% of those
+  pixels reach.
+- Each problem names the file, the `text.yaml` key when the text or the image comes from one, the
+  slide and the step where it first appears, and a hint. Text written in `slide.tsx` is reported in
+  `slide.tsx`.
+
+```text
+error   slides/01-intro/text.yaml:2:7  key title  intro@0  [text-overflow]
+        "Slides that breathe, even with a much longer title" is cut off by its box <div.h-[200px].overflow-hidden> by 96 px.
+        Hint: Shorten the text in text.yaml, or give its box more room in slide.tsx (a larger or automatic size, a smaller font).
+
+1 error, 0 warnings
+13 screenshots in .slidebreeze/check/ (<slide>@<step>.png): open them to see each step.
+```
+
+### `--json`
+
+One JSON object on stdout, and nothing else (notices go to stderr):
+
+```json
+{
+  "ok": false,
+  "errors": 1,
+  "warnings": 0,
+  "issues": [
+    {
+      "severity": "error",
+      "rule": "text-overflow",
+      "file": "slides/01-intro/text.yaml",
+      "line": 2,
+      "column": 7,
+      "key": "title",
+      "slide": "intro",
+      "step": 0,
+      "message": "\"Slides that breathe, even with a much longer title\" is cut off by its box <div.h-[200px].overflow-hidden> by 96 px.",
+      "hint": "Shorten the text in text.yaml, or give its box more room in slide.tsx (a larger or automatic size, a smaller font)."
+    }
+  ],
+  "screenshots": [".slidebreeze/check/intro@0.png", "…"]
+}
+```
+
+`line` counts from 1 and `column` from 0. `line`, `column`, `key`, `slide`, `step` and `hint` appear
+only when they apply. `screenshots` lists every screenshot of the run, relative to the project.
+
+### Chromium
+
+`check` needs Chromium; `dev` and `build` never load it. The first time, `check` downloads it
+(about 150 MB) into Playwright's cache on your computer, which every project shares, with a notice
+before it starts and its progress. Without a connection, the error says so: run `slidebreeze check`
+again once you are online.
