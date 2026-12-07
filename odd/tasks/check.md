@@ -95,7 +95,7 @@ repositorio, §20), `pdf` (fase 3), revisar en varios sistemas operativos (fase 
 - T5 — Contraste medido en la captura, error o aviso según el fondo. (S6) — 065c83b
 - T6 — Imágenes que no cargan, consola, cajas de error y recursos remotos. (S7) — 0039e01
 - T7 — Descarga de Chromium la primera vez, con el instalador simulado en las pruebas. (S8) — 43d83a4
-- T8 — `pnpm showcase:check` en verde, `docs/en` y `docs/es`, especificación, `AGENTS.md` y changeset. (S9) — pending
+- T8 — `pnpm showcase:check` en verde, `docs/en` y `docs/es`, especificación, `AGENTS.md` y changeset. (S9) — 7d64e1b
 
 ## Log
 
