@@ -28,7 +28,13 @@ import {
 } from "./fonts.ts";
 import { pageHtml } from "./html.ts";
 import { loadPresentation, SLIDE_FILES, slideDir, stageTheme } from "./project.ts";
-import { isRemoteImageUrl, RemoteError, remoteDataUri, remoteMessage } from "./remote.ts";
+import {
+  isRemoteImageUrl,
+  isRemoteVideoUrl,
+  RemoteError,
+  remoteDataUri,
+  remoteMessage,
+} from "./remote.ts";
 import { SLIDE_STYLE_FILE, scopeSlideCss } from "./slide-css.ts";
 import { GLOBAL_STYLE_FILE, stylesCss } from "./styles.ts";
 import { writeTextTypes } from "./text-types.ts";
@@ -182,8 +188,17 @@ async function remoteYamlImages(
 ): Promise<Map<string, string>> {
   const file = toPosix(relative(root, id));
   const inline = new Map<string, string>();
-  for (const { value, path, position } of findYamlValues(source, file, isRemoteImageUrl)) {
+  const remote = (value: string): boolean => isRemoteImageUrl(value) || isRemoteVideoUrl(value);
+  for (const { value, path, position } of findYamlValues(source, file, remote)) {
     if (inline.has(value)) continue;
+    if (isRemoteVideoUrl(value)) {
+      throw new TextYamlError(
+        `\`${value}\` (key \`${keyPath(path)}\`) is a video on the internet, and the final HTML makes ` +
+          "no network requests (spec §13): save a short clip in the slide folder and use its path.",
+        file,
+        position,
+      );
+    }
     try {
       inline.set(value, await remoteDataUri(root, value, "image"));
     } catch (error) {

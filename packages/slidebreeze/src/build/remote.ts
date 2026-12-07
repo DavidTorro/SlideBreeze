@@ -22,6 +22,16 @@ export const isRemoteImageUrl = (value: string): boolean => {
   }
 };
 
+/** A remote address whose path ends like a video file: `https://…/clip.mp4`. */
+export const isRemoteVideoUrl = (value: string): boolean => {
+  if (!isRemoteUrl(value)) return false;
+  try {
+    return /\.(?:mp4|webm)$/i.test(new URL(value).pathname);
+  } catch {
+    return false;
+  }
+};
+
 /** Why a remote file could not be used. The message reads after "Could not download <url>: ". */
 export class RemoteError extends Error {}
 

@@ -114,3 +114,24 @@ export default defineSlide(() => <video src={clip} autoplay muted loop />);
     }
   }, 60_000);
 });
+
+describe("a video on the internet", () => {
+  it("is an error in text.yaml, with its key", async () => {
+    const root = copyFixture("deck");
+    try {
+      writeFileSync(
+        join(root, "slides/01-intro/text.yaml"),
+        "title: Hi\nclip: https://example.com/clip.mp4\n",
+      );
+      const message = await buildHtml(root).then(
+        () => "",
+        (error: unknown) => formatBuildError(error, root),
+      );
+      expect(message).toContain(
+        "slides/01-intro/text.yaml:2:7: `https://example.com/clip.mp4` (key `clip`) is a video on the internet",
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});

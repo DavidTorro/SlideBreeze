@@ -206,5 +206,6 @@ Fuera de alcance: los avisos de `validate` sobre enlaces externos y recursos rem
   que las pruebas no necesitan ffmpeg. El vídeo entra tal cual, sin recodificar; el aviso de vídeo
   largo se da una vez por archivo, nombrándolo, y el vídeo cuenta en el desglose de los 25 MB. Un
   valor de `text.yaml` que acaba en `.mp4` o `.webm` con un archivo que no existe da «Video not
-  found» con su clave, igual que una imagen. Los vídeos remotos no se descargan: no están en S4, y
-  la revisión final del HTML los para si alguno se cuela.
+  found» con su clave, igual que una imagen. Los vídeos remotos no se descargan (no están en S4): una
+  dirección de vídeo en `text.yaml` (`https://…/clip.mp4`) es un error con su clave que pide guardar
+  un clip corto en la carpeta de la slide, y en el código la para la revisión final del HTML.
