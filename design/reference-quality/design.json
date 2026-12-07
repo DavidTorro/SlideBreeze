@@ -1,0 +1,28 @@
+{
+  "title": "Reference-quality MVP",
+  "brief": "Two complete SlideBreeze examples: editorial workflow storytelling and a technical explainer with spatial scenes, matrices and data. Artboards are visual targets; production 3D must use actual scene geometry and provide offline/print fallbacks.",
+  "feature": "odd/tasks/reference-quality-mvp.md",
+  "artboards": [
+    {
+      "file": "01-editorial-workflow.html",
+      "title": "Radar: editorial workflow",
+      "tradeoff": "Strong storytelling and focused zooms; intentionally no dashboard chrome.",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "02-spatial-lab.html",
+      "title": "Lab: spatial explanation",
+      "tradeoff": "Depth clarifies frozen weights versus updates; 3D must degrade to a meaningful still.",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "03-evidence-lab.html",
+      "title": "Lab: evidence and comparison",
+      "tradeoff": "Dense technical detail with explicit illustrative data; less theatrical than the spatial slide.",
+      "width": 1920,
+      "height": 1080
+    }
+  ]
+}

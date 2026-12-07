@@ -6,14 +6,15 @@
 Guides:
 
 - [Getting started](getting-started.md): create a project, preview it, check it and build it
-- [CLI reference](cli.md): `dev`, `build`, `add slide`, `validate` and `check`
+- [CLI reference](cli.md): `dev`, `build`, `add slide`, `validate`, `check` and `pdf`
+
+- [Visual storytelling](visual-storytelling.md): editorial workflows, explanatory graphics and optional 3D
 
 Planned guides:
 
 - Writing a slide (`slide.tsx` and `text.yaml`)
 - Steps, navigation and animations
 - Styles and themes
-- `pdf` in the CLI reference
 
 Every new project brings an `AGENTS.md` for the AI agent that makes the deck.
 

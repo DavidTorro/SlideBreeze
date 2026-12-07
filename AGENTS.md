@@ -30,8 +30,15 @@ relevant section before changing behavior. Key sections: §7 project format · �
   in `src/check/`). `validate` and `check` share one report format in `src/cli/report.ts`; and
   `create-slidebreeze` (`packages/create-slidebreeze/`, spec §14.5), which copies
   `templates/default/`, a workspace package with the `AGENTS.md` for the AI that makes decks
-  (spec §16). Tests keep that `AGENTS.md` in step with presets, transitions and commands. Next:
-  phase 3 (PDF and polish). See spec §23 and `odd/tasks/`.
+  (spec §16). Tests keep that `AGENTS.md` in step with presets, transitions and commands.
+- Phase 3 local implementation is available: print styles, PDF (steps/notes/raster/selection),
+  accessibility and performance checks. Manual Firefox/Safari, cross-OS and outstanding independent/
+  native reviews remain pending; do not describe the whole phase as closed. See `odd/tasks/mvp-completion.md`.
+- Product-quality examples: `examples/radar/` (editorial workflow, 9 slides) and
+  `examples/adapter-lab/` (optional Three.js scene, matrices/code/charts, 8 slides). Their recipes are
+  in `docs/en/visual-storytelling.md` and `docs/es/visual-storytelling.md`. Keep the small showcase
+  as the stable framework regression fixture. Three.js belongs only to the optional example,
+  not the default runtime. Product acceptance is tracked in `odd/tasks/reference-quality-mvp.md`.
 - The commands below exist. `pnpm showcase:check` and `pnpm template:check` must stay green
   (0 errors); review the screenshots they write in `.slidebreeze/check/`. A change to the slide API,
   presets, transitions or commands also updates `templates/default/AGENTS.md`.

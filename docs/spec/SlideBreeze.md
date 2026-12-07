@@ -141,8 +141,8 @@ mi-presentacion/
     ├── mi-presentacion.html
     └── pdf/
         ├── mi-presentacion.pdf
-        ├── mi-presentacion-pasos.pdf
-        └── mi-presentacion-notas.pdf
+        ├── mi-presentacion-steps.pdf
+        └── mi-presentacion-notes.pdf
 ```
 
 - **`slide.tsx` y `text.yaml` siempre existen**; `style.css` e `images/` solo si hacen falta.
@@ -612,6 +612,8 @@ Reglas:
   - `literal-text` (aviso): texto escrito en el código en vez de en `text.yaml` (§16).
   - `missing-file` (error): una ruta de imagen del YAML que no existe (§8.3).
   - `count-number` (error): un valor de `count` que no se lee como número con el `lang` (§11.2).
+  - `img-alt` (error): un `<img>` sin atributo `alt`; `alt=""` identifica una imagen decorativa.
+  - `tabindex` (aviso): un `tabindex` literal mayor que 0, que desordena el recorrido del teclado.
   - `css-scope`, `css-theme`, `css-syntax` (error): `html`, `body`, `:root`, `@theme` o CSS mal
     escrito en `style.css` o `styles/global.css` (§12), con los mensajes de `dev`.
   - `vw-vh` (error): unidades de la ventana (`vw`, `vh`, `dvh`, `svw`…) o clases que las usan
@@ -655,6 +657,7 @@ Reglas:
   | `presentation-error` | error         | Toda la presentación muestra un error; no se comprueba nada más.                                                                               |
   | `console-error`      | error         | `console.error` en la página.                                                                                                                  |
   | `uncaught-error`     | error         | Una excepción sin capturar.                                                                                                                    |
+  | `slide-title`        | aviso         | En el último paso no hay un encabezado `h1`–`h6` visible o accesible para lectores de pantalla. No se repite sobre una caja de error.          |
   | `console-warning`    | aviso         | `console.warn` en la página.                                                                                                                   |
   | `remote-resource`    | aviso         | Un recurso de internet, bloqueado; el build lo descargará (§13).                                                                               |
   - Solo se mide el texto que ya se ve: un paso aún oculto o un texto sin opacidad se ignoran, y
@@ -722,16 +725,27 @@ Reglas:
 
 ## 15. Exportación PDF
 
-- `slidebreeze pdf` imprime el HTML con Chromium en un modo de impresión y genera `output/pdf/<nombre>.pdf`.
+- `slidebreeze pdf [carpeta]` construye el mismo HTML que `build`, escribe `output/<id>.html`,
+  lo abre por `file://` en Chromium sin interfaz y genera `output/pdf/<id>.pdf`, con el `id` de
+  `presentation.json`. Bloquea y comunica toda petición salvo el propio HTML y recursos `data:` o
+  `blob:`; una excepción, `console.error`, imagen fallida o caja de error impide escribir el PDF.
+  Termina indicando ruta, páginas, peso y tiempo; código 0 al tener éxito, 1 si falla.
 - **PDF vectorial por defecto:** texto seleccionable y buscable, nítido con zoom, ligero, enlaces que funcionan y fuentes incrustadas.
 - Cada slide en su **estado final**, en página de 1920 × 1080 px de CSS (1440 × 810 puntos),
   16:9 sin bandas, sin márgenes y sin escalar el lienzo. Los fondos y colores se imprimen tal como
   se ven (`print-color-adjust: exact`).
 - Opciones:
-  - `--steps`: una página por paso → `<nombre>-pasos.pdf`.
-  - `--notes`: A4 vertical con la slide arriba y las notas debajo → `<nombre>-notas.pdf`.
-  - `--slides 1-5`: solo un rango.
-  - `--raster`: PDF a partir de capturas, como plan B para efectos que no se imprimen bien.
+  - `--steps`: una página por paso, desde el 0 al último de cada slide → `<id>-steps.pdf`.
+  - `--notes`: A4 vertical con la slide arriba y sus notas debajo → `<id>-notes.pdf`. La fuente
+    `body` del tema, negro sobre blanco, negrita, cursiva y saltos del YAML; sin notas, el espacio
+    queda vacío. Las notas largas continúan en la página siguiente sin repetir la slide.
+  - `--slides`: un número (`3`), rango (`2-4`) o lista (`1,3,5-7`), contados desde 1, en orden
+    de presentación y sin repetir slides. Funciona con pasos y notas, sin cambiar el nombre del
+    PDF. Un rango inverso o fuera de la presentación falla antes de escribir, indicando su tamaño.
+  - `--raster`: capturas de las slides a 3840 × 2160, impresas por el mismo Chromium, como plan B
+    para efectos que no se imprimen bien. Mantiene el nombre y tamaño del PDF; el texto de la slide
+    deja de ser seleccionable.
+- Una ejecución escribe un PDF. `--steps` y `--notes` juntos son un error que pide elegir uno.
 - Vídeo → imagen de portada o primer fotograma. `draw`, `count` y `grow` → estado final.
 - El HTML final incluye estilos de impresión: **Ctrl+P / Cmd+P** produce un PDF razonable sin herramientas (óptimo en Chrome y Edge).
   Imprime todas las slides, también las nunca visitadas, sin barra de progreso, vista general ni
@@ -826,9 +840,15 @@ El framework debe facilitar:
 Mínimos para la v0.1:
 
 - Navegación por teclado.
-- Foco visible en controles interactivos.
-- Semántica HTML adecuada y un título por diapositiva.
-- Texto alternativo en imágenes informativas.
+- Foco visible en controles interactivos: anillo por defecto de 6 px del color `text` del tema con
+  `:focus-visible`. Los estilos de la slide pueden sustituirlo.
+- Tab recorre solo la slide actual. Si el foco está en la slide que sale, pasa al lienzo; el lienzo
+  acepta foco programático, pero no añade un paso al recorrido de Tab.
+- Cada slide es un grupo con nombre «3 / 5». Una región de estado cortés fuera del lienzo anuncia
+  número y primer encabezado al cambiar de slide, nunca al revelar pasos.
+- Semántica HTML adecuada y un título por diapositiva (`h1`–`h6`, visible o para lectores de pantalla).
+- Texto alternativo en imágenes informativas; `alt=""` solo en imágenes decorativas. Las reglas
+  `img-alt`, `tabindex` y `slide-title` vigilan estos mínimos (§14.1, §14.2).
 - Respeto de `prefers-reduced-motion`.
 - Contraste suficiente, vigilado por `check` (§14.2): WCAG AA, 4,5:1 para texto normal y 3:1 para
   texto grande. Por la escala ×2 del lienzo (§12), «grande» es a partir de 48 px, o de 37 px en
@@ -869,6 +889,19 @@ Mínimos para la v0.1:
 - Reproducción sin red del HTML final.
 - Movimiento reducido.
 - PDF con el número correcto de páginas.
+- Pruebas de los ejemplos de producto (`pnpm test:reference`): Radar recorre 24 posiciones y compara
+  PDFs; Adapter Lab recorre 25 posiciones, comprueba aritmética, WebGL real, pausa y liberación,
+  ausencia de WebGL y copias estáticas no vacías para vista general e impresión.
+- Las escenas 3D son componentes locales opcionales del deck, no una API nueva del framework.
+  Sus dependencias compatibles se incrustan sin CDN; ninguna entra en el runtime predeterminado.
+  Las alternativas semánticas y estáticas conservan el contenido y el paso actual sin abrir nuevos
+  contextos GPU. Los avisos de SwiftShader se comunican como avisos, no se ocultan.
+- Teclado, foco, nombres accesibles de las slides y anuncios sin repetición por paso.
+- Rendimiento del HTML por `file://`: primera slide y fuentes en menos de 1 s en la demo y un deck
+  de 50 slides; ningún fotograma de animación de más de 50 ms (Long Animation Frames de Chromium).
+- Presupuesto del código runtime: 32 516 bytes (27 097 bytes de base +20 %, redondeado hacia abajo),
+  medido con el fixture mínimo `performance/runtime`; no se relajan estos límites para CI sin
+  decisión del usuario.
 
 ### Integración continua
 
@@ -1004,7 +1037,10 @@ pasa `validate` y `check` (`odd/tasks/create-slidebreeze.md`, L8). La siguiente 
 
 ### Fase 3 — PDF y pulido
 
-**Hito: PDF de la demo sin errores.**
+**Hito: PDF de la demo sin errores.** Comprobado en Chromium local: 5 páginas normales,
+13 por pasos y 5 A4 con notas. Impresión, accesibilidad y rendimiento tienen implementación y
+pruebas locales. La fase no está cerrada: impresión manual en Firefox/Safari, pruebas reales
+entre sistemas y revisiones pendientes siguen registradas en `odd/tasks/`.
 
 - `pdf` vectorial con `--steps`, `--notes`, `--raster` y `--slides`.
 - Impresión con Ctrl+P desde el HTML.
@@ -1040,6 +1076,10 @@ Una persona o un agente puede:
 6. Reproducir correctamente pasos, animaciones, navegación y vista general.
 7. Generar un único HTML que funciona sin conexión con doble clic.
 8. Exportar un PDF sin errores de contenido.
+9. Crear presentaciones con la calidad visual de las referencias aceptadas: narrativa editorial
+   con diagramas y zoom (`examples/radar/`) y explicación técnica con escenas 3D, matrices, código
+   y gráficos (`examples/adapter-lab/`). Son pruebas de producto completas, no solo una demo de
+   presets; el alcance aprobado está en `odd/tasks/reference-quality-mvp.md`.
 
 ## 25. Identidad y comunicación
 
