@@ -70,14 +70,16 @@ Fuera de alcance: el comando `slidebreeze pdf` y sus opciones `--steps`, `--note
 
 ## Tasks
 
-- T1 — Página 16:9 por slide, lienzo a página completa, sin bandas, fondos exactos; lector de PDF para las pruebas. (S1, S8) — done (L4; `pdfjs-dist` not installed, see L4); commit pending
-- T2 — Estado final de todas las slides al imprimir, incluidos `draw`, `count` y `grow`. (S2) — done (L4); commit pending
-- T3 — Fuera barra de progreso, vista general y foco; vuelta a la misma posición tras imprimir. (S3, S5) — done (L4); commit pending
-- T4 — Vídeo como portada o primer fotograma. (S4) — done (L4; Ctrl+P limit on playing videos noted there); commit pending
-- T5 — Entrada para `pdf`: rango de slides y una página por paso. (S7) — done (contract in L4); commit pending
-- T6 — Prueba a mano en Firefox y Safari, especificación, `docs/en` y `docs/es`, `AGENTS.md` de la plantilla y changeset. (S6, S9) — in_progress: `docs/en`, `docs/es` and changeset done (L4); spec §15 and template `AGENTS.md` pending (parent integration); Firefox/Safari manual check pending (not run)
+- T1 — Página 16:9 por slide, lienzo a página completa, sin bandas, fondos exactos; lector de PDF para las pruebas. (S1, S8) — done (L4; `pdfjs-dist` not installed, see L4); commits `7f662fa`, `329620e` (later a11y print seam `d8a6f0e`)
+- T2 — Estado final de todas las slides al imprimir, incluidos `draw`, `count` y `grow`. (S2) — done (L4); commits `7f662fa`, `329620e` (later a11y print seam `d8a6f0e`)
+- T3 — Fuera barra de progreso, vista general y foco; vuelta a la misma posición tras imprimir. (S3, S5) — done (L4); commits `7f662fa`, `329620e` (later a11y print seam `d8a6f0e`)
+- T4 — Vídeo como portada o primer fotograma. (S4) — done (L4; Ctrl+P limit on playing videos noted there); commits `7f662fa`, `329620e` (later a11y print seam `d8a6f0e`)
+- T5 — Entrada para `pdf`: rango de slides y una página por paso. (S7) — done (contract in L4); commits `7f662fa`, `329620e` (later a11y print seam `d8a6f0e`)
+- T6 — Prueba a mano en Firefox y Safari, especificación, `docs/en` y `docs/es`, `AGENTS.md` de la plantilla y changeset. (S6, S9) — blocked: documentation and template integration implemented (`cf18910`); Firefox/Safari manual check not run, waits on human/manual browser evidence.
 
 ## Log
+
+- Print source/test slice is `7f662fa` + focus regression correction `329620e`; independent print recheck passed 10/10 at 5 workers in each of two runs. Overlay seam `d8a6f0e` belongs to the a11y unit. Spec/template/PDF integration is now implemented and full root preservation passed. Native `review-4dc7916e8802410d` remains reviewing with zero reviewer runs because review-resilience routing is missing; no approval/acknowledgement exists. S6 manual browsers remain unverified.
 
 - Independent verification of `7f662fa` (scratch archive) found no functional print blocker, but S3 focus assertion was flaky: emulating print media hides/blurs overview controls. Correction batch: retain CSS assertions, refocus after emulated media, then assert focus preservation after an actual `page.pdf()`. Committed HTML measured 154 160 B (base 149 244 B, +4 916 B / 3.3%), superseding L4 size after internal slide-list support. Verifier: 707 unit tests passed; print/navigation/offline/showcase/animations 62/62; one full visual run had flaky S3, next 94/94 (fonts skipped due scratch port config). Safari/Firefox manual gap remains; template integration is now in worktree for subsequent commit.
 

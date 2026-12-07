@@ -86,15 +86,17 @@ de exportación (después de la v0.1), otros tamaños de página.
 
 ## Tasks
 
-- T1 — Comando `pdf`: build, Chromium por `file://` sin red, PDF vectorial en `output/pdf/`, errores de la página. (S1, S2, S8) — done (L4); commit pending
-- T2 — `--slides` y su lectura de rangos y listas. (S5) — done (L4); commit pending
-- T3 — `--steps`. (S3, S7) — done (L4); commit pending
-- T4 — `--notes`: A4 vertical con la slide y las notas. (S4, S7) — done (L4); commit pending
-- T5 — `--raster`: capturas a doble resolución juntadas con Chromium. (S6) — done (L4); commit pending
-- T6 — Prueba del hito: `pnpm showcase:pdf` y la prueba de Playwright sobre la demo. (S9) — done (L4; needs poppler, see L4); commit pending
-- T7 — Scripts, `docs/en` y `docs/es`, especificación, `AGENTS.md` de la plantilla y changeset. (S10) — implemented and functionally checked by parent; commit pending; independent/native review closure pending
+- T1 — Comando `pdf`: build, Chromium por `file://` sin red, PDF vectorial en `output/pdf/`, errores de la página. (S1, S2, S8) — done (L4); commit `cf18910` (spec/state docs in final integration slice)
+- T2 — `--slides` y su lectura de rangos y listas. (S5) — done (L4); commit `cf18910` (spec/state docs in final integration slice)
+- T3 — `--steps`. (S3, S7) — done (L4); commit `cf18910` (spec/state docs in final integration slice)
+- T4 — `--notes`: A4 vertical con la slide y las notas. (S4, S7) — done (L4); commit `cf18910` (spec/state docs in final integration slice)
+- T5 — `--raster`: capturas a doble resolución juntadas con Chromium. (S6) — done (L4); commit `cf18910` (spec/state docs in final integration slice)
+- T6 — Prueba del hito: `pnpm showcase:pdf` y la prueba de Playwright sobre la demo. (S9) — done (L4; needs poppler, see L4); commit `cf18910` (spec/state docs in final integration slice)
+- T7 — Scripts, `docs/en` y `docs/es`, especificación, `AGENTS.md` de la plantilla y changeset. (S10) — implemented and functionally checked by parent; commit `cf18910` (spec/state docs in final integration slice); independent/native review closure pending
 
 ## Log
+
+- PDF unit is commit `cf18910` with public-command tests and bilingual docs; base `d8a6f0e`. Native assess: high, reviewDue true, high_risk (item 3); no new lineage started while print authority awaits routing. Independent original a11y/PDF verification has no verdict after rate_limit; no automatic retry. Construction is functionally checked, but review closure is blocked. Final source checks are 761 unit + 116 showcase browser tests, with 35 Radar/19 Lab tests checked separately; no skipped failure was counted as a pass.
 
 - Parent integration finished scripts, bilingual CLI/getting-started docs, spec §7.1/14/15/20/23, template AGENTS and its command tests, and root state documentation. Parent reproduced a top-level module exception causing `readDeck` to wait indefinitely (public CLI killed at 8 s, RED); `runPdf` now races page readiness against fatal page errors and closes the browser on rejection. New public CLI regression passed; focused CLI PDF suite 18/18. Full post-fix root preservation job-9 passed types, unit suite, 116 showcase browser tests, showcase/template checks, showcase/Radar/Lab PDFs and all example builds. No independent final verdict: verifier failed with rate_limit; native print lineage blocks later review routing. These are proof gaps, not code passes.
 

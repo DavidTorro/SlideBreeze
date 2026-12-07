@@ -81,14 +81,16 @@ auditoría automática completa con `axe-core` (licencia MPL-2.0); contraste, qu
 
 ## Tasks
 
-- T1 — Foco: anillo visible por defecto, Tab solo en la slide que se ve, foco al lienzo al salir. (S2, S3) — implemented, commit pending (L6)
-- T2 — Semántica: grupo con nombre por slide y aviso del cambio de slide. (S4) — implemented, commit pending (L6)
-- T3 — Pruebas de teclado y de animaciones que no bloquean. (S1, S6) — implemented, commit pending (L6)
-- T4 — Reglas de `validate` y `check`. (S5) — implemented, commit pending; two existing `check` tests need the parent hook of L7
-- T5 — Pruebas de rendimiento: carga, fluidez y peso, con sus umbrales. (S7, S8, S9) — implemented, commit pending (L5, L6)
-- T6 — `docs/en` y `docs/es`, especificación, `AGENTS.md` de la plantilla y changeset. (S10) — changeset written; docs, spec and template `AGENTS.md` pending (parent-owned)
+- T1 — Foco: anillo visible por defecto, Tab solo en la slide que se ve, foco al lienzo al salir. (S2, S3) — implemented and functionally checked; commits `e4b01b2` + `d8a6f0e` (L6)
+- T2 — Semántica: grupo con nombre por slide y aviso del cambio de slide. (S4) — implemented and functionally checked; commits `e4b01b2` + `d8a6f0e` (L6)
+- T3 — Pruebas de teclado y de animaciones que no bloquean. (S1, S6) — implemented and functionally checked; commits `e4b01b2` + `d8a6f0e` (L6)
+- T4 — Reglas de `validate` y `check`. (S5) — implemented and functionally checked; commits `e4b01b2` + `d8a6f0e`; legacy fixtures now have headings; original full-report assertions preserved
+- T5 — Pruebas de rendimiento: carga, fluidez y peso, con sus umbrales. (S7, S8, S9) — implemented and functionally checked; commits `e4b01b2` + `d8a6f0e` (L5, L6)
+- T6 — `docs/en` y `docs/es`, especificación, `AGENTS.md` de la plantilla y changeset. (S10) — implemented; changeset in `e4b01b2`, CLI/template in `cf18910`, remaining spec/state documentation in final integration slice
 
 ## Log
+
+- Final parent post-integration proof: 761/761 unit tests, 116/116 showcase browser tests, lint/types/build and showcase/template checks all passed. A11y construction is complete; feature closure remains blocked on the missing independent verdict for this old unit (rate_limit, no automatic retry) and due native review. A later fresh independent verification passed only the new Lab commit; it does not fill this earlier proof gap.
 
 - Code commit `e4b01b2` contains the a11y/performance behavior and tests. The immediately following print seam commit must be reviewed in the same unit: the new status announcer next to the canvas otherwise adds a sixth blank print page. The PDF writer fixed this with print-only canvas-sibling hiding and tighter equivalent CSS; default runtime remains within the original size budget. Native assess of the first commit was high/reviewDue true (item 3); review remains pending behind the print lineage routing blocker. Independent final verifier ended on rate_limit with no verdict, not automatically retried.
 
