@@ -5,15 +5,16 @@
 
 Guides:
 
-- [CLI reference](cli.md): `dev`, `build` and `add slide`
+- [Getting started](getting-started.md): create a project, preview it, check it and build it
+- [CLI reference](cli.md): `dev`, `build`, `add slide`, `validate` and `check`
 
 Planned guides:
 
-- Getting started
 - Writing a slide (`slide.tsx` and `text.yaml`)
 - Steps, navigation and animations
 - Styles and themes
-- The rest of the CLI reference (`validate`, `check`, `pdf`)
-- Guide for AI agents
+- `pdf` in the CLI reference
+
+Every new project brings an `AGENTS.md` for the AI agent that makes the deck.
 
 Every page here has a Spanish version in [`docs/es`](../es/README.md).

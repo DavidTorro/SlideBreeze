@@ -26,10 +26,14 @@ relevant section before changing behavior. Key sections: §7 project format · �
   the complete build of §13 (images, font subsets, remote resources, size warning); `validate`,
   the static review of §14.1 (rules in `src/validate/`), which also writes the `text.yaml` types;
   and `check` (headless Chromium screenshots of every step and visual problems, spec §14.2; code
-  in `src/check/`). `validate` and `check` share one report format in `src/cli/report.ts`. Next:
-  `create-slidebreeze`. See spec §23 and `odd/tasks/`.
-- The commands below exist. `pnpm showcase:check` must stay green (0 errors); review the
-  screenshots it writes in `examples/showcase/.slidebreeze/check/`.
+  in `src/check/`). `validate` and `check` share one report format in `src/cli/report.ts`; and
+  `create-slidebreeze` (`packages/create-slidebreeze/`, spec §14.5), which copies
+  `templates/default/`, a workspace package with the `AGENTS.md` for the AI that makes decks
+  (spec §16). Tests keep that `AGENTS.md` in step with presets, transitions and commands. Left: the
+  milestone test (`odd/tasks/create-slidebreeze.md`, T7). See spec §23 and `odd/tasks/`.
+- The commands below exist. `pnpm showcase:check` and `pnpm template:check` must stay green
+  (0 errors); review the screenshots they write in `.slidebreeze/check/`. A change to the slide API,
+  presets, transitions or commands also updates `templates/default/AGENTS.md`.
 - New CLI commands go in `packages/slidebreeze/src/cli/commands/<name>.ts` and are listed in
   `src/cli/commands/index.ts`. Repo scripts that generate files of the repository (schema, icons)
   live in `packages/slidebreeze/scripts/`. The showcase's `typecheck` runs `slidebreeze validate`
@@ -65,6 +69,7 @@ pnpm test:visual      # Playwright on the showcase and the framework fixtures
 pnpm --filter showcase dev     # slidebreeze dev on the showcase
 pnpm --filter showcase build   # slidebreeze build: examples/showcase/output/showcase.html
 pnpm showcase:check   # run slidebreeze check on examples/showcase
+pnpm template:check   # run slidebreeze check on templates/default
 pnpm changeset        # record a user-visible change
 ```
 

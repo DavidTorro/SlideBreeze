@@ -5,15 +5,16 @@
 
 Guías:
 
-- [Referencia de la CLI](cli.md): `dev`, `build` y `add slide`
+- [Primeros pasos](getting-started.md): crear un proyecto, previsualizarlo, revisarlo y construirlo
+- [Referencia de la CLI](cli.md): `dev`, `build`, `add slide`, `validate` y `check`
 
 Guías previstas:
 
-- Primeros pasos
 - Escribir una diapositiva (`slide.tsx` y `text.yaml`)
 - Pasos, navegación y animaciones
 - Estilos y temas
-- El resto de la referencia de la CLI (`validate`, `check`, `pdf`)
-- Guía para agentes de IA
+- `pdf` en la referencia de la CLI
+
+Cada proyecto nuevo trae un `AGENTS.md` para el agente de IA que hace la presentación.
 
 Cada página tiene su versión en inglés en [`docs/en`](../en/README.md).

@@ -150,6 +150,14 @@ mi-presentacion/
 - **`output/`** se puede borrar y regenerar en cualquier momento; se ignora en git.
 - Las capturas de `check` se guardan aparte, en la carpeta oculta `.slidebreeze/check/`, y los tipos
   generados de cada `text.yaml`, en `.slidebreeze/types/` (ver §8.3).
+- **Un proyecto nuevo** (`pnpm create slidebreeze`, §14.5) trae `presentation.json` con un tema
+  completo (colores y fuentes) y una slide de ejemplo en `slides/01-intro/` que enseña lo esencial
+  (texto del YAML, pasos, presets, `stagger` y un icono); las fuentes del tema en `assets/fonts/`
+  con su licencia, para funcionar sin conexión desde el principio; `AGENTS.md` (§16) y un
+  `CLAUDE.md` que lo importa; un `README.md` corto para personas; `package.json` con la dependencia
+  `slidebreeze` y los scripts `dev`, `build`, `validate`, `check` y `typecheck`; `tsconfig.json`
+  como pide §8.3; y `.gitignore` (`node_modules/`, `output/`, `.slidebreeze/`). Ni
+  `vite.config.ts` ni CSS propio.
 
 ### 7.2 `presentation.json`
 
@@ -576,7 +584,8 @@ Reglas:
   («Did you mean `build`?»).
 - Los errores salen como un mensaje con el archivo y qué hacer, sin traza interna, y código de
   salida 1; el éxito, con 0.
-- La referencia de uso está en `docs/en/cli.md` y `docs/es/cli.md`.
+- La referencia de uso está en `docs/en/cli.md` y `docs/es/cli.md`; crear un proyecto, en
+  `docs/en/getting-started.md` y `docs/es/getting-started.md`.
 
 ### 14.1 `validate`
 
@@ -694,6 +703,23 @@ Reglas:
   orden de claves y una línea por slide cuando cabe.
 - Genera sus tipos en `.slidebreeze/types/`. Con `dev` abierto, la slide nueva aparece sin reiniciar.
 
+### 14.5 `create`
+
+- `pnpm create slidebreeze <nombre>` ejecuta el paquete `create-slidebreeze`, que copia la plantilla
+  en la carpeta `<nombre>` (§7.1). `<nombre>` es también el `id` de la presentación (reglas de
+  §7.2), y el título de partida sale de él: `my-talk` → «My Talk».
+- `--lang <etiqueta>` fija `lang` en `presentation.json` (por defecto `en`); una etiqueta no válida
+  es un error.
+- Sin nombre lo pregunta una vez en la terminal; si no hay terminal (lo lanza un agente de IA), da
+  un error que pide el nombre.
+- Una carpeta que existe y no está vacía, un nombre no válido o un segundo nombre son errores, y no
+  se escribe nada. Una carpeta vacía se acepta.
+- No instala dependencias: al terminar imprime los pasos siguientes (`cd`, `pnpm install`,
+  `pnpm dev`).
+- Hasta la publicación (fase 4) se ejecuta desde el repositorio
+  (`node <repositorio>/packages/create-slidebreeze/src/bin.ts <nombre>`), y el proyecto depende del
+  `slidebreeze` local con `link:`; publicado, depende del `slidebreeze` de la misma versión.
+
 ## 15. Exportación PDF
 
 - `slidebreeze pdf` imprime el HTML con Chromium en un modo de impresión y genera `output/pdf/<nombre>.pdf`.
@@ -710,6 +736,13 @@ Reglas:
 ## 16. Guía para agentes de IA
 
 Cada proyecto creado con `pnpm create slidebreeze` incluye un `AGENTS.md` orientado a la IA que hace presentaciones: breve, concreto y con la referencia de la API.
+
+- En inglés y de 250 líneas como mucho, para que se lea de una vez. Es la única documentación que
+  necesita la IA: la estructura del proyecto, las reglas, la referencia de la API y de
+  `presentation.json`, los comandos, el bucle de autocorrección (§14.2) y el comportamiento de abajo.
+- Un `CLAUDE.md` lo importa, para los agentes que leen ese archivo.
+- Se prueba en cada cambio: cada preset, transición y comando aparece en él y ninguno que no exista,
+  y sus ejemplos de código compilan con los tipos de SlideBreeze.
 
 ### Comportamiento recomendado
 
@@ -859,7 +892,9 @@ slidebreeze/
 ```
 
 - **Un paquete principal** (`slidebreeze`) más el de creación (`create-slidebreeze`), publicados siempre con el mismo número de versión.
-- Plantilla y demo viven en el repo: cada cambio se prueba contra ellas.
+- Plantilla y demo viven en el repo: cada cambio se prueba contra ellas. `templates/default/` es un
+  paquete del espacio de trabajo, así que `pnpm typecheck` la cubre, y `pnpm template:check` le pasa
+  `check`; publicada, la plantilla viajará dentro de `create-slidebreeze`.
 - Los comandos de la documentación se escriben con **pnpm**. Quien use SlideBreeze puede instalarlo con cualquier gestor.
 - `src/cli/` es solo la CLI: un archivo por comando en `src/cli/commands/`, apuntado en
   `src/cli/commands/index.ts`. Los scripts que generan archivos del propio repositorio (JSON Schema,
@@ -950,14 +985,13 @@ Demo sugerida: portada editorial con entrada animada · problema con composició
 
 ### Fase 2 — Herramientas para la IA
 
-**Hito: una IA crea una presentación sola, solo con la documentación.** En curso: el comando
-`slidebreeze` con `dev` (errores sobre la propia slide), `build`, `add slide` y `check` ya existe
-(§14).
+**Hito: una IA crea una presentación sola, solo con la documentación.** En curso: todo lo de abajo
+está hecho y falta la prueba del hito.
 
-- `pnpm create slidebreeze`, plantilla y su `AGENTS.md`.
+- `pnpm create slidebreeze`, plantilla y su `AGENTS.md` (hecho; §14.5, §16).
 - `dev` con errores sobre la slide y `add slide` (hecho).
-- `validate` y `check` con capturas y `--json` (`check` hecho).
-- Build completo: imágenes, fuentes, sin internet, aviso de 25 MB.
+- `validate` y `check` con capturas y `--json` (hecho).
+- Build completo: imágenes, fuentes, sin internet, aviso de 25 MB (hecho).
 
 ### Fase 3 — PDF y pulido
 
