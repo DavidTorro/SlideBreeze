@@ -27,8 +27,9 @@ The order of the deck is the order of `slides` in `presentation.json`, not the f
    even a lone `→` or `%`. `validate` warns about text written in the code (`literal-text`).
 2. **`class`, not `className`.** There is no React: JSX becomes DOM once, so no hooks or state.
 3. **Fixed 1920×1080 canvas, scaled to fit any screen. Design like a 960 px web page:** every
-   Tailwind class measures double (`text-base` is 32 px, `p-4` 32 px, `text-8xl` 192 px). Plain
-   pixels are kept (`w-[700px]` is 700 px). No `vw`/`vh`/`h-screen`, no `sm:`…`2xl:` or `dark:`.
+   Tailwind size measures double: text, spacing and sizes alike (`text-base` is 32 px, `p-4` 32 px,
+   `size-16` 128 px, `w-96` 768 px, `text-8xl` 192 px). Plain pixels are kept (`w-[700px]` is
+   700 px). No `vw`/`vh`/`h-screen`, no `sm:`…`2xl:` or `dark:`.
 4. **Use the theme.** Colors and fonts of `presentation.json` become classes: `bg-bg`, `text-text`,
    `text-accent`, `border-muted`, `fill-accent`, `stroke-accent`, `font-heading`, `font-body`. Add
    colors there (`"surface": "#…"`) instead of repeating hex values in slides. In CSS:
@@ -37,8 +38,10 @@ The order of the deck is the order of `slides` in `presentation.json`, not the f
    only. `styles/global.css` (with `@apply`) for pieces every slide shares. Neither may touch
    `html`, `body`, `:root` or use `@theme`.
 6. **Icons from `slidebreeze/icons`**: Lucide names in PascalCase.
-7. **Local images.** Put them in the slide's `images/` folder and their path in `text.yaml`
-   (`photo: images/team.jpg`). Only images you may use (yours, or with a compatible license).
+7. **Local images.** Put them in the slide's `images/` folder, their path in `text.yaml`
+   (`photo: images/team.jpg`, from the slide folder; `.png`, `.jpg`, `.webp`, `.avif`, `.gif`,
+   `.svg`) and use it as `<img src={text.photo} alt={text.photoAlt} />`. Only images you may use
+   (yours, drawn by you as SVG, or with a compatible license).
 8. **Fonts:** write a Google Fonts family name in `theme.fonts` (`"heading": "Fraunces"`); the
    first `dev`, `check` or `build` downloads it into `assets/fonts/` (this needs internet once).
    Weights 400, 600, 700 and italic 400. Inter is built in.
@@ -82,6 +85,9 @@ export default defineSlide<Text>(({ text }) => (
   and numbers (`ms: 500`, handy to compute sizes). `defineSlide<Text>` gives autocompletion and
   `validate` reports keys that do not exist. `**bold**` and `*italic*` work in texts; inside
   attributes (`alt={text.photoAlt}`) the value is used plain. Text is never read as HTML.
+- YAML: quote a text that contains `: ` or starts with a symbol (`legend: "dotted: linear"`).
+- Plain JavaScript works: fragments (`<>…</>`), helper components and computed values such as
+  `{i + 1}` or ``style={{ width: `${pct}%` }}``. Only words need to come from `text.yaml`.
 - The root element fills the canvas: start with `<section class="h-full …">`.
 - Without classes, `h1` is 96 px, `h2` 72 px, `h3` 48 px and text 32 px.
 - **`step={n}`** (a whole number above 0): the element appears when "next" reveals step `n`.
@@ -89,7 +95,8 @@ export default defineSlide<Text>(({ text }) => (
   their space, so nothing moves when they appear.
 - **`animate`** says how an element appears; `step` says when. A step without `animate` fades in.
 - **`stagger={ms}`** delays each direct child that appears at the same time by `ms` more than the
-  previous one. With `animate` on the same element, the animation plays on each child.
+  previous one. With `animate` on the same element, the animation plays on each whole child: with
+  `grow`, make each child the bar itself, not a row that also holds its label.
 
 ### Presets
 
