@@ -84,9 +84,65 @@ imprime su ruta y su peso:
 slidebreeze: wrote output/mi-charla.html (207.4 KB)
 ```
 
-El archivo lleva dentro el runtime, las slides, los estilos, las imágenes y las fuentes, y se abre
-sin conexión. Cualquier error (en `presentation.json`, un `text.yaml`, un `style.css`, una slide que
-no compila) detiene el build con el mensaje y el código de salida 1.
+El archivo lleva dentro el runtime, las slides, los estilos, las imágenes, las fuentes y los vídeos,
+y se abre sin conexión: no hace ninguna petición de red. Por el camino, `build`:
+
+- **Optimiza las imágenes.** Cada imagen que llega al archivo (rutas de `text.yaml`, imports de
+  `slide.tsx`, `url()` de un CSS) se reduce a 3840 px como mucho en su lado mayor (el doble del
+  lienzo, nítida en una pantalla 4K) y pasa a WebP si así pesa menos, conservando su transparencia.
+  SVG y GIF animados se quedan como están. `dev` enseña los archivos originales.
+- **Descarga las fuentes del tema.** Una fuente de `theme.fonts` sin archivos en `assets/fonts/` se
+  descarga una vez de Google Fonts a `assets/fonts/` (pesos 400, 600, 700 y cursiva 400, un archivo
+  por subconjunto de idioma, como `Fraunces-600.latin-ext.woff2`) con su licencia
+  (`OFL-Fraunces.txt`). `dev` también lo hace. Sube esos archivos al repositorio: los siguientes
+  builds no necesitan conexión.
+- **Recorta las fuentes** a los idiomas que usa el deck: lee todos los textos de cada `text.yaml`
+  (notas incluidas) y solo deja los subconjuntos de cada fuente que necesitan esos caracteres
+  (`latin`, `latin-ext`, `cyrillic`…), más las cifras y los signos de `count`. Un deck en inglés no
+  lleva la parte `latin-ext` de Inter.
+- **Descarga los archivos remotos.** Una imagen remota en `text.yaml` (`photo: https://…/foto.jpg`),
+  en un `src` de `slide.tsx` o en un `url()` de CSS se descarga, se comprueba (tiene que ser de
+  verdad una imagen o una fuente, de 25 MB como mucho) y se incrusta. Las descargas se guardan en
+  `.slidebreeze/cache/`, así que el siguiente build funciona sin conexión.
+- **Incrusta los vídeos.** Una ruta `.mp4` o `.webm` en `text.yaml` (desde la carpeta de la slide,
+  como las imágenes) o un vídeo importado en `slide.tsx` entra en el archivo tal cual.
+
+Los enlaces (`<a href="https://…">`) se permiten: no cargan nada hasta que alguien hace clic, y el
+clic en un enlace lo abre sin cambiar de slide.
+
+### Avisos
+
+Los avisos no detienen el build: el archivo se escribe y el código de salida es 0.
+
+- **Tamaño.** A partir de 25 MB, `build` lista lo que más pesa, de mayor a menor:
+
+  ```text
+  slidebreeze: warning: The final HTML weighs 31.4 MB, over 25 MB: it can be slow to send and to open. What weighs most:
+    29.8 MB  image  slides/03-data/images/scan.png
+     1.2 MB  video  slides/04-demo/demo.mp4
+     0.2 MB  code
+  Hint: use smaller or fewer images, and short looping clips for video (spec §13).
+  ```
+
+- **Vídeo largo.** Un vídeo de más de 30 s (o, si no se puede leer su duración, de más de 5 MB): se
+  recomiendan clips cortos en bucle.
+
+### Errores
+
+Cualquier error detiene el build con el mensaje y el código de salida 1, y no se escribe ningún
+archivo:
+
+- un error en `presentation.json`, un `text.yaml`, un `style.css` o `styles/global.css`, o una slide
+  que no compila;
+- una fuente del tema sin archivos que no se puede descargar (sin conexión, o un nombre que Google
+  Fonts no tiene): el mensaje dice qué archivo añadir a mano en `assets/fonts/`;
+- un archivo remoto que no se puede descargar o que no es lo que dice (una página web con nombre de
+  `.png`): el mensaje dice el archivo, la línea, la clave de `text.yaml` y la dirección;
+- un `@import` de una hoja de estilos de internet, como el CSS de Google Fonts: pon la fuente en
+  `theme.fonts`, o copia el archivo al proyecto;
+- un vídeo de internet en `text.yaml`: guarda un clip corto en la carpeta de la slide;
+- cualquier dirección que quede en el archivo final y que el navegador cargaría solo: el mensaje dice
+  dónde está escrita.
 
 ## `slidebreeze add slide <nombre>`
 

@@ -84,9 +84,63 @@ and prints its path and size:
 slidebreeze: wrote output/my-talk.html (207.4 KB)
 ```
 
-The file has the runtime, the slides, the styles, the images and the fonts inside, and opens
-offline. Any error (in `presentation.json`, a `text.yaml`, a `style.css`, a slide that does not
-compile) stops the build with the message and exit code 1.
+The file has the runtime, the slides, the styles, the images, the fonts and the videos inside, and
+opens offline: it makes no network requests. On the way, `build`:
+
+- **Optimizes images.** Each image that reaches the file (paths in `text.yaml`, imports in
+  `slide.tsx`, `url()` in a CSS file) is reduced to 3840 px on its longer side at most (twice the
+  canvas, sharp on a 4K screen) and turned into WebP when that weighs less, keeping its
+  transparency. SVG and animated GIF stay as they are. `dev` shows the original files.
+- **Downloads theme fonts.** A font of `theme.fonts` without files in `assets/fonts/` is downloaded
+  once from Google Fonts into `assets/fonts/` (weights 400, 600, 700 and italic 400, one file per
+  language subset, like `Fraunces-600.latin-ext.woff2`) with its license (`OFL-Fraunces.txt`).
+  `dev` does it too. Commit those files: the next builds need no connection.
+- **Cuts fonts down** to the languages the deck uses: it reads every text of every `text.yaml`
+  (notes included) and keeps only the subsets of each font those characters need (`latin`,
+  `latin-ext`, `cyrillic`…), plus the digits and signs of `count`. A deck in English does not carry
+  the `latin-ext` part of Inter.
+- **Downloads remote files.** A remote image in `text.yaml` (`photo: https://…/photo.jpg`), in a
+  `src` of `slide.tsx` or in a CSS `url()` is downloaded, checked (it must really be an image or a
+  font, 25 MB at most) and inlined. Downloads are kept in `.slidebreeze/cache/`, so the next build
+  works offline.
+- **Inlines videos.** A `.mp4` or `.webm` path in `text.yaml` (from the slide folder, like images)
+  or a video imported in `slide.tsx` goes into the file as it is.
+
+Links (`<a href="https://…">`) are allowed: they load nothing until someone clicks, and clicking a
+link opens it without changing the slide.
+
+### Warnings
+
+Warnings do not stop the build: the file is written and the exit code is 0.
+
+- **Size.** From 25 MB on, `build` lists what weighs most, heaviest first:
+
+  ```text
+  slidebreeze: warning: The final HTML weighs 31.4 MB, over 25 MB: it can be slow to send and to open. What weighs most:
+    29.8 MB  image  slides/03-data/images/scan.png
+     1.2 MB  video  slides/04-demo/demo.mp4
+     0.2 MB  code
+  Hint: use smaller or fewer images, and short looping clips for video (spec §13).
+  ```
+
+- **Long video.** A video longer than 30 s (or, when its length cannot be read, heavier than 5 MB):
+  short looping clips are recommended.
+
+### Errors
+
+Any error stops the build with the message and exit code 1, and no file is written:
+
+- an error in `presentation.json`, a `text.yaml`, a `style.css` or `styles/global.css`, or a slide
+  that does not compile;
+- a theme font that has no files and cannot be downloaded (offline, or a name Google Fonts does not
+  have): the message says which file to add by hand to `assets/fonts/`;
+- a remote file that cannot be downloaded or is not what it claims (a web page named `.png`): the
+  message names the file, the line, the key of `text.yaml` and the address;
+- an `@import` of a stylesheet on the internet, such as Google Fonts' CSS: put the font in
+  `theme.fonts` instead, or copy the file into the project;
+- a video on the internet in `text.yaml`: save a short clip in the slide folder;
+- any address left in the final file that the browser would load by itself: the message says where
+  it is written.
 
 ## `slidebreeze add slide <name>`
 

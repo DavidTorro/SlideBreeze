@@ -101,7 +101,7 @@ Fuera de alcance: los avisos de `validate` sobre enlaces externos y recursos rem
 - T4 — Recursos remotos: descargar, comprobar e incrustar, o fallar; error por `@import` remoto. (S4) — 10d842c
 - T5 — Revisión final del HTML: ninguna dirección salvo enlaces y excepciones; clic en enlace sin cambio de slide. (S4) — 5acc6f1
 - T6 — Aviso de 25 MB con desglose. (S5) — 0814539
-- T7 — Rutas de vídeo en `text.yaml`, incrustación y aviso de vídeo largo. (S6) — pending
+- T7 — Rutas de vídeo en `text.yaml`, incrustación y aviso de vídeo largo. (S6) — 3453377, e36a7c1
 - T8 — Pruebas del showcase, `docs/en` y `docs/es`, especificación y changeset. (S7) — pending
 
 ## Log
@@ -209,3 +209,10 @@ Fuera de alcance: los avisos de `validate` sobre enlaces externos y recursos rem
   found» con su clave, igual que una imagen. Los vídeos remotos no se descargan (no están en S4): una
   dirección de vídeo en `text.yaml` (`https://…/clip.mp4`) es un error con su clave que pide guardar
   un clip corto en la carpeta de la slide, y en el código la para la revisión final del HTML.
+- L11 — 2026-12-07 · T8, cierre. Las 86 pruebas de Playwright del showcase pasan (las 85 de antes
+  más `tests/remote.spec.ts`); la comparación de `dev` con el HTML final pasa con la foto en WebP
+  sin tocar la tolerancia ni enmascarar la imagen, así que no hubo capturas de referencia nuevas que
+  revisar. La única prueba que cambió fue la de `offline.spec.ts` que esperaba la foto en JPEG.
+  `docs/en/cli.md` y `docs/es/cli.md` explican lo que hace `build`, sus avisos y sus errores;
+  especificación en §8.3, §12.1, §13, §19 y §26; changeset `minor`. `AGENTS.md` (estado de la
+  fase 2) no se toca aquí, para no chocar con `validate` y `check`: se actualiza al fusionar.

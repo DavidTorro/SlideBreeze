@@ -259,10 +259,13 @@ export default defineSlide<Text>(({ text }) => (
   - El texto nunca se interpreta como HTML: un `<script>` escrito en el YAML se ve como texto.
   - En atributos (`alt`, `title`…) el valor se usa sin marcas.
 - Las listas del YAML llegan como listas.
-- Las rutas de imagen se resuelven desde la carpeta de la slide y se incrustan en el HTML final.
-  Un valor es ruta de imagen si es relativo y acaba en `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`,
-  `.avif` o `.svg`; si el archivo no existe, `dev` da error en lugar de la slide indicando archivo,
-  línea y clave, y `build` termina con error.
+- Las rutas de imagen y de vídeo se resuelven desde la carpeta de la slide y se incrustan en el HTML
+  final. Un valor es ruta de imagen si es relativo y acaba en `.png`, `.jpg`, `.jpeg`, `.gif`,
+  `.webp`, `.avif` o `.svg`, y ruta de vídeo si acaba en `.mp4` o `.webm`; si el archivo no existe,
+  `dev` da error en lugar de la slide indicando archivo, línea y clave, y `build` termina con error.
+- Una dirección `http(s)://` cuya ruta acaba en una extensión de imagen (`https://…/foto.jpg?w=800`)
+  es una imagen remota: `build` la descarga y la incrusta (§13); `dev` la deja como está. Una
+  dirección de vídeo es un error de `build`. Las demás direcciones son texto o destino de un enlace.
 - Se escribe `class`, no `className`.
 - `defineSlide` da tipado: el editor y `validate` saben qué textos existen.
   - SlideBreeze genera un archivo de tipos por slide a partir de su `text.yaml` en
@@ -470,7 +473,9 @@ export default defineSlide<Text>(({ text }) => (
 ### 12.1 Tipografías
 
 - Se incrustan en el HTML final.
-- En el tema basta el nombre: el build la descarga una vez de Google Fonts y la guarda en el proyecto. Fuentes propias en `assets/fonts/`.
+- En el tema basta el nombre: `dev` y `build` la descargan una vez de Google Fonts y la guardan en
+  `assets/fonts/` con su licencia (los pesos 400, 600 y 700 y la cursiva 400 que tenga la familia,
+  un archivo por subconjunto de idioma). Fuentes propias en `assets/fonts/`.
 - Solo fuentes con licencia libre.
 - Nunca se usa la fuente del sistema por defecto (cambia entre ordenadores).
 - **Fuente por defecto: Inter** (licencia OFL), incluida en el paquete en los pesos 400, 600 y 700 y la
@@ -481,12 +486,16 @@ export default defineSlide<Text>(({ text }) => (
   incrusta.
 - Archivos de `assets/fonts/`: uno por peso y estilo, con el nombre `<Familia>-<peso>[-italic].<ext>`
   (`Inter-400.woff2`, `Fraunces-600-italic.woff2`; los espacios del nombre se pueden quitar:
-  `PlayfairDisplay-400.woff2`). Formatos: `woff2`, `woff`, `ttf` y `otf`. Junto a cada fuente se
-  guarda su licencia (por ejemplo, `OFL-Inter.txt`).
+  `PlayfairDisplay-400.woff2`). Una fuente partida por idiomas lleva un archivo por subconjunto, con
+  su nombre antes de la extensión: `Fraunces-600.latin-ext.woff2`; su `unicode-range` se lee de los
+  caracteres que tiene el propio archivo. Formatos: `woff2`, `woff`, `ttf` y `otf`. Junto a cada
+  fuente se guarda su licencia (por ejemplo, `OFL-Inter.txt`; las descargadas, `OFL-<Familia>.txt`).
 - Cada fuente del tema crea la variable `--font-<rol>` y la clase `font-<rol>` en el tema de Tailwind
   (§12); la fuente `body` es la del lienzo.
-- Hasta que el build descargue fuentes (fase 2), una fuente del tema sin archivos en `assets/fonts/`
-  hace fallar `dev` y el build con un mensaje que dice qué archivo añadir.
+- Sin conexión, o con un nombre que Google Fonts no tiene, una fuente del tema sin archivos en
+  `assets/fonts/` hace fallar `dev` y el build con un mensaje que dice qué archivo añadir.
+- El HTML final solo lleva la parte de cada fuente que necesitan los textos del deck (§13, paso 5);
+  `dev` sirve los archivos enteros.
 
 ## 13. Build a un solo HTML
 
@@ -496,24 +505,47 @@ y `_`):
 1. Lee `presentation.json`.
 2. Compila cada `slide.tsx`, lee su `text.yaml` y aísla su `style.css`.
 3. Genera el CSS de Tailwind con las clases usadas.
-4. Optimiza imágenes (tamaño máximo nítido en 4K, formato ligero tipo WebP).
-5. Recorta las fuentes a los rangos de caracteres de los idiomas usados.
-6. Incrusta todo: código, estilos, imágenes y fuentes.
+4. Optimiza imágenes: como mucho 3840 px en su lado mayor (el doble del lienzo, nítidas en 4K) y
+   WebP, con su transparencia, solo si así pesa menos. SVG y GIF animados se quedan como están.
+   Vale para las rutas de `text.yaml`, las imágenes importadas en `slide.tsx` y los `url()` de los
+   CSS. `dev` sirve los originales.
+5. Recorta las fuentes a los subconjuntos de idioma (`latin`, `latin-ext`, `cyrillic`…) que
+   necesitan los caracteres del deck: todos los textos de los `text.yaml` (notas incluidas), los
+   nombres de sección y lo que escribe `count` (cifras, signos y los separadores del `lang`). Un
+   archivo con subconjunto entra si el deck usa alguno de sus caracteres; una fuente en un solo
+   archivo se recorta a esos subconjuntos, enteros, en WOFF2.
+6. Incrusta todo: código, estilos, imágenes, fuentes y vídeos.
+7. Revisa el HTML antes de escribirlo: si queda una dirección que el navegador cargaría solo, falla
+   y dice dónde está escrita.
+
+Lo procesado y lo descargado se guarda en `.slidebreeze/cache/`, así que construir otra vez sin
+cambios no repite el trabajo y funciona sin conexión.
 
 Reglas:
 
 - **Nada de internet:** los recursos remotos se descargan e incrustan; si no se pueden descargar, el build falla.
+  - Se descarga lo que el navegador cargaría solo: imágenes remotas de `text.yaml` (§8.3), los `src`
+    y `poster` de `slide.tsx` escritos con una dirección y los `url()` remotos de los CSS (imágenes o
+    fuentes). Si no se puede, el error dice el archivo, la línea, la clave del YAML y la dirección.
+  - Un `@import` de CSS remoto (por ejemplo, de Google Fonts) es un error, también en `dev`: la
+    fuente va en `theme.fonts`; cualquier otra cosa, copiada al proyecto.
   - El archivo final lleva el código en un único `<script type="module">` y los estilos en `<style>`;
-    imágenes y fuentes van como _data URI_. No contiene direcciones `http://` ni `https://` ni rutas a
-    otros archivos. La única excepción son los nombres de espacio de nombres XML que necesita el DOM
-    (`http://www.w3.org/2000/svg`, `…/1999/xhtml`, `…/1998/Math/MathML`): son identificadores y el
-    navegador nunca los descarga.
+    imágenes, fuentes y vídeos van como _data URI_. No contiene rutas a otros archivos ni direcciones
+    `http://` o `https://` que el navegador cargue solo. Se permiten los enlaces (`<a href>`), que no
+    cargan nada hasta que alguien hace clic (y el clic abre el enlace sin cambiar de slide); las
+    direcciones escritas en los textos de `text.yaml`, que son texto o destino de un enlace; los
+    nombres de espacio de nombres XML que necesita el DOM (`http://www.w3.org/2000/svg`,
+    `…/1999/xhtml`, `…/1998/Math/MathML`), que son identificadores; y los comentarios de licencia,
+    como el de Tailwind.
   - Si algo no se puede incrustar (un segundo archivo de código, un recurso que quedaría fuera), el
     build falla.
   - Se comprueba con Playwright: abierto por `file://` con la red bloqueada, no hace ninguna petición
     aparte del propio documento y su captura coincide con la de `dev`.
-- **Aviso por tamaño** a partir de 25 MB, con desglose de lo que más pesa (no bloquea).
-- El vídeo se permite, con aviso si es largo; se recomiendan clips cortos en bucle.
+- **Aviso por tamaño** a partir de 25 MB, con desglose de lo que más pesa: código, CSS y cada fuente,
+  imagen y vídeo con su archivo, de mayor a menor. No bloquea: el código de salida sigue siendo 0.
+- El vídeo se permite y entra tal cual, con aviso si dura más de 30 s (leído de su cabecera) o, si
+  no se puede leer, si pesa más de 5 MB; se recomiendan clips cortos en bucle. Un vídeo remoto no
+  se descarga: hay que guardarlo en el proyecto.
 - En el HTML solo viaja el runtime (escalado, navegación, animaciones); las herramientas de build nunca acaban en el archivo.
 
 ## 14. CLI
@@ -689,7 +721,9 @@ Mínimos para la v0.1:
 
 - El archivo final no hace ninguna petición a internet.
 - Ninguna subida automática del contenido de una presentación.
-- Recursos descargados durante el build tratados como no confiables.
+- Recursos descargados durante el build tratados como no confiables: se mira su contenido, no su
+  extensión (solo imágenes y fuentes de verdad), con un tamaño máximo (25 MB por archivo, 10 MB por
+  fuente de Google Fonts), y nunca se ejecutan.
 - Rutas del manifiesto y del YAML validadas para impedir acceso fuera del proyecto.
 - Contenido de terceros usado conforme a su licencia; solo fuentes con licencia libre.
 - No ejecutar código procedente de un PDF o URL sin revisión.
@@ -922,6 +956,10 @@ Una persona o un agente puede:
 - Fuente por defecto **Inter** (OFL), incluida en el paquete (§12.1).
 - Escala de Tailwind **×2** para el lienzo de 1920 px: 1 rem = 32 px (§12).
 - Iconos de **Lucide**, importados desde `slidebreeze/icons` (§17).
+- Los enlaces externos (`<a href>`) se permiten en el HTML final: no son peticiones automáticas
+  (§13); `validate` avisa de cada uno.
+- Build completo con `sharp` para las imágenes y `subset-font` (HarfBuzz) para recortar fuentes;
+  fuentes del tema descargadas de Google Fonts a `assets/fonts/`; caché en `.slidebreeze/cache/`.
 
 ### Pendiente
 
