@@ -93,7 +93,7 @@ repositorio, §20), `pdf` (fase 3), revisar en varios sistemas operativos (fase 
 - T3 — Marcas de archivo y clave en `dev`, ausentes en el HTML final. (S4) — 3186208
 - T4 — Texto que se sale del lienzo o de su caja. (S5) — 1136597
 - T5 — Contraste medido en la captura, error o aviso según el fondo. (S6) — 065c83b
-- T6 — Imágenes que no cargan, consola, cajas de error y recursos remotos. (S7) — pending
+- T6 — Imágenes que no cargan, consola, cajas de error y recursos remotos. (S7) — 0039e01
 - T7 — Descarga de Chromium la primera vez, con el instalador simulado en las pruebas. (S8) — pending
 - T8 — `pnpm showcase:check` en verde, `docs/en` y `docs/es`, especificación, `AGENTS.md` y changeset. (S9) — pending
 
@@ -174,3 +174,15 @@ repositorio, §20), `pdf` (fase 3), revisar en varios sistemas operativos (fase 
   primera línea (la traza es para la consola del navegador) y, si la consola no dice qué archivo lo
   escribió, se busca en esa traza. Con `--slide`, el informe solo trae problemas de esa slide o de
   toda la presentación.
+- L8 — 2026-12-07 · T7, decisiones de implementación y prueba a mano. `check` intenta arrancar
+  Chromium y, solo si Playwright dice que el ejecutable no existe, avisa por stderr (≈150 MB, una vez,
+  en la caché de Playwright que comparten todos los proyectos) y ejecuta el instalador del propio
+  `playwright-core` (`install --only-shell chromium`: solo la versión sin interfaz, que es la que usa
+  `check`), con su progreso también en stderr para que `--json` siga siendo JSON limpio. Si el
+  instalador falla, el error pide revisar la conexión y volver a ejecutar `slidebreeze check`. Que
+  `dev` y `build` no cargan Playwright lo prueba Vitest con un gancho de Node (`--import`) que corta
+  el proceso en cuanto algo resuelve `playwright`; con `check`, el gancho salta. Prueba a mano en el
+  Mac del mantenedor, con `PLAYWRIGHT_BROWSERS_PATH` apuntando a una carpeta vacía: `check --json` del
+  showcase descargó Chrome Headless Shell 159 (v1255) y FFmpeg, 209 MB ya descomprimidos, y terminó
+  en 12 s en total con el JSON limpio en stdout y 0 problemas; la segunda ejecución no descargó nada.
+  Con un proxy inexistente (sin conexión), sale con 1 en 1 s y el mensaje de reintento.
