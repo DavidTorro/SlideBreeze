@@ -46,6 +46,8 @@ describe("the default template (spec §7.1, §16)", () => {
       "tsconfig.json",
       ".gitignore",
       "README.md",
+      "AGENTS.md",
+      "CLAUDE.md",
       "assets/fonts/OFL-Fraunces.txt",
     ]) {
       expect(existsSync(join(root, file)), file).toBe(true);
@@ -64,6 +66,12 @@ describe("the default template (spec §7.1, §16)", () => {
   it("ignores what tools generate", () => {
     const ignored = readFileSync(join(root, ".gitignore"), "utf8").split("\n");
     expect(ignored).toEqual(expect.arrayContaining(["node_modules/", "output/", ".slidebreeze/"]));
+  });
+
+  it("has an AGENTS.md short enough to read at once, which CLAUDE.md imports", () => {
+    const agents = readFileSync(join(root, "AGENTS.md"), "utf8");
+    expect(agents.split("\n").length).toBeLessThanOrEqual(250);
+    expect(readFileSync(join(root, "CLAUDE.md"), "utf8")).toMatch(/^@AGENTS\.md$/m);
   });
 
   it("puts the title in the README", () => {
