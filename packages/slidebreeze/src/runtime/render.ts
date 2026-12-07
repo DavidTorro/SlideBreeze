@@ -2,7 +2,7 @@ import { checkCustomAnimation } from "./custom.ts";
 import { type Child, isVNode, type VNode } from "./jsx-runtime.ts";
 import { isStepNumber } from "./navigation.ts";
 import { AnimateError, checkPresetName } from "./presets.ts";
-import { isRichText, type RichNode } from "./rich-text.ts";
+import { isRichText, type RichNode, type TextOrigin } from "./rich-text.ts";
 
 const HTML_NS = "http://www.w3.org/1999/xhtml";
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -39,6 +39,7 @@ function append(parent: Node, child: Child, ns: string, doc: Document): void {
   } else if (isVNode(child)) {
     appendVNode(parent, child, ns, doc);
   } else if (isRichText(child)) {
+    if (child.origin && parent.nodeType === 1) markText(parent as Element, child.origin);
     appendRich(parent, child.nodes, ns, doc);
   } else if (typeof child === "object") {
     parent.appendChild(child as Node);
@@ -97,9 +98,21 @@ function setProp(element: Element, name: string, value: unknown): void {
     return;
   }
 
+  if (isRichText(value) && value.origin) markText(element, value.origin);
   const attribute = DATA_PROPS.has(name) ? `data-${name}` : name;
   // RichText becomes plain text here: attributes never contain markup.
   element.setAttribute(attribute, value === true ? "" : String(value));
+}
+
+/**
+ * Marks an element that shows a YAML value with its file and key (`dev` only, spec §14.2), so
+ * `check` can name them for each problem. Several keys are separated by spaces.
+ */
+function markText(element: Element, origin: TextOrigin): void {
+  element.setAttribute("data-slidebreeze-file", origin.file);
+  const keys = element.getAttribute("data-slidebreeze-key")?.split(" ") ?? [];
+  if (!keys.includes(origin.key)) keys.push(origin.key);
+  element.setAttribute("data-slidebreeze-key", keys.join(" "));
 }
 
 function toKebabCase(property: string): string {

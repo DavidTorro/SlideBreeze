@@ -10,24 +10,27 @@ export type Severity = "error" | "warning";
 /** One problem. Only `severity`, `rule`, `file` and `message` are always there. */
 export interface ReportIssue {
   readonly severity: Severity;
-  /** Short, stable name of the rule that found it: `missing-key`, `vw-vh`… */
+  /** Short, stable name of the rule that found it: `missing-key`, `text-overflow`… */
   readonly rule: string;
   /** Path relative to the project root, with forward slashes. */
   readonly file: string;
   /** 1-based line. */
   readonly line?: number;
-  /** 1-based column. */
+  /** 1-based column, as editors and terminals link `file:line:column`. */
   readonly column?: number;
   /** The YAML key (`metrics[2].value`) or manifest field the problem is about. */
   readonly key?: string;
   /** Id of the slide the file belongs to. */
   readonly slide?: string;
-  /** Step of the slide where it shows (`check` only). */
+  /** How many steps were revealed when it showed (`check` only). */
   readonly step?: number;
   readonly message: string;
   /** What to do about it. */
   readonly hint?: string;
 }
+
+/** The name `check` uses for an issue. */
+export type Issue = ReportIssue;
 
 export interface Report {
   /** True when there are no errors; warnings do not count. */
@@ -37,9 +40,16 @@ export interface Report {
   readonly issues: readonly ReportIssue[];
 }
 
+/** Errors first, then warnings, each group in the order it was found. */
 export function createReport(issues: readonly ReportIssue[]): Report {
-  const errors = issues.filter((issue) => issue.severity === "error").length;
-  return { ok: errors === 0, errors, warnings: issues.length - errors, issues: [...issues] };
+  const errors = issues.filter((issue) => issue.severity === "error");
+  const warnings = issues.filter((issue) => issue.severity === "warning");
+  return {
+    ok: errors.length === 0,
+    errors: errors.length,
+    warnings: warnings.length,
+    issues: [...errors, ...warnings],
+  };
 }
 
 /** 1 when the report has errors, 0 otherwise (spec §14.2). */
@@ -56,14 +66,14 @@ export function issuePlace(issue: ReportIssue): string {
 
 export interface FormatOptions {
   /** Color the severity and the summary (ANSI codes). */
-  readonly color: boolean;
+  readonly color?: boolean;
 }
 
 /**
- * The report as text: one block per issue (severity, place, rule; message; key; hint) and a final
- * count, or "No problems found.".
+ * The report as text: one block per issue (severity, place, rule; message; key; slide and step;
+ * hint) and a final count, or "No problems found.".
  */
-export function formatReport(report: Report, { color }: FormatOptions): string {
+export function formatReport(report: Report, { color = false }: FormatOptions = {}): string {
   const paint = (format: Parameters<typeof styleText>[0], text: string): string =>
     color ? styleText(format, text, { validateStream: false }) : text;
 
@@ -74,9 +84,12 @@ export function formatReport(report: Report, { color }: FormatOptions): string {
       issue.severity === "error" ? paint(["bold", "red"], "error") : paint("yellow", "warning");
     const lines = [
       `${severity} ${paint("bold", issuePlace(issue))} ${paint("dim", `[${issue.rule}]`)}`,
-      `  ${issue.message}`,
+      ...issue.message.split("\n").map((line) => `  ${line}`),
     ];
     if (issue.key !== undefined) lines.push(`  ${paint("dim", "key:")} ${issue.key}`);
+    if (issue.slide !== undefined && issue.step !== undefined) {
+      lines.push(`  ${paint("dim", "step:")} ${issue.slide}@${issue.step}`);
+    }
     if (issue.hint !== undefined) lines.push(`  ${paint("dim", "hint:")} ${issue.hint}`);
     return lines.join("\n");
   });
@@ -86,5 +99,5 @@ export function formatReport(report: Report, { color }: FormatOptions): string {
 }
 
 /** Whether the text report should be colored: a terminal that has not asked for no colors. */
-export const useColor = (stream: NodeJS.WriteStream = process.stdout): boolean =>
+export const useColor = (stream: { isTTY?: boolean } = process.stdout): boolean =>
   stream.isTTY === true && !process.env.NO_COLOR && process.env.TERM !== "dumb";

@@ -1,6 +1,7 @@
 import type { CommandDefinition } from "../command.ts";
 import { addCommand } from "./add.ts";
 import { buildCommand } from "./build.ts";
+import { checkCommand } from "./check.ts";
 import { devCommand } from "./dev.ts";
 import { validateCommand } from "./validate.ts";
 
@@ -10,4 +11,5 @@ export const COMMANDS: readonly CommandDefinition[] = [
   buildCommand,
   addCommand,
   validateCommand,
+  checkCommand,
 ];

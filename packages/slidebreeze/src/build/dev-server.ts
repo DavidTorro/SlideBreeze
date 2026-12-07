@@ -6,6 +6,11 @@ export interface DevServerOptions {
   readonly port?: number;
   /** Opens the presentation in the browser once the server listens. */
   readonly open?: boolean;
+  /**
+   * For a command that reports the problems itself (`check`): Vite prints nothing and leaves the
+   * page's console alone instead of forwarding it to the terminal.
+   */
+  readonly quiet?: boolean;
 }
 
 /**
@@ -22,7 +27,9 @@ export async function startDevServer(
     root,
     configFile: false,
     plugins: [slidebreeze()],
+    ...(options.quiet ? { logLevel: "silent" as const } : {}),
     server: {
+      ...(options.quiet ? { forwardConsole: false } : {}),
       ...(options.port === undefined ? {} : { port: options.port }),
       ...(options.open ? { open: true } : {}),
     },

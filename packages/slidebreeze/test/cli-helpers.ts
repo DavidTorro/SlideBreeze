@@ -14,8 +14,11 @@ export interface BinResult {
 }
 
 /** Runs `slidebreeze <args>` in a child process, as a terminal would. */
-export function runBin(args: readonly string[], options: { cwd?: string } = {}): BinResult {
-  const result = spawnSync(process.execPath, [BIN, ...args], {
+export function runBin(
+  args: readonly string[],
+  options: { cwd?: string; nodeArgs?: readonly string[] } = {},
+): BinResult {
+  const result = spawnSync(process.execPath, [...(options.nodeArgs ?? []), BIN, ...args], {
     cwd: options.cwd ?? process.cwd(),
     encoding: "utf8",
     env: { ...process.env, NO_COLOR: "1" },
@@ -49,8 +52,12 @@ export interface DevProcess {
 }
 
 /** Starts `slidebreeze dev` in a child process and waits for the address it prints. */
-export function startDev(root: string, args: readonly string[] = []): Promise<DevProcess> {
-  const child = spawn(process.execPath, [BIN, "dev", ...args], {
+export function startDev(
+  root: string,
+  args: readonly string[] = [],
+  nodeArgs: readonly string[] = [],
+): Promise<DevProcess> {
+  const child = spawn(process.execPath, [...nodeArgs, BIN, "dev", ...args], {
     cwd: root,
     env: { ...process.env, NO_COLOR: "1" },
   });

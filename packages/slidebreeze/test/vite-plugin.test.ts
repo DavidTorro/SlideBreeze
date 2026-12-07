@@ -34,7 +34,7 @@ describe("vite plugin", () => {
     expect(result?.code).toContain(
       'startPlayer(deck, {"progress":false,"transitions":["fade"],"dev":true})',
     );
-    expect(result?.code).toContain('{"lang":"es"}');
+    expect(result?.code).toContain('{"lang":"es","marks":true}');
   });
 
   it("mounts the slide inside the scaled canvas, with the theme's band color", async () => {
