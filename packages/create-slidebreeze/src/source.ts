@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { packageVersion } from "./main.ts";
 
@@ -17,14 +18,19 @@ export function templateDir(): string {
   return existsSync(PACKAGED_TEMPLATE) ? PACKAGED_TEMPLATE : REPO_TEMPLATE;
 }
 
-/** Whether this command runs from the SlideBreeze repository, next to `packages/slidebreeze`. */
-function inRepository(): boolean {
-  const manifest = `${REPO_SLIDEBREEZE}/package.json`;
+/** Whether a folder holds the `slidebreeze` package (in the repository, next to this one). */
+function isSlidebreeze(folder: string): boolean {
+  const manifest = join(folder, "package.json");
   if (!existsSync(manifest)) return false;
   return (JSON.parse(readFileSync(manifest, "utf8")) as { name?: string }).name === "slidebreeze";
 }
 
-/** The `slidebreeze` dependency of a new project: the local package, or this same version. */
-export function slidebreezeDependency(): string {
-  return inRepository() ? `link:${REPO_SLIDEBREEZE}` : packageVersion();
+/**
+ * The `slidebreeze` dependency of a new project: from the repository, a link to the local package;
+ * published, the same version as this package.
+ *
+ * @param local Where the local package would be; tests pass another folder.
+ */
+export function slidebreezeDependency(local: string = REPO_SLIDEBREEZE): string {
+  return isSlidebreeze(local) ? `link:${local}` : packageVersion();
 }
