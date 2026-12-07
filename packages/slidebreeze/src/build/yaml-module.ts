@@ -4,6 +4,8 @@ import { type Document, LineCounter, parseDocument } from "yaml";
 
 /** File extensions treated as images when a YAML value is a relative path. */
 const IMAGE_PATH = /\.(?:png|jpe?g|gif|webp|avif|svg)$/i;
+/** File extensions treated as videos when a YAML value is a relative path (spec §8.3). */
+const VIDEO_PATH = /\.(?:mp4|webm)$/i;
 /** URLs, absolute paths and data URIs are not files of the slide folder. */
 const NOT_LOCAL = /^(?:[a-z][a-z\d+.-]*:|\/)/i;
 
@@ -139,10 +141,19 @@ export function yamlToModule(
 
   const toCode = (value: unknown, path: readonly (string | number)[]): string => {
     if (typeof value === "string" && inline.has(value)) return JSON.stringify(inline.get(value));
-    if (typeof value === "string" && IMAGE_PATH.test(value) && !NOT_LOCAL.test(value)) {
+    const media =
+      typeof value === "string" && !NOT_LOCAL.test(value)
+        ? IMAGE_PATH.test(value)
+          ? "image"
+          : VIDEO_PATH.test(value)
+            ? "video"
+            : undefined
+        : undefined;
+    if (typeof value === "string" && media) {
       if (!existsSync(resolve(folder, value))) {
+        const noun = media === "image" ? "Image" : "Video";
         throw new TextYamlError(
-          `Image not found: \`${value}\` (key \`${keyPath(path)}\`). Check the path, which starts at the slide folder, or add the image.`,
+          `${noun} not found: \`${value}\` (key \`${keyPath(path)}\`). Check the path, which starts at the slide folder, or add the ${media}.`,
           file,
           positionOf(path),
         );

@@ -5,6 +5,7 @@ import { isRelativeUrl, replaceCssUrls } from "./css-urls.ts";
 import { CACHE_DIR, dataUri, IMAGE_FILE, optimizeImage } from "./images.ts";
 import { isRemoteUrl, RemoteError, remoteDataUri, remoteMessage } from "./remote.ts";
 import { nameAsset } from "./size-report.ts";
+import { VIDEO_FILE, videoMime } from "./video.ts";
 import { toPosix } from "./yaml-module.ts";
 
 /** Where optimized images are kept, inside the project. */
@@ -110,9 +111,13 @@ export function buildAssets(): Plugin {
     },
     async load(id) {
       // Ids with a query (`?url`, `?raw`…) ask for something else: Vite handles them.
-      if (id.startsWith("\0") || id.includes("?") || !IMAGE_FILE.test(id) || !existsSync(id)) {
-        return undefined;
+      if (id.startsWith("\0") || id.includes("?") || !existsSync(id)) return undefined;
+      // Videos go in as they are (spec §13); buildHtml warns about long ones.
+      if (VIDEO_FILE.test(id)) {
+        const uri = dataUri(videoMime(id), readFileSync(id));
+        return `export default ${JSON.stringify(nameAsset(uri, "video", toPosix(relative(root, id))))};`;
       }
+      if (!IMAGE_FILE.test(id)) return undefined;
       try {
         return `export default ${JSON.stringify(await imageDataUri(root, id))};`;
       } catch (error) {

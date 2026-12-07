@@ -100,7 +100,7 @@ Fuera de alcance: los avisos de `validate` sobre enlaces externos y recursos rem
 - T3 — Recorte de fuentes a los subconjuntos de los caracteres usados; peso del showcase antes y después. (S3) — 0e2bc75
 - T4 — Recursos remotos: descargar, comprobar e incrustar, o fallar; error por `@import` remoto. (S4) — 10d842c
 - T5 — Revisión final del HTML: ninguna dirección salvo enlaces y excepciones; clic en enlace sin cambio de slide. (S4) — 5acc6f1
-- T6 — Aviso de 25 MB con desglose. (S5) — pending
+- T6 — Aviso de 25 MB con desglose. (S5) — 0814539
 - T7 — Rutas de vídeo en `text.yaml`, incrustación y aviso de vídeo largo. (S6) — pending
 - T8 — Pruebas del showcase, `docs/en` y `docs/es`, especificación y changeset. (S7) — pending
 
@@ -199,3 +199,12 @@ Fuera de alcance: los avisos de `validate` sobre enlaces externos y recursos rem
   con una pista (imágenes más pequeñas, clips cortos en bucle). `buildHtml` devuelve los avisos en
   `warnings` y los pasa a `log.warn`; el comando los escribe en stderr como
   `slidebreeze: warning: …` y sale con 0.
+- L10 — 2026-12-07 · T7, decisiones de implementación. La duración se lee de la cabecera sin
+  dependencias nuevas: en MP4, la caja `moov/mvhd` (escala de tiempo y duración, versiones 0 y 1);
+  en WebM, `Segment/Info` (`Duration` × `TimecodeScale`). Se comprobó con clips reales hechos con
+  ffmpeg, que quedan como fixtures pequeños (`test/fixtures/videos/`, 64×36 px, de 3 a 41 KB), así
+  que las pruebas no necesitan ffmpeg. El vídeo entra tal cual, sin recodificar; el aviso de vídeo
+  largo se da una vez por archivo, nombrándolo, y el vídeo cuenta en el desglose de los 25 MB. Un
+  valor de `text.yaml` que acaba en `.mp4` o `.webm` con un archivo que no existe da «Video not
+  found» con su clave, igual que una imagen. Los vídeos remotos no se descargan: no están en S4, y
+  la revisión final del HTML los para si alguno se cuela.

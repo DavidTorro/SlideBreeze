@@ -7,7 +7,8 @@ import { pageHtml } from "./html.ts";
 import { checkNoRemoteAddresses } from "./html-check.ts";
 import { dataUri } from "./images.ts";
 import { loadPresentation } from "./project.ts";
-import { nameAsset, sizeWarning } from "./size-report.ts";
+import { assetFile, nameAsset, sizeWarning } from "./size-report.ts";
+import { videoWarning } from "./video.ts";
 import slidebreeze, { ENTRY_URL } from "./vite-plugin.ts";
 
 /** Where the build tells what it did (a font downloaded…) and warns, as it goes. */
@@ -87,11 +88,23 @@ export async function buildHtml(root: string, options: BuildOptions = {}): Promi
   mkdirSync(resolve(root, "output"), { recursive: true });
   writeFileSync(file, html);
 
-  const warnings = [sizeWarning(Buffer.byteLength(html), code, allCss)].filter(
-    (warning) => warning !== undefined,
-  );
+  const warnings = [
+    ...videoWarnings(code),
+    sizeWarning(Buffer.byteLength(html), code, allCss),
+  ].filter((warning) => warning !== undefined);
   for (const warning of warnings) options.log?.warn?.(warning);
   return { file, html, warnings };
+}
+
+/** A warning for each long video the code carries (spec §13). */
+function videoWarnings(code: string): (string | undefined)[] {
+  const seen = new Set<string>();
+  return [...code.matchAll(/data:video\/[a-z0-9]+;base64,[A-Za-z0-9+/=]+/g)].map(([uri]) => {
+    const file = assetFile(uri) ?? "A video";
+    if (seen.has(file)) return undefined;
+    seen.add(file);
+    return videoWarning(Buffer.from(uri.slice(uri.indexOf(",") + 1), "base64"), file);
+  });
 }
 
 /**

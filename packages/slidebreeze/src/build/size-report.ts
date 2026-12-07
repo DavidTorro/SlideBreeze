@@ -22,6 +22,9 @@ export function nameAsset(uri: string, kind: AssetKind, file: string): string {
   return uri;
 }
 
+/** The file a data URI of the build came from, if it was named. */
+export const assetFile = (uri: string): string | undefined => names.get(hash(uri))?.file;
+
 export interface SizeEntry {
   readonly kind: AssetKind | "code" | "css" | "other";
   /** The file it came from; undefined for the code, the CSS and data URIs of unknown origin. */
