@@ -111,6 +111,14 @@ export default defineSlide<Text>(({ text }) => (
 Animations last 500 ms (`count` 1200 ms), end exactly on your design, and become a short fade for
 people who ask for reduced motion.
 
+```yaml
+users: "+12,500"
+bars:
+  - percent: 40
+  - percent: 100
+title: Slower, softer entrance
+```
+
 ```tsx
 <div>
   <svg animate="draw" stagger={200} viewBox="0 0 400 200" fill="none" class="w-[800px]">
