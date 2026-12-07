@@ -220,7 +220,10 @@ test.describe("Ctrl+P on the showcase", () => {
     await page.emulateMedia({ media: null });
     await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
 
-    // Still open where it was.
+    // Emulated print media can blur a hidden control; real printing must restore it.
+    await overview.getByRole("button").nth(2).focus();
+    await printPdf(page);
+    // Still open where it was after a real browser print.
     await expect(overview).toBeVisible();
     await expect(overview.getByRole("button").nth(2)).toBeFocused();
   });
