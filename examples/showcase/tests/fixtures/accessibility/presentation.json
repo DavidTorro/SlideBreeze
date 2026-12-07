@@ -1,0 +1,11 @@
+{
+  "id": "accessibility",
+  "title": "Accessibility fixture",
+  "lang": "en",
+  "theme": { "colors": { "bg": "#14141F", "text": "#F1EFE8", "accent": "#5DCAA5" } },
+  "slides": [
+    { "id": "start", "dir": "slides/01-start" },
+    { "id": "links", "dir": "slides/02-links" },
+    { "id": "controls", "dir": "slides/03-controls" }
+  ]
+}

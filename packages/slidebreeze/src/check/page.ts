@@ -366,3 +366,20 @@ export async function readSlides(indexes: readonly number[]): Promise<PageSlide[
     }),
   );
 }
+
+/**
+ * Whether the slide at `index` has a heading (`h1`–`h6`) with text that people can see or screen
+ * readers can read (spec §18): one only for screen readers (`sr-only`) counts; one hidden from
+ * them (`aria-hidden`), not displayed or in a step still hidden does not. A slide that shows its
+ * error box counts as titled: `slide-error` already says what is wrong.
+ */
+export function hasTitle(index: number): boolean {
+  const container = document.querySelector(`[data-slide-index="${index}"]`);
+  if (container?.querySelector("[data-slidebreeze-error]")) return true;
+  return [...(container?.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6") ?? [])].some(
+    (heading) =>
+      heading.textContent?.trim() !== "" &&
+      heading.closest('[aria-hidden="true"]') === null &&
+      heading.checkVisibility({ visibilityProperty: true }),
+  );
+}

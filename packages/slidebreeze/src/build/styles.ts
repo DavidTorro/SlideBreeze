@@ -31,13 +31,16 @@ const DEVICE_VARIANTS_OFF = [
 /**
  * Sizes for elements without classes (spec §12), on top of Tailwind's reset. They live in the
  * `base` layer, so any class replaces them. Normal text is 32 px because the root is (canvas.ts);
- * titles get a tighter line height than the reset's 1.5, which suits big type.
+ * titles get a tighter line height than the reset's 1.5, which suits big type. Links, buttons and
+ * fields reached with the keyboard get a clear ring in the theme's text color, thick enough to
+ * see on the scaled canvas (spec §18).
  */
 const BASE = [
   "@layer base {",
   "  h1 { font-size: 96px; line-height: 1.1; }",
   "  h2 { font-size: 72px; line-height: 1.1; }",
   "  h3 { font-size: 48px; line-height: 1.2; }",
+  "  [data-slidebreeze-canvas] :focus-visible { outline: 6px solid var(--color-text, currentColor); outline-offset: 6px; }",
   "}",
 ];
 

@@ -2,6 +2,7 @@ import { writeTextTypes } from "../build/text-types.ts";
 import { createReport, type Report, type ReportIssue } from "../cli/report.ts";
 import { didYouMean } from "../schema/errors.ts";
 import { PRESENTATION_FILE } from "../schema/presentation.ts";
+import { checkAccessibility } from "./accessibility.ts";
 import { checkMissingFiles } from "./assets.ts";
 import { checkCanvas } from "./canvas.ts";
 import { checkCountNumbers } from "./count.ts";
@@ -65,7 +66,10 @@ export function validateProject(root: string, options: ValidateOptions = {}): Re
     issues.push(...checkTextKeys(slide));
     issues.push(...checkMissingFiles(root, slide));
     issues.push(...checkCountNumbers(slide, manifest.lang));
-    for (const code of slide.code) issues.push(...checkLiteralText(code, ref.id, slide.yamlFile));
+    for (const code of slide.code) {
+      issues.push(...checkLiteralText(code, ref.id, slide.yamlFile));
+      issues.push(...checkAccessibility(code, ref.id));
+    }
   }
   if (options.writeTypes) {
     for (const slide of slides) if (slide.yaml !== undefined) writeTextTypes(root, [slide.ref.dir]);

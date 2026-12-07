@@ -1,3 +1,4 @@
+import { makeAccessible } from "./accessibility.ts";
 import { AnimateError } from "./presets.ts";
 import { mount, StepError } from "./render.ts";
 import { groupSections, type Section } from "./sections.ts";
@@ -47,7 +48,10 @@ export interface Deck {
   readonly lang: string;
   /** Position of the visible slide. */
   readonly current: number;
-  /** Shows the slide at `index` and hides the others. */
+  /**
+   * Shows the slide at `index` and hides the others. A new slide is announced to screen readers, and
+   * a focus inside the slide being left moves to the canvas (spec §18).
+   */
   show(index: number): void;
   /** Renders one slide again with new code, text or a load error (hot updates in `dev`). */
   update(index: number, source: Partial<Pick<SlideSource, "module" | "text" | "error">>): void;
@@ -124,6 +128,7 @@ export function createDeck(
     return container;
   });
   canvas.replaceChildren(...containers);
+  const announce = makeAccessible(canvas, containers, doc);
   const marks = { marks: options.marks ?? false };
   sources.forEach((slide, index) => {
     mountSlide(slide, containers[index] as HTMLElement, marks);
@@ -139,6 +144,12 @@ export function createDeck(
   };
   const show = (index: number): void => {
     checkIndex(index);
+    if (index !== current) {
+      // A focused control of the slide being left would hide with it: the canvas keeps the focus.
+      const leaving = containers[current] as HTMLElement;
+      if (leaving.contains(doc.activeElement)) canvas.focus({ preventScroll: true });
+      announce(index);
+    }
     current = index;
     containers.forEach((container, position) => {
       container.hidden = position !== index;
