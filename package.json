@@ -15,6 +15,7 @@
     "test": "vitest run --passWithNoTests",
     "test:visual": "pnpm --filter showcase test:visual",
     "showcase:check": "pnpm --filter showcase check",
+    "template:check": "pnpm --filter slidebreeze-template-default check",
     "build": "pnpm -r --if-present build",
     "changeset": "changeset",
     "version-packages": "changeset version",

@@ -91,6 +91,7 @@ export function createProject(options: CreateOptions): string {
   edit(join(root, "slides/01-intro/text.yaml"), (text) =>
     text.replace(`title: ${TEMPLATE_TITLE}\n`, `title: ${yamlString(title)}\n`),
   );
+  edit(join(root, "README.md"), (text) => text.replace(`# ${TEMPLATE_TITLE}\n`, `# ${title}\n`));
   edit(join(root, "package.json"), (text) => {
     const pkg = JSON.parse(text) as {
       name?: string;

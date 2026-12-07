@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/slidebreeze/schema/presentation.schema.json",
+  "id": "my-talk",
+  "title": "My Talk",
+  "lang": "en",
+  "theme": {
+    "colors": {
+      "bg": "#F6F3EC",
+      "surface": "#EAE4D8",
+      "text": "#1C1B22",
+      "accent": "#A8432A",
+      "muted": "#5C5866"
+    },
+    "fonts": { "heading": "Fraunces", "body": "Inter" }
+  },
+  "transition": "fade",
+  "progress": true,
+  "slides": [{ "id": "intro", "dir": "slides/01-intro" }]
+}

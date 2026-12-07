@@ -1,0 +1,18 @@
+{
+  "name": "slidebreeze-template-default",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "slidebreeze dev",
+    "build": "slidebreeze build",
+    "validate": "slidebreeze validate",
+    "check": "slidebreeze check",
+    "typecheck": "slidebreeze validate && tsc --noEmit"
+  },
+  "dependencies": {
+    "slidebreeze": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

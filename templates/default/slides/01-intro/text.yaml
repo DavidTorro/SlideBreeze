@@ -1,0 +1,10 @@
+kicker: A SlideBreeze presentation
+title: My Talk
+subtitle: A starting point. The words live in *text.yaml*, the design in slide.tsx.
+points:
+  - One folder per slide
+  - Text in plain YAML
+  - One HTML file to share
+notes: |
+  Speaker notes go here: they are never drawn on the slide.
+  Press → to reveal the subtitle, and again for the three points.

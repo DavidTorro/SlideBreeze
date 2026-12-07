@@ -92,6 +92,16 @@ importers:
         specifier: ^21.0.4
         version: 21.0.4
 
+  templates/default:
+    dependencies:
+      slidebreeze:
+        specifier: workspace:*
+        version: link:../../packages/slidebreeze
+    devDependencies:
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
 packages:
 
   '@biomejs/biome@2.6.10':
