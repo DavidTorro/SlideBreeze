@@ -7,7 +7,8 @@ with `pnpm slidebreeze <command>` or from the scripts of the project's `package.
 {
   "scripts": {
     "dev": "slidebreeze dev",
-    "build": "slidebreeze build"
+    "build": "slidebreeze build",
+    "validate": "slidebreeze validate"
   }
 }
 ```
@@ -15,18 +16,19 @@ with `pnpm slidebreeze <command>` or from the scripts of the project's `package.
 A project needs only `presentation.json` and its slides: no `vite.config.ts`, no Vite or Tailwind
 to install.
 
-| Command                        | What it does                                                   |
-| ------------------------------ | -------------------------------------------------------------- |
-| `slidebreeze dev [folder]`     | Live preview that updates on save; errors show on their slide  |
-| `slidebreeze build [folder]`   | Builds `output/<id>.html`, one self-contained file             |
-| `slidebreeze add slide <name>` | Creates a slide folder with base files and adds it to the deck |
+| Command                         | What it does                                                   |
+| ------------------------------- | -------------------------------------------------------------- |
+| `slidebreeze dev [folder]`      | Live preview that updates on save; errors show on their slide  |
+| `slidebreeze build [folder]`    | Builds `output/<id>.html`, one self-contained file             |
+| `slidebreeze add slide <name>`  | Creates a slide folder with base files and adds it to the deck |
+| `slidebreeze validate [folder]` | Reviews the presentation without a browser, in under a second  |
 
-`validate`, `check` and `pdf` will be added to this page when they arrive.
+`check` and `pdf` will be added to this page when they arrive.
 
 ## Common behavior
 
-- **Which project.** `dev` and `build` work on the current folder or on the folder you pass:
-  `slidebreeze build talks/q3`. `add slide` works on the current folder. Without a
+- **Which project.** `dev`, `build` and `validate` work on the current folder or on the folder you
+  pass: `slidebreeze build talks/q3`. `add slide` works on the current folder. Without a
   `presentation.json` there, the command says so and suggests `pnpm create slidebreeze`.
 - **Help and version.** `slidebreeze --help` lists the commands, `slidebreeze <command> --help`
   shows the options of one, and `slidebreeze --version` prints the version.
@@ -163,3 +165,75 @@ pnpm slidebreeze add slide data --after intro
   restart.
 - A wrong name, a repeated id, an unknown `--after` slide or a broken `presentation.json` is an
   error, and nothing is changed.
+
+## `slidebreeze validate [folder]`
+
+Reviews the presentation without a browser and without starting a server: it reads the files and
+parses them, so it takes well under a second. It is the first step of the loop an AI agent follows:
+write → `validate` → `check` → fix.
+
+```bash
+pnpm slidebreeze validate
+pnpm slidebreeze validate --slide intro --json
+```
+
+| Option         | Meaning                                            |
+| -------------- | -------------------------------------------------- |
+| `--slide <id>` | Reports only this slide (and `presentation.json`). |
+| `--json`       | Prints the report as one JSON object, for agents.  |
+
+It also writes the types of every `text.yaml` that can be read in `.slidebreeze/types/`, as `dev`
+does, even when it finds problems. Run it before `tsc` in a fresh clone or in CI.
+
+### The report
+
+By default, readable text, with colors in a terminal (set `NO_COLOR=1` to turn them off). Each
+problem has its severity, `file:line:column`, the rule, the message, the YAML key when there is one
+and a hint; the last line counts them.
+
+```text
+error slides/02-data/slide.tsx:6:9 [missing-key]
+  Missing text `subtitle` in slides/02-data/text.yaml.
+  key: subtitle
+  hint: Add it to the YAML or remove it from slide.tsx.
+
+warning slides/02-data/text.yaml:2:8 [unused-key]
+  `extra` is in slides/02-data/text.yaml but slide.tsx does not use it.
+  key: extra
+  hint: Use it in the design or remove it from the YAML (`notes` is the place for speaker notes).
+
+1 error, 1 warning.
+```
+
+With `--json`, one object: `{ ok, errors, warnings, issues }`. Each issue is
+`{ severity, rule, file, line?, column?, key?, slide?, message, hint? }`: `severity` is `"error"` or
+`"warning"`, `rule` is one of the short names below, `line` and `column` count from 1. `check` uses
+the same format.
+
+Errors end with exit code 1; warnings alone, with 0.
+
+### Rules
+
+| Rule              | Severity | What it finds                                                                                        |
+| ----------------- | -------- | ---------------------------------------------------------------------------------------------------- |
+| `manifest`        | error    | `presentation.json`: schema, repeated ids, folders that do not exist or lack `slide.tsx`/`text.yaml` |
+| `syntax`          | error    | A code file of a slide folder that does not parse                                                    |
+| `yaml-syntax`     | error    | A `text.yaml` that cannot be read                                                                    |
+| `missing-key`     | error    | A text the design reads that `text.yaml` lacks (`text.title`, `text.a.b`, items of a list)           |
+| `unused-key`      | warning  | A key of `text.yaml` the design never reads (`notes` is fine)                                        |
+| `literal-text`    | warning  | Text written in the code instead of `text.yaml` (JSX text, `alt`, `title`, `aria-label`…)            |
+| `missing-file`    | error    | An image path of `text.yaml` that does not exist                                                     |
+| `count-number`    | error    | A `count` value that cannot be read as a number with the `lang` of the presentation                  |
+| `css-scope`       | error    | `html`, `body` or `:root` in a `style.css` or `styles/global.css`                                    |
+| `css-theme`       | error    | `@theme` in those files: the theme lives in `presentation.json`                                      |
+| `css-syntax`      | error    | CSS that cannot be read                                                                              |
+| `vw-vh`           | error    | Viewport units (`vw`, `vh`, `dvh`…) or `h-screen`-like classes: the canvas is always 1920×1080       |
+| `device-variant`  | warning  | `sm:`…`2xl:`, `max-md:`, `dark:` (they do nothing) and `min-[800px]:` (they follow the window)       |
+| `media-query`     | warning  | `@media` on the window or the device in CSS (`prefers-reduced-motion` and `print` are fine)          |
+| `repeated-color`  | warning  | A hex color written by hand in several slides: put it in `theme.colors`                              |
+| `external-link`   | warning  | `<a href="https://…">`: allowed, but it needs internet when clicked                                  |
+| `remote-resource` | warning  | An image or `url()` from the internet: the build downloads and embeds it; prefer a local copy        |
+| `remote-import`   | error    | A remote `@import` in CSS: put the font in `theme.fonts` or copy the file                            |
+
+A text read with a key that only exists when the code runs (`text[key]`) is not checked. Type errors
+are for the editor and `tsc`; what needs a browser (text that overflows, contrast) is for `check`.

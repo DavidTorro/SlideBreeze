@@ -7,63 +7,15 @@ import { describe, expect, it } from "vitest";
 import { loadPresentation } from "../src/build/project.ts";
 import { groupSections } from "../src/runtime/sections.ts";
 import { TRANSITIONS } from "../src/schema/presentation.ts";
+import type { AstNode } from "../src/validate/code.ts";
+import { literalTexts as findLiteralTexts } from "../src/validate/literal-text.ts";
 
 /** The showcase deck: the five-slide demo of phase 1 (odd/tasks/showcase-demo.md). */
 const root = fileURLToPath(new URL("../../../examples/showcase", import.meta.url));
 
-/** Attributes whose value people read: a literal there is deck text outside `text.yaml`. */
-const READABLE_ATTRIBUTES = new Set(["alt", "title", "aria-label", "placeholder", "label"]);
-
-interface Node {
-  readonly type: string;
-  readonly [key: string]: unknown;
-}
-
-/**
- * Every piece of literal text that a slide would paint or read aloud: JSX text, string literals
- * placed as children, and literal values of readable attributes (spec §16, point 5).
- */
-function literalTexts(code: string): string[] {
-  const found: string[] = [];
-  const visit = (value: unknown, parent?: Node): void => {
-    if (Array.isArray(value)) {
-      for (const item of value) visit(item, parent);
-      return;
-    }
-    if (!value || typeof value !== "object" || typeof (value as Node).type !== "string") return;
-    const node = value as Node;
-    if (node.type === "JSXText" && String(node.value).trim() !== "") {
-      found.push(String(node.value).trim());
-    }
-    if (
-      node.type === "JSXExpressionContainer" &&
-      parent?.type === "JSXElement" &&
-      (node.expression as Node).type === "Literal" &&
-      typeof (node.expression as Node).value === "string"
-    ) {
-      found.push(String((node.expression as Node).value));
-    }
-    if (node.type === "JSXAttribute") {
-      const name = (node.name as Node).name as string;
-      const attribute = node.value as Node | null;
-      const literal =
-        attribute?.type === "Literal"
-          ? attribute.value
-          : attribute?.type === "JSXExpressionContainer" &&
-              (attribute.expression as Node).type === "Literal"
-            ? (attribute.expression as Node).value
-            : undefined;
-      if (READABLE_ATTRIBUTES.has(name) && typeof literal === "string" && literal.trim() !== "") {
-        found.push(literal);
-      }
-    }
-    for (const [key, child] of Object.entries(node)) {
-      if (key !== "type") visit(child, node);
-    }
-  };
-  visit(parseAst(code, { lang: "tsx" }));
-  return found;
-}
+/** Literal deck text in a slide's code, with the detector `validate` uses (spec §16, point 5). */
+const literalTexts = (code: string): string[] =>
+  findLiteralTexts(parseAst(code, { lang: "tsx" }) as unknown as AstNode).map(({ text }) => text);
 
 const presentation = loadPresentation(root);
 const ids = presentation.slides.map((slide) => slide.id);

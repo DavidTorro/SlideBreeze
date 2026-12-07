@@ -86,14 +86,14 @@ de sintaxis, para seguir en torno a 1 s), todo lo que necesita un navegador (`ch
 
 ## Tasks
 
-- T1 — Comando `validate` con `--slide`, informe en texto y `--json`, códigos de salida. (S1, S2) — pending
-- T2 — Manifiesto, carpetas y CSS aislado con los mensajes de `dev`. (S3, S7) — pending
-- T3 — Claves del YAML frente al diseño, YAML ilegible y texto escrito en `slide.tsx`. (S4) — pending
-- T4 — Rutas que no existen y números de `count`. (S5, S9) — pending
-- T5 — `vw`/`vh`, variantes de Tailwind y colores repetidos. (S6) — pending
-- T6 — Enlaces externos, recursos remotos y `@import` remoto. (S8) — pending
-- T7 — Tipos del YAML; fuera `write-text-types.ts`; `typecheck` del showcase con `validate`; tiempo medido. (S1, S10) — pending
-- T8 — `docs/en` y `docs/es`, especificación, `AGENTS.md` y changeset. (S11) — pending
+- T1 — Comando `validate` con `--slide`, informe en texto y `--json`, códigos de salida. (S1, S2) — 7eb8c23
+- T2 — Manifiesto, carpetas y CSS aislado con los mensajes de `dev`. (S3, S7) — a192ffd
+- T3 — Claves del YAML frente al diseño, YAML ilegible y texto escrito en `slide.tsx`. (S4) — 3838ebc, f182222, 1291655
+- T4 — Rutas que no existen y números de `count`. (S5, S9) — aadffda
+- T5 — `vw`/`vh`, variantes de Tailwind y colores repetidos. (S6) — c9f360d
+- T6 — Enlaces externos, recursos remotos y `@import` remoto. (S8) — 80d5f1e
+- T7 — Tipos del YAML; fuera `write-text-types.ts`; `typecheck` del showcase con `validate`; tiempo medido. (S1, S10) — 6a7dd53
+- T8 — `docs/en` y `docs/es`, especificación, `AGENTS.md` y changeset. (S11) — ab15373
 
 ## Log
 
@@ -108,3 +108,77 @@ de sintaxis, para seguir en torno a 1 s), todo lo que necesita un navegador (`ch
   escrito en `slide.tsx` y de las claves que no se usan (S4); no revisar tipos de TypeScript; y que el
   `typecheck` del showcase ejecute `validate` (S10).
 - L2 — 2026-12-06 · «Sí, apruebo». El usuario aprueba el documento con todas las propuestas de L1.
+- L3 — 2026-12-06 · T1, decisiones de implementación. El informe vive en `src/cli/report.ts`
+  (compartido con `check`; las reglas de `validate` en `src/validate/`). En el texto, cada problema
+  es un bloque: `error archivo:línea:columna [regla]`, el mensaje, `key:` y `hint:` si los hay; al
+  final, «1 error, 2 warnings.» o «No problems found.». Línea y columna cuentan desde 1, como en
+  los editores. Los colores (de `node:util`, sin dependencia nueva) solo salen en una terminal y sin
+  `NO_COLOR`. El informe va a stdout; un error de la propia orden (`--slide` desconocido, carpeta
+  sin `presentation.json`) sale como en los demás comandos, `Error: …` en stderr. Para salir con 1
+  sin `Error:`, una acción puede devolver su código de salida y `runCli` lo usa (cambio pequeño en
+  `main.ts`, que `check` necesitará igual).
+- L4 — 2026-12-06 · T2, decisiones de implementación. Los errores del manifiesto llevan línea y
+  columna: `presentation.json` se lee también como YAML (el JSON lo es) para saber dónde está cada
+  campo, y una clave que falta señala su objeto. Si el manifiesto no cumple el esquema, la revisión
+  sigue con las slides que aún se pueden leer (id válido, carpeta dentro del proyecto, sin repetir).
+  Los errores de CSS se llaman `css-scope` (`html`, `body`, `:root`), `css-theme` y `css-syntax`;
+  como en `dev`, cada archivo da su primer error. Con `--slide`, el informe solo lleva esa slide y
+  `presentation.json` (ni `styles/global.css` ni las demás slides).
+- L5 — 2026-12-06 · T3, decisiones de implementación. `slide.tsx` se lee con el analizador de Vite
+  y se siguen los nombres desde el `text` de `defineSlide` (en línea o por nombre): cadenas
+  `text.a.b` y `text["a"]`, desestructuración y los elementos de una lista recorrida con `.map`,
+  `.filter`… con una función escrita ahí (`text.cards.map((card) => card.title)`). Así una clave
+  que falta en un solo elemento también es un error (`cards[1].title`), igual que en `dev`, donde
+  leer una clave que no existe falla siempre. El mensaje es el de `dev` («Missing text `x` in …»).
+  Un valor usado entero (pasado a un componente, `text[key]`) cuenta como si usara todo lo que
+  tiene debajo, así que no da avisos de claves sin usar. Las claves sin usar de los elementos de
+  una lista dan un solo aviso, en el primero. Si no se encuentra `defineSlide`, no se revisan las
+  claves. Los errores de sintaxis del código se llaman `syntax` (cualquier `.tsx`, `.ts`, `.jsx` o
+  `.js` de la carpeta, como lee Tailwind) y los del YAML, `yaml-syntax`. El detector de texto
+  escrito en el código pasa de la prueba del showcase a `src/validate/literal-text.ts` y revisa
+  todos los archivos de código de la carpeta. `parseYaml`, `IMAGE_PATH` y `NOT_LOCAL` de
+  `yaml-module.ts` pasan a exportarse. T3 son tres commits: 3838ebc (leer YAML y código), f182222
+  (texto escrito en el código) y 1291655 (las claves).
+- L6 — 2026-12-06 · T4, decisiones de implementación. Las rutas que no existen usan la misma regla
+  que `dev` para saber qué valor es una imagen (`IMAGE_PATH` y `NOT_LOCAL` de `yaml-module.ts`);
+  las de vídeo se añaden cuando `full-build` las incruste (su S6), cambiando solo `isLocalFile` de
+  `src/validate/assets.ts`. Para `count` se miran los elementos con `animate="count"` escrito tal
+  cual, y en ellos cada expresión que lee un texto, también desde los elementos de una lista
+  (`metric.value` dentro de `text.metrics.map(…)`): cada valor de texto se lee con `parseCount` del
+  runtime y el `lang` del manifiesto. Los números escritos sin comillas en el YAML siempre valen.
+- L7 — 2026-12-06 · T5, decisiones de implementación. Las clases se buscan en todas las cadenas del
+  código de la carpeta (también en constantes y plantillas), porque Tailwind genera CSS para
+  cualquiera de ellas; `h-screen`, `min-h-dvh`, `w-svw`… también son `vw-vh`, porque miden la
+  ventana. En `style` se revisan las cadenas del atributo (también `${n}vh`). Un `@media` que
+  depende de la ventana o del equipo (`width`, `height`, `aspect-ratio`, `orientation`,
+  `prefers-color-scheme`…) en `style.css` o `global.css` es un aviso `media-query`, porque §9 dice
+  que `validate` avisa de las media queries; `prefers-reduced-motion` y `print` valen. Los colores
+  a mano se buscan en los valores entre corchetes de las clases (`text-[#5DCAA5]`), en `style` y en
+  `style.css`, no en atributos de SVG como `stroke="#5DCAA5"` (el showcase los usa y no tienen
+  clase equivalente directa); `styles/global.css` no cuenta, porque ya es compartido. Un aviso por
+  slide, en su primer uso; si el color ya está en el tema, la pista dice su nombre. El informe se
+  ordena: manifiesto, cada slide en el orden del manifiesto y los archivos compartidos al final.
+- L8 — 2026-12-06 · T6, decisiones de implementación. Una dirección `http(s)://` o `//` en `href` de
+  un `<a>` es `external-link` (aviso); en `src`, `srcset`, `poster`, `data` o el `href` de otro
+  elemento (`<image>`, `<use>`) es `remote-resource` (aviso), igual que `url(…)` remoto en clases,
+  `style`, `style.css` y `global.css`. Si la dirección sale de `text.yaml` (`href={text.site}`), el
+  aviso señala su clave en el YAML. Un `@import` remoto es el error `remote-import`; su mensaje
+  sigue a S4 de `full-build.md` (poner la fuente en `theme.fonts` o copiar el archivo) y, si el
+  build lo escribe distinto, se igualan al fusionar.
+- L9 — 2026-12-07 · T7. `validate` escribe los tipos de cada `text.yaml` que se puede leer, también
+  con `--slide` (de todas las slides) y aunque encuentre errores; lo hace el comando
+  (`writeTypes` de `validateProject`), no las pruebas que solo revisan. El `typecheck` del showcase
+  es ahora `slidebreeze validate && tsc --noEmit` y `scripts/write-text-types.ts` desaparece.
+  Comprobado: borrando `examples/showcase/.slidebreeze/`, `pnpm typecheck` pasa. Tiempo medido en
+  la máquina del mantenedor (Apple M4 Pro, Node 26): `slidebreeze validate` sobre el showcase tarda
+  0,21–0,22 s de principio a fin (5 ejecuciones), arranque de Node y de la CLI incluidos; la
+  revisión en sí, unos 15 ms. Sin errores ni avisos.
+- L10 — 2026-12-07 · T8. `docs/en/cli.md` y `docs/es/cli.md` explican `validate`, el informe,
+  `--json` y la tabla de reglas con su gravedad. En la especificación: §8.3 (tipos escritos por
+  `validate`, claves sin usar y texto escrito en el código), §11.2, §12 y §14 (carpeta), y §14.1
+  con la lista completa de reglas. `AGENTS.md` recoge `src/validate/` y el estado. Changeset
+  `validate.md`. Verificado: `pnpm lint`, `pnpm typecheck` (también sin `.slidebreeze/`),
+  `pnpm test` (571) y `pnpm --filter showcase test:visual` (85) en verde. El informe de `check`
+  (rama `claude/check`) usa el mismo archivo `src/cli/report.ts` pero difiere en la columna (desde
+  0), el formato de `key` y el orden: lo resuelve quien fusione en segundo lugar (notas en la
+  carpeta compartida de las sesiones).

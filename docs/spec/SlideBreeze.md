@@ -270,14 +270,20 @@ export default defineSlide<Text>(({ text }) => (
 - `defineSlide` da tipado: el editor y `validate` saben qué textos existen.
   - SlideBreeze genera un archivo de tipos por slide a partir de su `text.yaml` en
     `.slidebreeze/types/<carpeta de la slide>/text.d.yaml.ts`; `dev` lo crea al arrancar y lo
-    actualiza al guardar el YAML. No se edita a mano ni se sube a git.
+    actualiza al guardar el YAML, y `validate` lo escribe cada vez que se ejecuta (también con
+    errores), así que en un clon nuevo o en CI basta `slidebreeze validate` antes de `tsc`. No se
+    edita a mano ni se sube a git.
   - La slide lo usa con `import type { Text } from "./text.yaml"` y `defineSlide<Text>(…)`. Así el
     editor autocompleta `text.` y marca en rojo una clave que no existe. El `<Text>` es opcional:
     sin él la slide funciona igual, pero sin esa ayuda.
   - Para que funcione, el `tsconfig.json` del proyecto lleva `"allowArbitraryExtensions": true` y
     `"rootDirs": [".", ".slidebreeze/types"]`, e incluye `.slidebreeze/types`.
-- Si el diseño usa un texto que no está en el YAML, `validate` da error indicando archivo y clave;
-  en `dev` el mismo error aparece en lugar de la slide.
+- Si el diseño usa un texto que no está en el YAML, `validate` da error indicando archivo, línea y
+  clave; en `dev` el mismo error aparece en lugar de la slide. `validate` sigue los textos desde el
+  `text` de `defineSlide` (`text.a.b`, desestructuración y elementos de una lista recorrida con
+  `.map`); un acceso que solo se conoce al ejecutar (`text[clave]`) no se revisa.
+- Una clave del YAML que el diseño no usa es un aviso de `validate`, salvo `notes`. El texto escrito
+  directamente en el código (texto JSX, `alt`, `title`, `aria-label`…) también es un aviso (§16).
 - Una slide que no compila (`slide.tsx` mal escrito, un `text.yaml` que no se puede leer, una imagen
   que no existe, un `style.css` con errores) muestra en `dev` su error en lugar de la slide, con
   `archivo:línea:columna`, el trozo de código y la pista; las demás siguen funcionando (§14.3).
@@ -421,8 +427,8 @@ export default defineSlide<Text>(({ text }) => (
     final desde el principio: la cuenta se dibuja sobre una copia invisible del valor final, alineada
     al final, así que nada se mueve mientras cuenta.
   - Dura **1.200 ms**, más que el resto, para que dé tiempo a leer la cuenta.
-  - Si el valor no se entiende, se muestra sin animar y `dev` avisa en la consola (el aviso de
-    `validate` llega en la fase 2).
+  - Si el valor no se entiende, se muestra sin animar y `dev` avisa en la consola; `validate` lo da
+    como error, con el archivo y la clave del YAML (§14.1).
 - **`grow`** y **`grow-x`:** barras que crecen desde su base con `transform: scale`: `grow` en
   vertical desde abajo y `grow-x` en horizontal desde la izquierda. Como el contenido se escala con
   la barra, la barra no debe contener texto (la etiqueta va fuera).
@@ -460,7 +466,7 @@ export default defineSlide<Text>(({ text }) => (
   - Un color que contiene `;`, `{`, `}`, `\`, saltos de línea o `/*` es un error del build.
 - **Tailwind v4 de serie**, dentro del paquete: quien hace presentaciones no lo instala. Lee las clases del código de cada carpeta de slide (`.tsx`, `.ts`, `.jsx`, `.js`) y de `styles/global.css`, nunca de `text.yaml`, y solo genera el CSS de las clases usadas, que va incrustado en el HTML.
 - **Escala ×2 para 1920 px:** la raíz del documento mide 32 px (1 rem = 32 px), así que las clases se llaman igual que en Tailwind y miden el doble: `text-base` 32 px, `p-1` 8 px, `text-8xl` 192 px, `gap-24` 192 px. Regla para el agente: «diseña como una web de 960 px». Los valores escritos a mano se respetan (`text-[40px]` mide 40 px); cualquier `rem`, también en `style.css`, mide 32 px.
-- **Sin variantes que dependan del equipo:** las de pantalla (`sm:` a `2xl:`, `max-md:`…) y `dark:` no generan CSS, para que una slide se vea igual en cualquier pantalla y con cualquier modo del sistema (§4, principio 5). `motion-safe:` y `motion-reduce:` funcionan. Las de valor escrito a mano (`min-[800px]:`) sí generan CSS; las vigila `validate` (fase 2).
+- **Sin variantes que dependan del equipo:** las de pantalla (`sm:` a `2xl:`, `max-md:`…) y `dark:` no generan CSS, para que una slide se vea igual en cualquier pantalla y con cualquier modo del sistema (§4, principio 5). `motion-safe:` y `motion-reduce:` funcionan. Las de valor escrito a mano (`min-[800px]:`) sí generan CSS, pero dependen de la ventana: `validate` avisa de todas ellas (§14.1).
 - **Base mínima:** el reinicio de Tailwind (márgenes a cero, `box-sizing: border-box`) y, para los elementos sin clases, `h1` 96 px, `h2` 72 px y `h3` 48 px (interlineado 1,1, 1,1 y 1,2) y texto de 32 px. El grosor de los títulos es el del texto. Todo está en la capa `base`, así que cualquier clase lo sustituye.
 - **`style.css` por slide** (opcional): CSS normal, sin Tailwind, para lo que las clases no cubren bien. El build lo aísla a su slide:
   - Antepone `[data-slide="<id>"]` a cada selector de primer nivel, también dentro de `@media` y `@supports`; las reglas anidadas siguen a su padre.
@@ -468,7 +474,7 @@ export default defineSlide<Text>(({ text }) => (
   - Sus reglas quedan fuera de las capas de Tailwind, así que ganan a las clases de Tailwind en el mismo elemento.
 - **`styles/global.css`** (opcional) para piezas compartidas: pasa por Tailwind, así que puede definir componentes con `@apply` y `@utility`, y se aplica dentro del lienzo (`[data-slidebreeze-canvas]`). Sus `@keyframes` son comunes a todas las slides.
 - Ni `style.css` ni `global.css` pueden tocar `html`, `body` ni `:root` (tampoco dentro de `:is()` o `:not()`; una clase `.body` sí vale), ni usar `@theme`, porque el tema vive en un solo sitio. Son errores de `dev` y del build con `archivo:línea:columna`, igual que el CSS mal escrito.
-- `validate` sugiere mover al tema los colores escritos a mano repetidos en varias slides (aviso, fase 2).
+- `validate` sugiere mover al tema los colores escritos a mano repetidos en varias slides (aviso; §14.1).
 
 ### 12.1 Tipografías
 
@@ -563,7 +569,7 @@ Reglas:
 - El comando lo instala el paquete `slidebreeze` (campo `bin`): en un proyecto se ejecuta con
   `pnpm slidebreeze <comando>` o desde los scripts de su `package.json`. El proyecto no necesita
   `vite.config.ts` ni instalar Vite o Tailwind: los trae el paquete.
-- `dev` y `build` trabajan en la carpeta actual o en la que se les pase (`slidebreeze build
+- `dev`, `build` y `validate` trabajan en la carpeta actual o en la que se les pase (`slidebreeze build
   charlas/q3`); sin `presentation.json`, el error lo dice y explica cómo crear un proyecto.
 - `--help` (general y por comando) y `--version`. Un comando desconocido da error con sugerencia
   («Did you mean `build`?»).
@@ -573,7 +579,40 @@ Reglas:
 
 ### 14.1 `validate`
 
-Esquema del manifiesto, IDs únicos, rutas, claves de YAML frente a las usadas en el diseño, imágenes inexistentes, `vw`/`vh`, prefijos de pantalla de Tailwind, enlaces externos, selectores globales en `style.css`, números de `count` no interpretables.
+- Revisión estática: lee los archivos y los analiza (el código, con el analizador de Vite), sin
+  navegador, sin arrancar Vite y sin ejecutar nada. Tarda bastante menos de 1 s (el showcase, unos
+  0,2 s de principio a fin). No revisa tipos de TypeScript (eso es del editor y de `tsc`) ni lo que
+  necesita un navegador (`check`).
+- `slidebreeze validate [carpeta]`; `--slide <id>` informa solo de esa slide y del manifiesto;
+  `--json` da la salida para agentes. Escribe además los tipos de cada `text.yaml` (§8.3).
+- **Informe** (el mismo que `check`): por defecto, texto con colores; cada problema con su gravedad,
+  `archivo:línea:columna`, la regla, el mensaje, la clave del YAML si la hay y una pista, y al final
+  el recuento. Con `--json`, un único objeto `{ ok, errors, warnings, issues }`, con cada problema
+  como `{ severity, rule, file, line?, column?, key?, slide?, step?, message, hint? }` (`step` solo
+  en `check`; línea y columna desde 1). Los errores terminan con código de salida 1; los avisos,
+  con 0.
+- **Reglas** (`rule`, gravedad):
+  - `manifest` (error): esquema de `presentation.json`, IDs únicos y carpetas de las slides (§7.2),
+    con los mismos mensajes que `dev` y `build`. Con el manifiesto roto, las slides que se pueden
+    leer se revisan igual.
+  - `syntax` (error): un archivo de código de la carpeta de una slide que no se puede analizar.
+  - `yaml-syntax` (error): un `text.yaml` que no se puede leer.
+  - `missing-key` (error): un texto que el diseño usa y el YAML no tiene (§8.3).
+  - `unused-key` (aviso): una clave del YAML que el diseño no usa, salvo `notes`.
+  - `literal-text` (aviso): texto escrito en el código en vez de en `text.yaml` (§16).
+  - `missing-file` (error): una ruta de imagen del YAML que no existe (§8.3).
+  - `count-number` (error): un valor de `count` que no se lee como número con el `lang` (§11.2).
+  - `css-scope`, `css-theme`, `css-syntax` (error): `html`, `body`, `:root`, `@theme` o CSS mal
+    escrito en `style.css` o `styles/global.css` (§12), con los mensajes de `dev`.
+  - `vw-vh` (error): unidades de la ventana (`vw`, `vh`, `dvh`, `svw`…) o clases que las usan
+    (`h-screen`) en clases, `style`, `style.css` o `global.css` (§9).
+  - `device-variant` (aviso): variantes de pantalla y `dark:`, que no hacen nada, y las de valor
+    escrito a mano (`min-[800px]:`), que siguen a la ventana (§12).
+  - `media-query` (aviso): `@media` que depende de la ventana o del equipo en CSS (§9).
+  - `repeated-color` (aviso): un color hexadecimal escrito a mano en varias slides (§12).
+  - `external-link` (aviso): un enlace a otro sitio; se permite (§13).
+  - `remote-resource` (aviso): una imagen o `url()` de internet, que el build descarga e incrusta.
+  - `remote-import` (error): un `@import` remoto en CSS, que no se puede incrustar (§13).
 
 ### 14.2 `check`
 

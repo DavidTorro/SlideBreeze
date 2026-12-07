@@ -22,13 +22,15 @@ relevant section before changing behavior. Key sections: §7 project format · �
   also the visual test fixture (reference screenshots in `tests/showcase.spec.ts-snapshots/`).
 - Phase 2 (tools for the AI) in progress. Done: `cli-core`, the `slidebreeze` command with `dev`
   (compile errors shown on their own slide, whole-presentation errors over the canvas), `build`
-  and `add slide` (spec §14, user docs in `docs/en/cli.md` and `docs/es/cli.md`). Next, in
-  parallel: `full-build`, `validate` and `check`; then `create-slidebreeze`. See spec §23 and
-  `odd/tasks/`.
+  and `add slide` (spec §14, user docs in `docs/en/cli.md` and `docs/es/cli.md`); `validate`, the
+  static review of §14.1 (rules in `src/validate/`, report shared with `check` in
+  `src/cli/report.ts`), which also writes the `text.yaml` types. Next, in parallel: `full-build`
+  and `check`; then `create-slidebreeze`. See spec §23 and `odd/tasks/`.
 - The commands below exist, except `pnpm showcase:check`, which arrives with `check` in phase 2.
 - New CLI commands go in `packages/slidebreeze/src/cli/commands/<name>.ts` and are listed in
-  `src/cli/commands/index.ts`. Repo scripts that generate files of the repository (schema, icons,
-  showcase text types) live in `packages/slidebreeze/scripts/`.
+  `src/cli/commands/index.ts`. Repo scripts that generate files of the repository (schema, icons)
+  live in `packages/slidebreeze/scripts/`. The showcase's `typecheck` runs `slidebreeze validate`
+  first, which writes the text types `tsc` needs.
 
 ## Repo map (planned)
 
@@ -36,6 +38,7 @@ relevant section before changing behavior. Key sections: §7 project format · �
 packages/slidebreeze/src/
   runtime/   ships inside the final HTML: JSX→DOM, scaling, navigation, animations
   build/     YAML, Tailwind, images, fonts, single-HTML inlining
+  validate/  static review without a browser (slidebreeze validate)
   check/     headless Chromium screenshots and measurements
   pdf/       PDF export
   schema/    presentation.json schema (Zod → JSON Schema)
