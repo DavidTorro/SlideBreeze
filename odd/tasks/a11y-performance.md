@@ -90,6 +90,8 @@ auditoría automática completa con `axe-core` (licencia MPL-2.0); contraste, qu
 
 ## Log
 
+- Code commit `e4b01b2` contains the a11y/performance behavior and tests. The immediately following print seam commit must be reviewed in the same unit: the new status announcer next to the canvas otherwise adds a sixth blank print page. The PDF writer fixed this with print-only canvas-sibling hiding and tighter equivalent CSS; default runtime remains within the original size budget. Native assess of the first commit was high/reviewDue true (item 3); review remains pending behind the print lineage routing blocker. Independent final verifier ended on rate_limit with no verdict, not automatically retried.
+
 - Parent integration: added headings to legacy resource/overflow fixtures rather than filtering out new diagnostics, preserving their original full-report assertions. Initial focused rerun failed because adjacent JSX roots were introduced; wrapping resources and placing the sr-only heading inside the existing box fixed syntax. Focused check-resources/check-overflow/template AGENTS: 20/20 passed. Specification §14.1/14.2/18/20 and template AGENTS updated. Shared CLI docs await PDF writer completion. Native verification pending.
 
 - Execution resumed for «mira lo q tenemos hecho, por donde nos hemos quedado y todo y sigue hasta tener el MVP». Branch `feat/mvp-completion`. T1–T6 route: bounded accessibility worker, parallel with independent print worker; parent integrates shared spec/template docs and records commits. Status: in_progress. Forecast >400 authored lines; behavior-specific local slices, ask-on-risk publication strategy. Risk: item 3 (shared runtime and validation/check rules). Engram mirror pending (runtime incompatible).

@@ -58,22 +58,21 @@ export const FRAME_TIMEOUT = 5000;
  * The print styles. The page is the canvas, 1:1: no scaling, no margins, so no bands. They beat
  * the inline styles that fit the canvas to the window. With the pages laid out, only they are
  * printed; without them (a browser that prints without `beforeprint`), the slides themselves are,
- * with every step revealed. The overview, the progress bar and anything else over the canvas never
- * are.
+ * with every step revealed. The overview, the progress bar, the screen reader status next to the
+ * canvas and anything else over the canvas never are. Written tight: it ships in every HTML.
  */
 export const PRINT_CSS = `@page { size: ${CANVAS_WIDTH}px ${CANVAS_HEIGHT}px; margin: 0; }
-[data-slidebreeze-print] { display: none; }
-@media print {
-  html, body { height: auto !important; overflow: visible !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  :has(> [data-slidebreeze-canvas]) { position: static !important; overflow: visible !important; }
-  [data-slidebreeze-canvas] { position: static !important; width: ${CANVAS_WIDTH}px !important; height: auto !important; overflow: visible !important; transform: none !important; }
-  [data-slidebreeze-canvas] > :not([data-slide-index], [data-slidebreeze-print]),
-  [data-slidebreeze-canvas]:has(> [data-slidebreeze-print]) > [data-slide-index] { display: none !important; }
-  [data-slidebreeze-print] { display: block !important; }
-  [data-slidebreeze-page], [data-slidebreeze-canvas] > [data-slide-index] { display: block !important; position: relative !important; inset: auto !important; width: ${CANVAS_WIDTH}px !important; height: ${CANVAS_HEIGHT}px !important; overflow: hidden !important; break-inside: avoid; }
-  [data-slidebreeze-page] + [data-slidebreeze-page], [data-slide-index] ~ [data-slide-index] { break-before: page; }
-  [data-slidebreeze-canvas] > [data-slide-index] [data-step] { visibility: visible !important; }
-  [data-slidebreeze-canvas] :focus { outline: none !important; }
+[data-slidebreeze-print]{display:none}
+@media print{
+html,body{height:auto!important;overflow:visible!important;print-color-adjust: exact;-webkit-print-color-adjust:exact}
+:has(>[data-slidebreeze-canvas]){position:static!important;overflow:visible!important}
+[data-slidebreeze-canvas]{position:static!important;width:${CANVAS_WIDTH}px!important;height:auto!important;overflow:visible!important;transform:none!important}
+[data-slidebreeze-canvas]>:not([data-slide-index],[data-slidebreeze-print]),[data-slidebreeze-canvas]~*,[data-slidebreeze-canvas]:has(>[data-slidebreeze-print])>[data-slide-index]{display:none!important}
+[data-slidebreeze-print]{display:block!important}
+[data-slidebreeze-page],[data-slidebreeze-canvas]>[data-slide-index]{display:block!important;position:relative!important;inset:auto!important;width:${CANVAS_WIDTH}px!important;height:${CANVAS_HEIGHT}px!important;overflow:hidden!important;break-inside:avoid}
+[data-slidebreeze-page]+[data-slidebreeze-page],[data-slide-index]~[data-slide-index]{break-before:page}
+[data-slidebreeze-canvas]>[data-slide-index] [data-step]{visibility:visible!important}
+[data-slidebreeze-canvas] :focus{outline:none!important}
 }
 `;
 
