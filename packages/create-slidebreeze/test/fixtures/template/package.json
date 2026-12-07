@@ -1,0 +1,11 @@
+{
+  "name": "slidebreeze-template-fixture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "slidebreeze dev"
+  },
+  "dependencies": {
+    "slidebreeze": "workspace:*"
+  }
+}

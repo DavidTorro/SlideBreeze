@@ -1,0 +1,22 @@
+{
+  "name": "create-slidebreeze",
+  "version": "0.0.0",
+  "description": "Creates a SlideBreeze presentation project: pnpm create slidebreeze my-talk",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "create-slidebreeze": "./src/bin.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7"
+  }
+}
