@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { isFontFile } from "./font-download.ts";
 import { CACHE_DIR, dataUri, IMAGE_FILE, optimizeImage } from "./images.ts";
+import { nameAsset } from "./size-report.ts";
 
 /** Largest file the build downloads: what it gets from the internet is not trusted (spec §19). */
 export const MAX_REMOTE_BYTES = 25 * 1024 * 1024;
@@ -65,6 +66,7 @@ export async function remoteDataUri(
   const cached = existsSync(file);
   const bytes = cached ? readFileSync(file) : await download(url);
   const uri = await toDataUri(root, bytes, accept);
+  nameAsset(uri, uri.startsWith("data:font/") ? "font" : "image", url);
   if (!cached) {
     mkdirSync(dir, { recursive: true });
     writeFileSync(file, bytes);

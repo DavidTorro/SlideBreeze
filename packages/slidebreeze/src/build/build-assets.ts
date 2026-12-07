@@ -4,6 +4,7 @@ import type { Plugin } from "vite";
 import { isRelativeUrl, replaceCssUrls } from "./css-urls.ts";
 import { CACHE_DIR, dataUri, IMAGE_FILE, optimizeImage } from "./images.ts";
 import { isRemoteUrl, RemoteError, remoteDataUri, remoteMessage } from "./remote.ts";
+import { nameAsset } from "./size-report.ts";
 import { toPosix } from "./yaml-module.ts";
 
 /** Where optimized images are kept, inside the project. */
@@ -16,7 +17,7 @@ export const imageCacheDir = (root: string): string => resolve(root, CACHE_DIR, 
 export async function imageDataUri(root: string, file: string): Promise<string> {
   try {
     const image = await optimizeImage(readFileSync(file), imageCacheDir(root));
-    return dataUri(image.mime, image.bytes);
+    return nameAsset(dataUri(image.mime, image.bytes), "image", toPosix(relative(root, file)));
   } catch (error) {
     throw new Error(`${toPosix(relative(root, file))}: ${(error as Error).message}`);
   }

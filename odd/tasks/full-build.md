@@ -99,7 +99,7 @@ Fuera de alcance: los avisos de `validate` sobre enlaces externos y recursos rem
 - T2 — Descarga de fuentes de Google Fonts en `dev` y `build`, con licencia; pruebas con servidor local. (S2) — 646fe0f
 - T3 — Recorte de fuentes a los subconjuntos de los caracteres usados; peso del showcase antes y después. (S3) — 0e2bc75
 - T4 — Recursos remotos: descargar, comprobar e incrustar, o fallar; error por `@import` remoto. (S4) — 10d842c
-- T5 — Revisión final del HTML: ninguna dirección salvo enlaces y excepciones; clic en enlace sin cambio de slide. (S4) — pending
+- T5 — Revisión final del HTML: ninguna dirección salvo enlaces y excepciones; clic en enlace sin cambio de slide. (S4) — 5acc6f1
 - T6 — Aviso de 25 MB con desglose. (S5) — pending
 - T7 — Rutas de vídeo en `text.yaml`, incrustación y aviso de vídeo largo. (S6) — pending
 - T8 — Pruebas del showcase, `docs/en` y `docs/es`, especificación y changeset. (S7) — pending
@@ -191,3 +191,11 @@ Fuera de alcance: los avisos de `validate` sobre enlaces externos y recursos rem
   comprueba junto con la imagen remota incrustada y cero peticiones con la red bloqueada. El build
   de esa prueba corre de forma asíncrona, porque el servidor local de la imagen vive en el mismo
   proceso.
+- L9 — 2026-12-07 · T6, decisiones de implementación. 25 MB son 25 × 1024 × 1024 bytes, el mismo
+  límite que el de cada descarga. Cada _data URI_ que hace el build se apunta con su archivo (o la
+  dirección de la que vino) y su clase (`image`, `font`, luego `video`); el desglose lee las del HTML
+  y cuenta el código y el CSS sin ellas. Un archivo incrustado dos veces cuenta dos veces, porque
+  pesa dos veces. Se listan las 10 partes que más pesan, de mayor a menor, y cuántas más quedan,
+  con una pista (imágenes más pequeñas, clips cortos en bucle). `buildHtml` devuelve los avisos en
+  `warnings` y los pasa a `log.warn`; el comando los escribe en stderr como
+  `slidebreeze: warning: …` y sale con 0.

@@ -2,11 +2,12 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { build, createLogger, type Logger, type Rolldown } from "vite";
 import { deckCharacters, embeddedFaces } from "./font-subset.ts";
-import { type FontFace, fontMime, themeFontCss, themeFontFaces } from "./fonts.ts";
+import { FONTS_DIR, type FontFace, fontMime, themeFontCss, themeFontFaces } from "./fonts.ts";
 import { pageHtml } from "./html.ts";
 import { checkNoRemoteAddresses } from "./html-check.ts";
 import { dataUri } from "./images.ts";
 import { loadPresentation } from "./project.ts";
+import { nameAsset, sizeWarning } from "./size-report.ts";
 import slidebreeze, { ENTRY_URL } from "./vite-plugin.ts";
 
 /** Where the build tells what it did (a font downloaded…) and warns, as it goes. */
@@ -23,6 +24,8 @@ export interface BuildResult {
   /** Absolute path of the written file: `<root>/output/<id>.html`. */
   readonly file: string;
   readonly html: string;
+  /** What the build warned about (a file of 25 MB or more…), also told to `log.warn`. */
+  readonly warnings: readonly string[];
 }
 
 /**
@@ -48,7 +51,12 @@ export async function buildHtml(root: string, options: BuildOptions = {}): Promi
   const files = new Map<FontFace, Buffer>(faces.map(({ face, bytes }) => [face, bytes]));
   const fontCss = themeFontCss(
     faces.map(({ face }) => face),
-    (face) => dataUri(fontMime(face), files.get(face) as Buffer),
+    (face) =>
+      nameAsset(
+        dataUri(fontMime(face), files.get(face) as Buffer),
+        "font",
+        face.source === "bundled" ? `${face.file} (bundled Inter)` : `${FONTS_DIR}/${face.file}`,
+      ),
   );
 
   const output = await build({
@@ -69,10 +77,8 @@ export async function buildHtml(root: string, options: BuildOptions = {}): Promi
   });
 
   const { code, css } = collectBundle(output);
-  const html = pageHtml(presentation, {
-    css: [fontCss, css].filter(Boolean).join("\n"),
-    script: { code },
-  });
+  const allCss = [fontCss, css].filter(Boolean).join("\n");
+  const html = pageHtml(presentation, { css: allCss, script: { code } });
 
   // The last word on the no-network guarantee: nothing is written if an address slipped through.
   checkNoRemoteAddresses(html, root, presentation);
@@ -80,7 +86,12 @@ export async function buildHtml(root: string, options: BuildOptions = {}): Promi
   const file = resolve(root, "output", `${id}.html`);
   mkdirSync(resolve(root, "output"), { recursive: true });
   writeFileSync(file, html);
-  return { file, html };
+
+  const warnings = [sizeWarning(Buffer.byteLength(html), code, allCss)].filter(
+    (warning) => warning !== undefined,
+  );
+  for (const warning of warnings) options.log?.warn?.(warning);
+  return { file, html, warnings };
 }
 
 /**
