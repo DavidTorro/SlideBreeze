@@ -7,6 +7,7 @@ import { checkCountNumbers } from "./count.ts";
 import { checkGlobalCss, checkSlideCss } from "./css.ts";
 import { checkLiteralText } from "./literal-text.ts";
 import { checkManifest } from "./manifest.ts";
+import { checkRemote } from "./remote.ts";
 import { type LoadedSlide, loadSlide } from "./slide.ts";
 import { checkTextKeys } from "./text-keys.ts";
 
@@ -62,6 +63,7 @@ export function validateProject(root: string, options: ValidateOptions = {}): Re
   }
   issues.push(...checkGlobalCss(root));
   issues.push(...checkCanvas(root, slides, manifest.colors));
+  issues.push(...checkRemote(root, slides));
 
   // With --slide, only that slide's files and the manifest are reported.
   const kept =

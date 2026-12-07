@@ -90,7 +90,7 @@ de sintaxis, para seguir en torno a 1 s), todo lo que necesita un navegador (`ch
 - T2 — Manifiesto, carpetas y CSS aislado con los mensajes de `dev`. (S3, S7) — a192ffd
 - T3 — Claves del YAML frente al diseño, YAML ilegible y texto escrito en `slide.tsx`. (S4) — 3838ebc, f182222, 1291655
 - T4 — Rutas que no existen y números de `count`. (S5, S9) — aadffda
-- T5 — `vw`/`vh`, variantes de Tailwind y colores repetidos. (S6) — pending
+- T5 — `vw`/`vh`, variantes de Tailwind y colores repetidos. (S6) — c9f360d
 - T6 — Enlaces externos, recursos remotos y `@import` remoto. (S8) — pending
 - T7 — Tipos del YAML; fuera `write-text-types.ts`; `typecheck` del showcase con `validate`; tiempo medido. (S1, S10) — pending
 - T8 — `docs/en` y `docs/es`, especificación, `AGENTS.md` y changeset. (S11) — pending
@@ -158,3 +158,10 @@ de sintaxis, para seguir en torno a 1 s), todo lo que necesita un navegador (`ch
   clase equivalente directa); `styles/global.css` no cuenta, porque ya es compartido. Un aviso por
   slide, en su primer uso; si el color ya está en el tema, la pista dice su nombre. El informe se
   ordena: manifiesto, cada slide en el orden del manifiesto y los archivos compartidos al final.
+- L8 — 2026-12-06 · T6, decisiones de implementación. Una dirección `http(s)://` o `//` en `href` de
+  un `<a>` es `external-link` (aviso); en `src`, `srcset`, `poster`, `data` o el `href` de otro
+  elemento (`<image>`, `<use>`) es `remote-resource` (aviso), igual que `url(…)` remoto en clases,
+  `style`, `style.css` y `global.css`. Si la dirección sale de `text.yaml` (`href={text.site}`), el
+  aviso señala su clave en el YAML. Un `@import` remoto es el error `remote-import`; su mensaje
+  sigue a S4 de `full-build.md` (poner la fuente en `theme.fonts` o copiar el archivo) y, si el
+  build lo escribe distinto, se igualan al fusionar.
