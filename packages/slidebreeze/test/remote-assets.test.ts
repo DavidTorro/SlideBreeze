@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
@@ -146,4 +146,40 @@ export default defineSlide(() => (
     expect(message).toContain("styles/global.css:1:1: @import of a stylesheet on the internet");
     expect(message).toContain('put its name in "theme.fonts" of presentation.json');
   });
+});
+
+describe("the last check of the final HTML (spec §13)", () => {
+  it("fails on an address the code would load, and says where it is written", async () => {
+    const root = project({
+      yaml: "title: Hello\n",
+      tsx: `import { defineSlide } from "slidebreeze";
+const backdrop = "https://example.com/backdrop.jpg";
+export default defineSlide(() => (
+  <section style={{ "background-image": \`url(\${backdrop})\` }} />
+));
+`,
+    });
+    const message = await failure(root);
+    expect(message).toContain(
+      "slides/01-intro/slide.tsx:2:19: the final HTML would load `https://example.com/backdrop.jpg` from the internet",
+    );
+    expect(existsSync(join(root, "output"))).toBe(false);
+  });
+
+  it("allows links, addresses in the texts and the Tailwind license", async () => {
+    const root = project({
+      yaml: "title: Hello\nsite: Read more at https://slidebreeze.com/docs\nlink: https://example.org/\n",
+      tsx: `import { defineSlide } from "slidebreeze";
+export default defineSlide(({ text }) => (
+  <section class="flex">
+    <a href="https://github.com/slidebreeze">{text.title}</a>
+    <a href={text.link}>{text.site}</a>
+  </section>
+));
+`,
+    });
+    const { html } = await buildHtml(root);
+    expect(html).toContain("https://github.com/slidebreeze");
+    expect(html).toContain("https://tailwindcss.com");
+  }, 60_000);
 });

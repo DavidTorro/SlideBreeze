@@ -4,6 +4,7 @@ import { build, createLogger, type Logger, type Rolldown } from "vite";
 import { deckCharacters, embeddedFaces } from "./font-subset.ts";
 import { type FontFace, fontMime, themeFontCss, themeFontFaces } from "./fonts.ts";
 import { pageHtml } from "./html.ts";
+import { checkNoRemoteAddresses } from "./html-check.ts";
 import { dataUri } from "./images.ts";
 import { loadPresentation } from "./project.ts";
 import slidebreeze, { ENTRY_URL } from "./vite-plugin.ts";
@@ -72,6 +73,9 @@ export async function buildHtml(root: string, options: BuildOptions = {}): Promi
     css: [fontCss, css].filter(Boolean).join("\n"),
     script: { code },
   });
+
+  // The last word on the no-network guarantee: nothing is written if an address slipped through.
+  checkNoRemoteAddresses(html, root, presentation);
 
   const file = resolve(root, "output", `${id}.html`);
   mkdirSync(resolve(root, "output"), { recursive: true });

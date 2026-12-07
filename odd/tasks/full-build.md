@@ -98,7 +98,7 @@ Fuera de alcance: los avisos de `validate` sobre enlaces externos y recursos rem
 - T1 — Imágenes: reducir a 3840 px, WebP si pesa menos, caché en `.slidebreeze/cache/`. (S1) — ea1d937
 - T2 — Descarga de fuentes de Google Fonts en `dev` y `build`, con licencia; pruebas con servidor local. (S2) — 646fe0f
 - T3 — Recorte de fuentes a los subconjuntos de los caracteres usados; peso del showcase antes y después. (S3) — 0e2bc75
-- T4 — Recursos remotos: descargar, comprobar e incrustar, o fallar; error por `@import` remoto. (S4) — pending
+- T4 — Recursos remotos: descargar, comprobar e incrustar, o fallar; error por `@import` remoto. (S4) — 10d842c
 - T5 — Revisión final del HTML: ninguna dirección salvo enlaces y excepciones; clic en enlace sin cambio de slide. (S4) — pending
 - T6 — Aviso de 25 MB con desglose. (S5) — pending
 - T7 — Rutas de vídeo en `text.yaml`, incrustación y aviso de vídeo largo. (S6) — pending
@@ -178,3 +178,16 @@ Fuera de alcance: los avisos de `validate` sobre enlaces externos y recursos rem
   Los errores dicen archivo, línea y columna, la clave (en el YAML), la dirección y el motivo. `dev`
   deja las direcciones remotas como están. El `@import` remoto es error en `style.css` y en
   `styles/global.css`, también en `dev`, con la pista de `theme.fonts`.
+- L8 — 2026-12-07 · T5, decisiones de implementación. La revisión final (`html-check.ts`) corre
+  antes de escribir el archivo: con una dirección prohibida no se escribe nada. Se permiten los
+  destinos de enlace (`href` en el código compilado o en HTML), los nombres de espacio de nombres
+  XML, los comentarios de licencia (`/*! … */`, el de Tailwind) y las direcciones escritas dentro de
+  los textos de `text.yaml`: son texto para leer o destino de un enlace, nunca una carga (si el
+  código las usa como imagen sin extensión, eso no se ve sin navegador; lo vigilan `validate` y
+  `check`). El error dice dónde está escrita la dirección en el proyecto (`archivo:línea:columna`,
+  buscando en el código y los estilos de las slides y en `styles/global.css`) o, si no la encuentra,
+  el trozo del HTML que la rodea. El clic en un enlace ya no pasaba de slide (`pointer.ts` ignora
+  los clics en `a[href]` desde la fase 1); la prueba de Playwright `tests/remote.spec.ts` lo
+  comprueba junto con la imagen remota incrustada y cero peticiones con la red bloqueada. El build
+  de esa prueba corre de forma asíncrona, porque el servidor local de la imagen vive en el mismo
+  proceso.
