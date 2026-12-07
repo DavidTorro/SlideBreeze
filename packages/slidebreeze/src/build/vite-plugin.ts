@@ -28,10 +28,11 @@ import {
 } from "./fonts.ts";
 import { pageHtml } from "./html.ts";
 import { loadPresentation, SLIDE_FILES, slideDir, stageTheme } from "./project.ts";
+import { isRemoteImageUrl, RemoteError, remoteDataUri, remoteMessage } from "./remote.ts";
 import { SLIDE_STYLE_FILE, scopeSlideCss } from "./slide-css.ts";
 import { GLOBAL_STYLE_FILE, stylesCss } from "./styles.ts";
 import { writeTextTypes } from "./text-types.ts";
-import { TextYamlError, yamlToModule } from "./yaml-module.ts";
+import { findYamlValues, keyPath, TextYamlError, toPosix, yamlToModule } from "./yaml-module.ts";
 
 /** Root folder of this package, whose runtime the slides and the entry import. */
 export const PACKAGE_DIR = fileURLToPath(new URL("../..", import.meta.url));
@@ -155,7 +156,7 @@ function slideStyles(): Plugin {
         const slide = slideOfStyle(root, file);
         if (!slide) return undefined;
         // The final HTML carries its images optimized; dev serves the original files.
-        const source = building ? await inlineCssImages(code, resolve(file, ".."), root) : code;
+        const source = building ? await inlineCssImages(code, file, root) : code;
         const css = scopeSlideCss(source, {
           id: slide.id,
           file: `${slide.dir}/${SLIDE_STYLE_FILE}`,
@@ -166,6 +167,32 @@ function slideStyles(): Plugin {
       }
     },
   };
+}
+
+/**
+ * The remote images of a `text.yaml` (values like `https://…/photo.jpg`), downloaded, checked and
+ * as data URIs, for the final HTML (spec §13, §19).
+ *
+ * @throws TextYamlError with the key and its place when one cannot be used.
+ */
+async function remoteYamlImages(
+  source: string,
+  id: string,
+  root: string,
+): Promise<Map<string, string>> {
+  const file = toPosix(relative(root, id));
+  const inline = new Map<string, string>();
+  for (const { value, path, position } of findYamlValues(source, file, isRemoteImageUrl)) {
+    if (inline.has(value)) continue;
+    try {
+      inline.set(value, await remoteDataUri(root, value, "image"));
+    } catch (error) {
+      if (!(error instanceof RemoteError)) throw error;
+      const where = ` (key \`${keyPath(path)}\`)`;
+      throw new TextYamlError(remoteMessage(value, error.message, where), file, position);
+    }
+  }
+  return inline;
 }
 
 function core(): Plugin {
@@ -331,11 +358,7 @@ function core(): Plugin {
           // The final HTML carries the images of styles/global.css optimized.
           const globalPath = resolve(config.root, GLOBAL_STYLE_FILE);
           const global = existsSync(globalPath)
-            ? await inlineCssImages(
-                readFileSync(globalPath, "utf8"),
-                resolve(globalPath, ".."),
-                config.root,
-              )
+            ? await inlineCssImages(readFileSync(globalPath, "utf8"), globalPath, config.root)
             : undefined;
           return stylesCss(config.root, presentation, global);
         }
@@ -349,11 +372,13 @@ function core(): Plugin {
       }
     },
 
-    transform(code, id) {
+    async transform(code, id) {
       const file = id.split("?")[0] ?? id;
       if (!TEXT_FILE.test(file)) return undefined;
       try {
-        return { code: yamlToModule(code, file, config.root), map: null };
+        const inline =
+          config.command === "build" ? await remoteYamlImages(code, file, config.root) : undefined;
+        return { code: yamlToModule(code, file, config.root, inline), map: null };
       } catch (error) {
         if (error instanceof TextYamlError && error.line !== undefined) {
           const loc = { file, line: error.line, column: error.column ?? 0 };

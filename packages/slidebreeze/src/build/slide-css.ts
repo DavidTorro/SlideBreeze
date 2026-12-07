@@ -72,6 +72,16 @@ export function scopeCss(css: string, options: ScopeOptions): string {
     throw error;
   }
 
+  root.walkAtRules("import", (node) => {
+    if (!/(?:^|["'(\s])(?:https?:)?\/\//i.test(node.params)) return;
+    throw new Error(
+      `${position(file, node)}: @import of a stylesheet on the internet: the final HTML makes no ` +
+        'network requests (spec §13). For a font, put its name in "theme.fonts" of ' +
+        "presentation.json (SlideBreeze downloads it once); for anything else, copy the file into " +
+        "the project.",
+    );
+  });
+
   root.walkAtRules("theme", (node) => {
     throw new Error(
       `${position(file, node)}: @theme is not allowed here: put theme values in the "theme" of presentation.json (spec §12).`,

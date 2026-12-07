@@ -97,7 +97,7 @@ Fuera de alcance: los avisos de `validate` sobre enlaces externos y recursos rem
 
 - T1 — Imágenes: reducir a 3840 px, WebP si pesa menos, caché en `.slidebreeze/cache/`. (S1) — ea1d937
 - T2 — Descarga de fuentes de Google Fonts en `dev` y `build`, con licencia; pruebas con servidor local. (S2) — 646fe0f
-- T3 — Recorte de fuentes a los subconjuntos de los caracteres usados; peso del showcase antes y después. (S3) — pending
+- T3 — Recorte de fuentes a los subconjuntos de los caracteres usados; peso del showcase antes y después. (S3) — 0e2bc75
 - T4 — Recursos remotos: descargar, comprobar e incrustar, o fallar; error por `@import` remoto. (S4) — pending
 - T5 — Revisión final del HTML: ninguna dirección salvo enlaces y excepciones; clic en enlace sin cambio de slide. (S4) — pending
 - T6 — Aviso de 25 MB con desglose. (S5) — pending
@@ -166,3 +166,15 @@ Fuera de alcance: los avisos de `validate` sobre enlaces externos y recursos rem
   foto de portada pasa de JPEG de 48 KB a WebP de 10 KB); 145,3 KB (148 823 bytes) con el recorte.
   Las fuentes del showcase ya eran solo `latin`: el recorte le quita poco. La comparación de `dev`
   con el HTML final sigue en verde con la foto en WebP, sin tocar la tolerancia.
+- L7 — 2026-12-07 · T4, decisiones de implementación. Un valor de `text.yaml` es imagen remota si
+  es una dirección `http(s)://` cuya ruta acaba en una extensión de imagen (`…/foto.jpg?w=800`
+  vale); las demás direcciones del YAML son texto o destinos de enlace y no se descargan (de ellas
+  avisa `validate`). En `slide.tsx` se descargan los atributos `src` y `poster` escritos con una
+  dirección (`src="https://…"` o `src={"https://…"}`); en CSS, cualquier `url(https://…)`, que puede
+  ser imagen o fuente. El contenido decide qué es: imágenes que `sharp` reconoce (y que se optimizan
+  como las del proyecto) o archivos que empiezan como una fuente; lo demás se rechaza. Como mucho
+  25 MB por archivo y 30 s por descarga; nunca se ejecuta nada. La caché
+  (`.slidebreeze/cache/remote/<sha256 de la dirección>`) guarda solo lo que pasó la comprobación.
+  Los errores dicen archivo, línea y columna, la clave (en el YAML), la dirección y el motivo. `dev`
+  deja las direcciones remotas como están. El `@import` remoto es error en `style.css` y en
+  `styles/global.css`, también en `dev`, con la pista de `theme.fonts`.

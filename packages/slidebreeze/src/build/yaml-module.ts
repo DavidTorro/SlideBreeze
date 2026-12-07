@@ -73,6 +73,42 @@ export function parseTextYaml(source: string, file: string): Record<string, unkn
   return parseYaml(source, file).data;
 }
 
+/** A value of a `text.yaml` with where it is: its key path and its place in the file. */
+export interface YamlValue {
+  readonly value: string;
+  readonly path: readonly (string | number)[];
+  readonly position: { line: number; col: number } | undefined;
+}
+
+/**
+ * Every string value of a slide's `text.yaml` that `test` accepts, with its key and place, so the
+ * build can report a problem with one of them where it is (a remote image it cannot download).
+ *
+ * @param file Path relative to the presentation root, used in error messages.
+ */
+export function findYamlValues(
+  source: string,
+  file: string,
+  test: (value: string) => boolean,
+): YamlValue[] {
+  const { data, positionOf } = parseYaml(source, file);
+  const found: YamlValue[] = [];
+  const walk = (value: unknown, path: (string | number)[]): void => {
+    if (typeof value === "string" && test(value)) {
+      found.push({ value, path, position: positionOf(path) });
+    } else if (Array.isArray(value)) {
+      for (const [index, item] of value.entries()) walk(item, [...path, index]);
+    } else if (typeof value === "object" && value !== null) {
+      for (const [key, item] of Object.entries(value)) walk(item, [...path, key]);
+    }
+  };
+  walk(data, []);
+  return found;
+}
+
+/** The key path of a YAML value as people write it: `gallery.0.src`. */
+export const keyPath = (path: readonly (string | number)[]): string => path.join(".");
+
 /**
  * Converts a slide's `text.yaml` into an ES module:
  *
@@ -85,8 +121,15 @@ export function parseTextYaml(source: string, file: string): Record<string, unkn
  * @param source YAML text.
  * @param id Absolute path of the YAML file.
  * @param root Absolute path of the presentation root (the folder with `presentation.json`).
+ * @param inline Values to replace as they are, such as remote image addresses the build already
+ *   downloaded, with their data URI.
  */
-export function yamlToModule(source: string, id: string, root: string): string {
+export function yamlToModule(
+  source: string,
+  id: string,
+  root: string,
+  inline: ReadonlyMap<string, string> = new Map(),
+): string {
   const file = toPosix(relative(root, id));
   const folder = dirname(id);
 
@@ -95,10 +138,11 @@ export function yamlToModule(source: string, id: string, root: string): string {
   const imports: string[] = [];
 
   const toCode = (value: unknown, path: readonly (string | number)[]): string => {
+    if (typeof value === "string" && inline.has(value)) return JSON.stringify(inline.get(value));
     if (typeof value === "string" && IMAGE_PATH.test(value) && !NOT_LOCAL.test(value)) {
       if (!existsSync(resolve(folder, value))) {
         throw new TextYamlError(
-          `Image not found: \`${value}\` (key \`${path.join(".")}\`). Check the path, which starts at the slide folder, or add the image.`,
+          `Image not found: \`${value}\` (key \`${keyPath(path)}\`). Check the path, which starts at the slide folder, or add the image.`,
           file,
           positionOf(path),
         );
