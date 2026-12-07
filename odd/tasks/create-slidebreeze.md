@@ -98,8 +98,8 @@ más plantillas (§17: no es objetivo).
 - T3 — Copia con la dependencia cambiada a `link:`; prueba en un proyecto temporal fuera del repo. (S3) — f259873
 - T4 — `AGENTS.md` y `CLAUDE.md` de la plantilla. (S4) — 15bde1e
 - T5 — Pruebas de sincronía del `AGENTS.md` con presets, transiciones, comandos y ejemplos que compilan. (S5) — cf2c268
-- T6 — Guías `getting-started` en `docs/en` y `docs/es`, especificación, `AGENTS.md` del repo y changeset. (S7) — pending
-- T7 — Prueba del hito con una sesión nueva de Claude Code fuera del repositorio; arreglos al `AGENTS.md` hasta pasar sin ayuda. (S6) — pending
+- T6 — Guías `getting-started` en `docs/en` y `docs/es`, especificación, `AGENTS.md` del repo y changeset. (S7) — e80ce28
+- T7 — Prueba del hito con una sesión nueva de Claude Code fuera del repositorio; arreglos al `AGENTS.md` hasta pasar sin ayuda. (S6) — 253d201
 
 ## Log
 
@@ -151,3 +151,36 @@ más plantillas (§17: no es objetivo).
   se tipa con `<Text>`. La prueba encontró un fallo del documento: sin el YAML, el ejemplo de datos
   no compilaba (`bar` de tipo `any` implícito en modo estricto), así que el ejemplo lleva ahora su
   YAML.
+- L8 — 2026-12-07 · T7, prueba del hito. El mantenedor elige el tema «Cómo funciona internet» y pide
+  lanzar la sesión («Sí, lánzala»). Proyecto creado con
+  `create-slidebreeze como-funciona-internet --lang es` en `~/proyectos/slidebreeze-hito/`, fuera
+  del repositorio, sin instalar, con un `git init` del estado inicial para revisar los cambios.
+  Sesión nueva de Claude Code en esa carpeta: modelo `claude-opus-5-5`, esfuerzo alto, modo auto.
+  Prompt: el ejemplo de §16 con tema «cómo funciona internet», fuentes «tus conocimientos
+  generales», objetivo enseñar, público estudiantes de bachillerato, unos 6 minutos (unas 6
+  diapositivas), estética «clara y didáctica, luminosa, como una revista de divulgación científica;
+  diagramas limpios», los seis requisitos de §16 tal cual (con «Genera el HTML final y el PDF»), y
+  una regla de la prueba: no leer nada fuera de la carpeta, tampoco el código de
+  `node_modules/slidebreeze`. Es una instrucción, no un bloqueo: la transcripción no enseña los
+  argumentos de las herramientas, pero la IA dice que no leyó nada de fuera.
+  - Resultado sin ninguna ayuda: 6 slides (portada con globo SVG propio, cables con `count` y un
+    corte de cable en SVG, direcciones en tres tarjetas por pasos, paquetes con un diagrama de red
+    por pasos con `draw`, un gráfico de tiempos con `grow-x` y un cierre), tema propio con colores
+    añadidos (`surface`, `line`, `blue`, `green`), secciones y notas en todas. Comprobado aquí:
+    `validate` y `check` sin problemas (20 capturas) y `build` escribe
+    `output/como-funciona-internet.html` (426 KB).
+  - Bucle: `validate` 7 veces (un fallo: YAML con «: » sin comillas); `check` completo 4 veces más
+    una con `--slide`: 27 errores la primera (texto que se salía: diseñó demasiado grande porque
+    olvidó que `size-*` también se dobla, y un contraste porque `grow-x` con `stagger` estiraba la
+    fila entera con su etiqueta), 4 la segunda, 0 desde la tercera. Después miró todas las capturas
+    y corrigió detalles que `check` no mide (un número que chocaba con el eje, un título en dos
+    líneas, valores sin alinear).
+  - PDF: dijo que SlideBreeze no lo tiene, como indica el `AGENTS.md`, y en su lugar unió las
+    capturas en un PDF de imágenes con ImageMagick, avisando de que no es vectorial.
+  - Lo que echó en falta en el `AGENTS.md`, ya arreglado: cómo se usa una imagen en el diseño
+    (`<img src={text.photo} …>`) y qué formatos valen; que un texto del YAML con «: » va entre
+    comillas; que con `stagger`, `grow` anima cada hijo entero (la barra, no la fila con su
+    etiqueta); un aviso más visible de que todas las medidas de Tailwind se doblan (`size-*`,
+    `w-*`); y si valen fragmentos y valores calculados como `{i + 1}`. Como pasó sin ayuda, la
+    prueba no se repite: los arreglos son mejoras, no lo que le impidió terminar.
+  - Pendiente: que el mantenedor revise las capturas y abra el HTML con doble clic.
