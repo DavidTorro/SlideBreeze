@@ -93,11 +93,11 @@ más plantillas (§17: no es objetivo).
 
 ## Tasks
 
-- T1 — Paquete `create-slidebreeze`: nombre, pregunta, `--lang`, carpeta ocupada, pasos siguientes. (S1) — pending
-- T2 — `templates/default/` como paquete del espacio de trabajo: manifiesto, slide de ejemplo, `package.json`, `tsconfig.json`, `.gitignore`, `README.md`. (S2, S3) — pending
-- T3 — Copia con la dependencia cambiada a `link:`; prueba en un proyecto temporal fuera del repo. (S3) — pending
-- T4 — `AGENTS.md` y `CLAUDE.md` de la plantilla. (S4) — pending
-- T5 — Pruebas de sincronía del `AGENTS.md` con presets, transiciones, comandos y ejemplos que compilan. (S5) — pending
+- T1 — Paquete `create-slidebreeze`: nombre, pregunta, `--lang`, carpeta ocupada, pasos siguientes. (S1) — 03aae65
+- T2 — `templates/default/` como paquete del espacio de trabajo: manifiesto, slide de ejemplo, `package.json`, `tsconfig.json`, `.gitignore`, `README.md`. (S2, S3) — 4d7b2ad
+- T3 — Copia con la dependencia cambiada a `link:`; prueba en un proyecto temporal fuera del repo. (S3) — f259873
+- T4 — `AGENTS.md` y `CLAUDE.md` de la plantilla. (S4) — 15bde1e
+- T5 — Pruebas de sincronía del `AGENTS.md` con presets, transiciones, comandos y ejemplos que compilan. (S5) — cf2c268
 - T6 — Guías `getting-started` en `docs/en` y `docs/es`, especificación, `AGENTS.md` del repo y changeset. (S7) — pending
 - T7 — Prueba del hito con una sesión nueva de Claude Code fuera del repositorio; arreglos al `AGENTS.md` hasta pasar sin ayuda. (S6) — pending
 
@@ -115,3 +115,39 @@ más plantillas (§17: no es objetivo).
   cambiada a `link:` (S3); el `AGENTS.md` en inglés y de 250 líneas como mucho (S4); las pruebas de
   sincronía (S5); cómo se hace la prueba del hito (S6); y las guías `getting-started` (S7).
 - L2 — 2026-12-06 · «Sí, apruebo». El usuario aprueba el documento con todas las propuestas de L1.
+- L3 — 2026-12-07 · T1, decisiones de implementación. El título sale del nombre con cada palabra en
+  mayúscula, como pide S1 («q3_sales-review» → «Q3 Sales Review»). La pregunta solo sale si la
+  entrada es una terminal (`process.stdin.isTTY`); una respuesta vacía es el mismo error que la
+  falta de nombre. Una carpeta que existe y está vacía se acepta. Un segundo nombre o una opción
+  desconocida son error. La plantilla está escrita con `my-talk`, «My Talk» y `en`, que se
+  sustituyen en `presentation.json` (sin reescribirlo, para conservar una línea por slide), en el
+  `title` de `slides/01-intro/text.yaml` y en el título del `README.md`. Lo que generan las
+  herramientas dentro de la plantilla (`node_modules/`, `.slidebreeze/`, `output/`) no se copia.
+  Hay `--help` y `--version`. Los pasos siguientes recuerdan que el `AGENTS.md` es para la IA.
+- L4 — 2026-12-07 · T2, decisiones de implementación. Tema claro (papel, tinta y un acento teja),
+  distinto del oscuro del showcase, con Fraunces para títulos e Inter para el texto. Los archivos
+  de Fraunces que da Google Fonts (13, unos 200 KB) y su licencia van en `assets/fonts/`, así que un
+  proyecto nuevo funciona sin conexión desde el principio. El paquete se llama
+  `slidebreeze-template-default` en el repositorio. Además de los scripts de S2 lleva `typecheck`
+  (`slidebreeze validate && tsc --noEmit`) y `typescript` como dependencia de desarrollo: así
+  `pnpm typecheck` cubre la plantilla, como pide S3, y la IA o el editor pueden comprobar tipos. Su
+  `tsconfig.json` no extiende el del repositorio (al copiarlo quedaría fuera). Script del
+  repositorio `pnpm template:check`. Al hacer la plantilla, `check` encontró que las tres píldoras
+  se salían 48 px de su fila.
+- L5 — 2026-12-07 · T3, decisiones de implementación. `create-slidebreeze` se sabe dentro del
+  repositorio si `../../slidebreeze/package.json` es el paquete `slidebreeze`; entonces enlaza esa
+  carpeta con `link:` y su ruta absoluta. Fuera, depende de la versión exacta de
+  `create-slidebreeze` y busca la plantilla en `template/` dentro del paquete, donde la pondrá la
+  fase 4. La prueba instala con `pnpm install --prefer-offline`, que toma TypeScript del almacén de
+  pnpm.
+- L6 — 2026-12-07 · T4, decisiones de implementación. `AGENTS.md` de 227 líneas. Las imágenes se
+  enseñan solo por `text.yaml`: importarlas en `slide.tsx` funciona en el build, pero `tsc` las
+  rechaza porque el proyecto no tiene declaraciones para `*.png`. Dice que no hay exportación a PDF
+  ni modo ponente. El `CLAUDE.md` solo importa el `AGENTS.md`.
+- L7 — 2026-12-07 · T5, decisiones de implementación. Los nombres de los comandos se leen de
+  `slidebreeze --help`: importar la lista de comandos metía en el `tsc` de `create-slidebreeze` el
+  código de build, que necesita declaraciones de tipos de `slidebreeze`. Un bloque TSX que no es una
+  slide entera se envuelve en `defineSlide`; si le precede un bloque YAML, ese es su `text.yaml` y
+  se tipa con `<Text>`. La prueba encontró un fallo del documento: sin el YAML, el ejemplo de datos
+  no compilaba (`bar` de tipo `any` implícito en modo estricto), así que el ejemplo lleva ahora su
+  YAML.
