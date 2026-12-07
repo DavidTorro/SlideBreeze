@@ -90,3 +90,9 @@ pnpm build
 
 Escribe `output/mi-charla.html`: un único archivo con las slides, los estilos, las fuentes y las
 imágenes dentro. Se abre con doble clic y funciona sin conexión.
+
+Para tener un PDF, abre ese archivo e imprímelo (Ctrl+P, o Cmd+P en Mac) eligiendo **Guardar como
+PDF**. Cada slide va en su propia página 16:9 de 1920 × 1080 px, en su estado final: todos los pasos
+revelados y todas las animaciones terminadas, sin la barra de progreso ni la vista general. Los
+vídeos se imprimen como su portada o, si no tienen, como su primer fotograma. Al cerrar el diálogo de
+impresión, la presentación sigue donde estaba. Se ve mejor en Chrome y Edge.

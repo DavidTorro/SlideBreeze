@@ -89,3 +89,9 @@ pnpm build
 
 It writes `output/my-talk.html`: one file with the slides, styles, fonts and images inside. It opens
 with a double click and works offline.
+
+To get a PDF, open that file and print it (Ctrl+P, or Cmd+P on a Mac), choosing **Save as PDF**.
+Each slide goes on its own 16:9 page of 1920 × 1080 px, in its final state: every step revealed and
+every animation finished, without the progress bar or the overview. Videos print as their poster,
+or else their first frame. Closing the print dialog leaves the presentation where it was. It looks
+best in Chrome and Edge.

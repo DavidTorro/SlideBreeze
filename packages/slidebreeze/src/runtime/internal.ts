@@ -24,4 +24,11 @@ export {
   type StepEvent,
 } from "./navigator.ts";
 export { type Player, type PlayerOptions, startPlayer } from "./player.ts";
+export {
+  PRINT_BRIDGE,
+  type PrintBridge,
+  type PrintMode,
+  type PrintOptions,
+  type PrintPage,
+} from "./print.ts";
 export { groupSections, type Section } from "./sections.ts";
