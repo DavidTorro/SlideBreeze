@@ -184,3 +184,6 @@ más plantillas (§17: no es objetivo).
     `w-*`); y si valen fragmentos y valores calculados como `{i + 1}`. Como pasó sin ayuda, la
     prueba no se repite: los arreglos son mejoras, no lo que le impidió terminar.
   - Pendiente: que el mantenedor revise las capturas y abra el HTML con doble clic.
+- L9 — 2026-12-07 · «Sí, funciona». El mantenedor revisa las capturas y abre
+  `output/como-funciona-internet.html` con doble clic: funciona. La fase 2 queda terminada en §23 y
+  en el `AGENTS.md` del repositorio.

@@ -985,8 +985,9 @@ Demo sugerida: portada editorial con entrada animada · problema con composició
 
 ### Fase 2 — Herramientas para la IA
 
-**Hito: una IA crea una presentación sola, solo con la documentación.** En curso: todo lo de abajo
-está hecho y falta la prueba del hito.
+**Hito: una IA crea una presentación sola, solo con la documentación.** Terminada: una sesión nueva
+de Claude Code, con solo el proyecto creado y su `AGENTS.md`, hizo una presentación de seis slides que
+pasa `validate` y `check` (`odd/tasks/create-slidebreeze.md`, L8). La siguiente es la fase 3.
 
 - `pnpm create slidebreeze`, plantilla y su `AGENTS.md` (hecho; §14.5, §16).
 - `dev` con errores sobre la slide y `add slide` (hecho).

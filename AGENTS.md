@@ -20,7 +20,8 @@ relevant section before changing behavior. Key sections: §7 project format · �
   phase 1 (`presentation-schema`, `steps-navigation`, `theme-styles`, `animations`,
   `showcase-demo`). The phase 1 milestone is the five-slide demo in `examples/showcase/`, which is
   also the visual test fixture (reference screenshots in `tests/showcase.spec.ts-snapshots/`).
-- Phase 2 (tools for the AI) in progress. Done: `cli-core`, the `slidebreeze` command with `dev`
+- Phase 2 (tools for the AI) done: its milestone, an AI making a deck alone with only the docs of a
+  new project, passed (`odd/tasks/create-slidebreeze.md`, L8). Its features: `cli-core`, the `slidebreeze` command with `dev`
   (compile errors shown on their own slide, whole-presentation errors over the canvas), `build`
   and `add slide` (spec §14, user docs in `docs/en/cli.md` and `docs/es/cli.md`); `full-build`,
   the complete build of §13 (images, font subsets, remote resources, size warning); `validate`,
@@ -29,8 +30,8 @@ relevant section before changing behavior. Key sections: §7 project format · �
   in `src/check/`). `validate` and `check` share one report format in `src/cli/report.ts`; and
   `create-slidebreeze` (`packages/create-slidebreeze/`, spec §14.5), which copies
   `templates/default/`, a workspace package with the `AGENTS.md` for the AI that makes decks
-  (spec §16). Tests keep that `AGENTS.md` in step with presets, transitions and commands. Left: the
-  milestone test (`odd/tasks/create-slidebreeze.md`, T7). See spec §23 and `odd/tasks/`.
+  (spec §16). Tests keep that `AGENTS.md` in step with presets, transitions and commands. Next:
+  phase 3 (PDF and polish). See spec §23 and `odd/tasks/`.
 - The commands below exist. `pnpm showcase:check` and `pnpm template:check` must stay green
   (0 errors); review the screenshots they write in `.slidebreeze/check/`. A change to the slide API,
   presets, transitions or commands also updates `templates/default/AGENTS.md`.
