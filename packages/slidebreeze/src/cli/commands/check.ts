@@ -40,7 +40,7 @@ export const checkCommand: CommandDefinition = {
         } else {
           console.log(formatReport(report, { color: useColor(process.stdout) }));
           console.log(
-            `${result.screenshots.length} screenshots in ${SCREENSHOTS_DIR}/ (<slide>@<step>.png): open them to see each step.`,
+            `${result.screenshots.length} screenshot${result.screenshots.length === 1 ? "" : "s"} in ${SCREENSHOTS_DIR}/ (<slide>@<step>.png): open them to see each step.`,
           );
         }
         return reportExitCode(report);

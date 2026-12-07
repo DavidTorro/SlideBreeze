@@ -10,9 +10,17 @@ import {
   hideText,
   type PageDeck,
   readDeck,
+  readSlides,
   readTexts,
   sampleBackgrounds,
 } from "./page.ts";
+import {
+  cssIssues,
+  imageIssues,
+  presentationIssue,
+  type ResourceContext,
+  slideErrorIssue,
+} from "./resources.ts";
 import { contrastIssue, overflowIssue, type TextPlace } from "./rules.ts";
 import { fileInStack, projectFile, slideFile, slideOfFile } from "./sources.ts";
 import { createKeyFinder } from "./yaml-keys.ts";
@@ -114,6 +122,16 @@ export async function runCheck(root: string, options: CheckOptions = {}): Promis
       return route.abort("blockedbyclient");
     });
     const page = await context.newPage();
+    const failed = new Set<string>();
+    page.on("response", (response) => {
+      if (response.request().resourceType() === "image" && response.status() >= 400) {
+        failed.add(response.url());
+      }
+    });
+    page.on("requestfailed", (request) => {
+      const target = request.url();
+      if (request.resourceType() === "image" && !blocked.includes(target)) failed.add(target);
+    });
     const issues = createIssues();
     let current: Position | undefined;
     /** Where a problem of the page belongs: its own file, else the slide on screen. */
@@ -127,7 +145,11 @@ export async function runCheck(root: string, options: CheckOptions = {}): Promis
       };
     };
     page.on("console", (message) => {
-      const issue = consoleIssue(message, (url) => place(projectFile(url, origin, root)));
+      // The slide file that logged it: from the console, else from a stack trace in the text.
+      const file =
+        projectFile(message.location().url, origin, root) ??
+        fileInStack(message.text(), origin, root);
+      const issue = consoleIssue(message, place(file));
       if (issue) issues.add(issue);
     });
     page.on("pageerror", (error) => {
@@ -147,8 +169,17 @@ export async function runCheck(root: string, options: CheckOptions = {}): Promis
     );
     current = { slide: presentation.slides[first]?.id ?? "", index: first, step: 0 };
     const deck = await openDeck(page, url, first);
-    const positions = deckPositions(deck, options.slide);
     clearScreenshots(root, checkedSlides(presentation, options.slide));
+    if (deck.error !== null) {
+      // The error screen of dev: nothing else can be checked until it is fixed.
+      return {
+        positions: [],
+        blocked,
+        issues: [presentationIssue(deck.error, root)],
+        screenshots: [],
+      };
+    }
+    const positions = deckPositions(deck, options.slide);
     mkdirSync(resolve(root, SCREENSHOTS_DIR), { recursive: true });
     const screenshots: string[] = [];
     const findKey = createKeyFinder(root);
@@ -186,7 +217,40 @@ export async function runCheck(root: string, options: CheckOptions = {}): Promis
         if (contrast) issues.add(contrast);
       });
     }
-    return { positions, blocked, issues: issues.list, screenshots };
+    current = undefined;
+    const slideIndexes = [...new Set(positions.map((position) => position.index))];
+    const resources: ResourceContext = {
+      root,
+      presentation,
+      findKey,
+      failed,
+      blocked: new Set(blocked),
+    };
+    const explained = new Set<string>();
+    const slideErrors: string[] = [];
+    for (const shown of await page.evaluate(readSlides, slideIndexes)) {
+      const id = deck.slides[shown.index]?.id ?? "";
+      const design = slideFile(presentation, id);
+      if (shown.error !== null) {
+        slideErrors.push(shown.error);
+        issues.add(slideErrorIssue(shown.error, id, root, design));
+      }
+      for (const issue of imageIssues(shown, id, design, resources)) issues.add(issue);
+      for (const image of shown.images) explained.add(image.src);
+    }
+    for (const issue of cssIssues(resources, explained)) {
+      if (options.slide === undefined || issue.slide === options.slide) issues.add(issue);
+    }
+    // A slide that fails to render also logs its error: report it once, as the slide's error.
+    const list = issues.list.filter(
+      (issue) =>
+        !(
+          issue.rule === "console-error" &&
+          slideErrors.some((error) => issue.message.includes(error.split("\n")[0] ?? error))
+        ) &&
+        (options.slide === undefined || issue.slide === undefined || issue.slide === options.slide),
+    );
+    return { positions, blocked, issues: list, screenshots };
   } finally {
     await browser?.close();
     await server.close();
@@ -224,17 +288,18 @@ function createIssues(): { add(issue: Issue): void; readonly list: Issue[] } {
  */
 function consoleIssue(
   message: ConsoleMessage,
-  place: (url: string) => Pick<Issue, "file" | "slide" | "step">,
+  where: Pick<Issue, "file" | "slide" | "step">,
 ): Issue | undefined {
   const type = message.type();
   if (type !== "error" && type !== "warning") return undefined;
-  const text = message.text();
+  // The first line: a stack trace in the text is for the browser console, not for the report.
+  const text = message.text().split("\n")[0] ?? "";
   // Requests that fail are reported by their own rules, with the file and key they come from.
   if (/^Failed to load resource\b/.test(text)) return undefined;
   return {
     severity: type === "error" ? "error" : "warning",
     rule: type === "error" ? "console-error" : "console-warning",
-    ...place(message.location().url),
+    ...where,
     message: `console.${type === "error" ? "error" : "warn"}: ${text}`,
     hint:
       type === "error"

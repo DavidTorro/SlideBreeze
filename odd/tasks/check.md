@@ -92,7 +92,7 @@ repositorio, §20), `pdf` (fase 3), revisar en varios sistemas operativos (fase 
 - T2 — Capturas en `.slidebreeze/check/`, limpieza e informe con `--json` y `screenshots`. (S2, S3) — 1eb7adb
 - T3 — Marcas de archivo y clave en `dev`, ausentes en el HTML final. (S4) — 3186208
 - T4 — Texto que se sale del lienzo o de su caja. (S5) — 1136597
-- T5 — Contraste medido en la captura, error o aviso según el fondo. (S6) — pending
+- T5 — Contraste medido en la captura, error o aviso según el fondo. (S6) — 065c83b
 - T6 — Imágenes que no cargan, consola, cajas de error y recursos remotos. (S7) — pending
 - T7 — Descarga de Chromium la primera vez, con el instalador simulado en las pruebas. (S8) — pending
 - T8 — `pnpm showcase:check` en verde, `docs/en` y `docs/es`, especificación, `AGENTS.md` y changeset. (S9) — pending
@@ -160,3 +160,17 @@ repositorio, §20), `pdf` (fase 3), revisar en varios sistemas operativos (fase 
   Si cambia, se toma la razón que alcanza el 90 % de los píxeles (percentil 10) y es aviso. El
   mensaje da la razón truncada a dos decimales y la que hace falta. El showcase da 0 errores y 0
   avisos de contraste; `check` sobre él tarda unos 5 s.
+- L7 — 2026-12-06 · T6, decisiones de implementación. Las imágenes se revisan una vez, después de
+  recorrer las posiciones, porque todas las slides se montan al empezar y cargan sus imágenes a la
+  vez: un `<img>` roto (`naturalWidth` 0, también un archivo que no es una imagen) es error con su
+  `text.yaml` y clave si las marcas lo dicen, o con su `slide.tsx`; los problemas de imagen no llevan
+  `step`. Una petición de imagen que falla y que ningún `<img>` explica (un `url()` de CSS) se busca,
+  por su ruta y luego por su nombre, en los `style.css` y en `styles/global.css`, y se informa en ese
+  archivo con su línea. Un recurso remoto bloqueado es aviso, en el archivo de su `<img>` o de su
+  CSS. La caja de error de una slide es `slide-error` y la pantalla de error de toda la presentación,
+  `presentation-error`; ambas toman archivo, línea y columna del propio mensaje cuando nombra un
+  archivo del proyecto, y con la segunda no se recorre ninguna posición. El `console.error` con que el
+  runtime acompaña un error al pintar no se informa aparte. Un mensaje de consola se queda en su
+  primera línea (la traza es para la consola del navegador) y, si la consola no dice qué archivo lo
+  escribió, se busca en esa traza. Con `--slide`, el informe solo trae problemas de esa slide o de
+  toda la presentación.

@@ -313,3 +313,56 @@ export async function sampleBackgrounds({
     return samples;
   });
 }
+
+/** An image of a slide, once it has loaded or failed. */
+export interface PageImage {
+  /** The address it was asked for, absolute. */
+  readonly src: string;
+  readonly broken: boolean;
+  /** Marks of the element (`dev`, spec §14.2): the `text.yaml` and key its address comes from. */
+  readonly file: string | null;
+  readonly keys: readonly string[];
+}
+
+/** What a slide shows besides its design: the error box of `dev`, and its images. */
+export interface PageSlide {
+  readonly index: number;
+  /** The message of its error box, if it shows one instead of the slide. */
+  readonly error: string | null;
+  readonly images: readonly PageImage[];
+}
+
+/**
+ * Reads the error box and the images of each slide, after waiting (up to 10 s) for every image to
+ * load or fail. All slides are mounted when the presentation starts, so their images load at once.
+ */
+export async function readSlides(indexes: readonly number[]): Promise<PageSlide[]> {
+  const settle = (image: HTMLImageElement): Promise<unknown> =>
+    image.complete
+      ? Promise.resolve()
+      : new Promise((done) => {
+          image.addEventListener("load", done, { once: true });
+          image.addEventListener("error", done, { once: true });
+          setTimeout(done, 10_000);
+        });
+  return Promise.all(
+    indexes.map(async (index) => {
+      const container = document.querySelector<HTMLElement>(`[data-slide-index="${index}"]`);
+      const box = container?.querySelector("[data-slidebreeze-error]");
+      const images = [...(container?.querySelectorAll("img") ?? [])];
+      await Promise.all(images.map(settle));
+      return {
+        index,
+        error: box ? (box.textContent ?? "") : null,
+        images: images
+          .filter((image) => image.currentSrc || image.src)
+          .map((image) => ({
+            src: image.currentSrc || image.src,
+            broken: image.naturalWidth === 0,
+            file: image.getAttribute("data-slidebreeze-file"),
+            keys: image.getAttribute("data-slidebreeze-key")?.split(" ") ?? [],
+          })),
+      };
+    }),
+  );
+}
