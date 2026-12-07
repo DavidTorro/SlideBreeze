@@ -91,9 +91,9 @@ de sintaxis, para seguir en torno a 1 s), todo lo que necesita un navegador (`ch
 - T3 — Claves del YAML frente al diseño, YAML ilegible y texto escrito en `slide.tsx`. (S4) — 3838ebc, f182222, 1291655
 - T4 — Rutas que no existen y números de `count`. (S5, S9) — aadffda
 - T5 — `vw`/`vh`, variantes de Tailwind y colores repetidos. (S6) — c9f360d
-- T6 — Enlaces externos, recursos remotos y `@import` remoto. (S8) — pending
+- T6 — Enlaces externos, recursos remotos y `@import` remoto. (S8) — 80d5f1e
 - T7 — Tipos del YAML; fuera `write-text-types.ts`; `typecheck` del showcase con `validate`; tiempo medido. (S1, S10) — 6a7dd53
-- T8 — `docs/en` y `docs/es`, especificación, `AGENTS.md` y changeset. (S11) — pending
+- T8 — `docs/en` y `docs/es`, especificación, `AGENTS.md` y changeset. (S11) — ab15373
 
 ## Log
 
