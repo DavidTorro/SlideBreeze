@@ -7,7 +7,8 @@ ejecuta con `pnpm slidebreeze <comando>` o desde los scripts del `package.json` 
 {
   "scripts": {
     "dev": "slidebreeze dev",
-    "build": "slidebreeze build"
+    "build": "slidebreeze build",
+    "validate": "slidebreeze validate"
   }
 }
 ```
@@ -20,13 +21,14 @@ Tailwind.
 | `slidebreeze dev [carpeta]`      | Vista previa que se actualiza al guardar; errores sobre su slide |
 | `slidebreeze build [carpeta]`    | Genera `output/<id>.html`, un único archivo autocontenido        |
 | `slidebreeze add slide <nombre>` | Crea la carpeta de una slide con archivos base y la añade        |
+| `slidebreeze validate [carpeta]` | Revisa la presentación sin navegador, en menos de un segundo     |
 
-`validate`, `check` y `pdf` se añadirán a esta página cuando lleguen.
+`check` y `pdf` se añadirán a esta página cuando lleguen.
 
 ## Comportamiento común
 
-- **Qué proyecto.** `dev` y `build` trabajan en la carpeta actual o en la que se les pase:
-  `slidebreeze build charlas/q3`. `add slide` trabaja en la carpeta actual. Si ahí no hay
+- **Qué proyecto.** `dev`, `build` y `validate` trabajan en la carpeta actual o en la que se les
+  pase: `slidebreeze build charlas/q3`. `add slide` trabaja en la carpeta actual. Si ahí no hay
   `presentation.json`, el comando lo dice y propone `pnpm create slidebreeze`.
 - **Ayuda y versión.** `slidebreeze --help` lista los comandos, `slidebreeze <comando> --help`
   muestra las opciones de uno y `slidebreeze --version` imprime la versión.
@@ -108,3 +110,76 @@ pnpm slidebreeze add slide datos --after intro
 - Escribe los tipos del `text.yaml` nuevo. Con `dev` abierto, la slide nueva aparece sin reiniciar.
 - Un nombre no válido, un id repetido, una slide de `--after` que no existe o un `presentation.json`
   roto dan error, y no se cambia nada.
+
+## `slidebreeze validate [carpeta]`
+
+Revisa la presentación sin navegador y sin arrancar un servidor: lee los archivos y los analiza, así
+que tarda bastante menos de un segundo. Es el primer paso del bucle que sigue un agente de IA:
+escribir → `validate` → `check` → corregir.
+
+```bash
+pnpm slidebreeze validate
+pnpm slidebreeze validate --slide intro --json
+```
+
+| Opción         | Significado                                                 |
+| -------------- | ----------------------------------------------------------- |
+| `--slide <id>` | Informa solo de esa slide (y de `presentation.json`).       |
+| `--json`       | Imprime el informe como un único objeto JSON, para agentes. |
+
+También escribe los tipos de cada `text.yaml` que se puede leer en `.slidebreeze/types/`, como
+`dev`, aunque encuentre problemas. Ejecútalo antes de `tsc` en un clon nuevo o en CI.
+
+### El informe
+
+Por defecto, texto legible, con colores en una terminal (`NO_COLOR=1` los quita). Cada problema
+lleva su gravedad, `archivo:línea:columna`, la regla, el mensaje, la clave del YAML si la hay y una
+pista; la última línea los cuenta.
+
+```text
+error slides/02-data/slide.tsx:6:9 [missing-key]
+  Missing text `subtitle` in slides/02-data/text.yaml.
+  key: subtitle
+  hint: Add it to the YAML or remove it from slide.tsx.
+
+warning slides/02-data/text.yaml:2:8 [unused-key]
+  `extra` is in slides/02-data/text.yaml but slide.tsx does not use it.
+  key: extra
+  hint: Use it in the design or remove it from the YAML (`notes` is the place for speaker notes).
+
+1 error, 1 warning.
+```
+
+Con `--json`, un objeto: `{ ok, errors, warnings, issues }`. Cada problema es
+`{ severity, rule, file, line?, column?, key?, slide?, message, hint? }`: `severity` es `"error"` o
+`"warning"`, `rule` es uno de los nombres cortos de abajo, `line` y `column` cuentan desde 1. `check`
+usa el mismo formato.
+
+Los errores terminan con código de salida 1; solo avisos, con 0.
+
+### Reglas
+
+| Regla             | Gravedad | Qué encuentra                                                                                        |
+| ----------------- | -------- | ---------------------------------------------------------------------------------------------------- |
+| `manifest`        | error    | `presentation.json`: esquema, ids repetidos, carpetas que no existen o sin `slide.tsx`/`text.yaml`   |
+| `syntax`          | error    | Un archivo de código de la carpeta de una slide que no se puede analizar                             |
+| `yaml-syntax`     | error    | Un `text.yaml` que no se puede leer                                                                  |
+| `missing-key`     | error    | Un texto que el diseño lee y `text.yaml` no tiene (`text.title`, `text.a.b`, elementos de una lista) |
+| `unused-key`      | aviso    | Una clave de `text.yaml` que el diseño nunca lee (`notes` vale)                                      |
+| `literal-text`    | aviso    | Texto escrito en el código en vez de en `text.yaml` (texto JSX, `alt`, `title`, `aria-label`…)       |
+| `missing-file`    | error    | Una ruta de imagen de `text.yaml` que no existe                                                      |
+| `count-number`    | error    | Un valor de `count` que no se puede leer como número con el `lang` de la presentación                |
+| `css-scope`       | error    | `html`, `body` o `:root` en un `style.css` o en `styles/global.css`                                  |
+| `css-theme`       | error    | `@theme` en esos archivos: el tema vive en `presentation.json`                                       |
+| `css-syntax`      | error    | CSS que no se puede leer                                                                             |
+| `vw-vh`           | error    | Unidades de la ventana (`vw`, `vh`, `dvh`…) o clases como `h-screen`: el lienzo mide 1920×1080       |
+| `device-variant`  | aviso    | `sm:`…`2xl:`, `max-md:`, `dark:` (no hacen nada) y `min-[800px]:` (siguen a la ventana)              |
+| `media-query`     | aviso    | `@media` sobre la ventana o el equipo en CSS (`prefers-reduced-motion` y `print` valen)              |
+| `repeated-color`  | aviso    | Un color hexadecimal escrito a mano en varias slides: llévalo a `theme.colors`                       |
+| `external-link`   | aviso    | `<a href="https://…">`: se permite, pero necesita internet al hacer clic                             |
+| `remote-resource` | aviso    | Una imagen o `url()` de internet: el build la descarga e incrusta; mejor una copia local             |
+| `remote-import`   | error    | Un `@import` remoto en CSS: pon la fuente en `theme.fonts` o copia el archivo                        |
+
+Un texto leído con una clave que solo existe al ejecutar el código (`text[clave]`) no se revisa. Los
+errores de tipos son cosa del editor y de `tsc`; lo que necesita un navegador (texto que se sale,
+contraste) es de `check`.

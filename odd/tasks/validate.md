@@ -92,7 +92,7 @@ de sintaxis, para seguir en torno a 1 s), todo lo que necesita un navegador (`ch
 - T4 — Rutas que no existen y números de `count`. (S5, S9) — aadffda
 - T5 — `vw`/`vh`, variantes de Tailwind y colores repetidos. (S6) — c9f360d
 - T6 — Enlaces externos, recursos remotos y `@import` remoto. (S8) — pending
-- T7 — Tipos del YAML; fuera `write-text-types.ts`; `typecheck` del showcase con `validate`; tiempo medido. (S1, S10) — pending
+- T7 — Tipos del YAML; fuera `write-text-types.ts`; `typecheck` del showcase con `validate`; tiempo medido. (S1, S10) — 6a7dd53
 - T8 — `docs/en` y `docs/es`, especificación, `AGENTS.md` y changeset. (S11) — pending
 
 ## Log
@@ -173,3 +173,12 @@ de sintaxis, para seguir en torno a 1 s), todo lo que necesita un navegador (`ch
   la máquina del mantenedor (Apple M4 Pro, Node 26): `slidebreeze validate` sobre el showcase tarda
   0,21–0,22 s de principio a fin (5 ejecuciones), arranque de Node y de la CLI incluidos; la
   revisión en sí, unos 15 ms. Sin errores ni avisos.
+- L10 — 2026-12-07 · T8. `docs/en/cli.md` y `docs/es/cli.md` explican `validate`, el informe,
+  `--json` y la tabla de reglas con su gravedad. En la especificación: §8.3 (tipos escritos por
+  `validate`, claves sin usar y texto escrito en el código), §11.2, §12 y §14 (carpeta), y §14.1
+  con la lista completa de reglas. `AGENTS.md` recoge `src/validate/` y el estado. Changeset
+  `validate.md`. Verificado: `pnpm lint`, `pnpm typecheck` (también sin `.slidebreeze/`),
+  `pnpm test` (571) y `pnpm --filter showcase test:visual` (85) en verde. El informe de `check`
+  (rama `claude/check`) usa el mismo archivo `src/cli/report.ts` pero difiere en la columna (desde
+  0), el formato de `key` y el orden: lo resuelve quien fusione en segundo lugar (notas en la
+  carpeta compartida de las sesiones).

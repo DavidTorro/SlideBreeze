@@ -35,6 +35,7 @@ describe("validate: viewport units (validate.md S6)", () => {
   });
 
   it("reports the utilities that measure the viewport and units in variables", () => {
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: slide code under test, not a template.
     const tsx = slide("class={`${WIDE} min-h-screen`}", 'const WIDE = "w-[100dvw]";\n');
     expect(
       only("vw-vh", { "slides/02-data/slide.tsx": tsx }).map((issue) => [
@@ -48,6 +49,7 @@ describe("validate: viewport units (validate.md S6)", () => {
   });
 
   it("reports vw in a style of slide.tsx", () => {
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: slide code under test, not a template.
     const tsx = slide('style={{ width: "50vw", height: `${size}svh` }}');
     expect(
       only("vw-vh", { "slides/02-data/slide.tsx": tsx }).map((issue) => issue.message),
