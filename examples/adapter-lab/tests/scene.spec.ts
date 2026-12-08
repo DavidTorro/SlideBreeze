@@ -20,8 +20,8 @@ test("the cover draws a lit WebGL scene before anything else happens", async ({ 
   const watch = await openDeck(page, "#/1");
   const scene = sceneOf(page, "promise");
   await expect(scene).toHaveAttribute("data-scene-state", "ready");
-  // Both scenes (cover and slide 3) hold one WebGL context each, no more.
-  expect(await contexts(page)).toBe(2);
+  // Only the visible cover allocates; the hidden slide 3 holds no WebGL context.
+  expect(await contexts(page)).toBe(1);
   expect(
     await scene.evaluate((element) => (element as unknown as { meshCount: number }).meshCount),
   ).toBeGreaterThanOrEqual(7);

@@ -15,15 +15,23 @@
  *   `animate` entrance, or Replay), a step revealed inside the host, or explicit play. The runtime
  *   finishes those animations for fast navigation, the overview and print, so the drawing lands on
  *   the final pose like everything else.
- * - **Pausing.** No frames while the host is off screen (another slide) or the tab is in the
- *   background; leaving the slide also stops play and ends Replay. Reduced motion draws the final explanation at
- *   once; play only ever starts from an explicit command.
+ * - **Only the slide on screen allocates.** A deck mounts every slide at once; a scene on a slide
+ *   that is not shown waits as `suspended`, without a renderer, and builds it when its slide is
+ *   shown. When its slide is hidden again the renderer is disposed (a slide being left through a
+ *   transition keeps it until it is hidden). Coming back builds a fresh one and draws the slide's
+ *   current steps; the fallback and the controls never leave the host.
+ * - **Pausing.** No frames while the host is off screen or the tab is in the background (a
+ *   background tab keeps its renderer); leaving the slide also stops play and ends Replay. Reduced
+ *   motion draws the final explanation at once; play only ever starts from an explicit command.
  * - **Cleanup.** Disconnection cancels the pending frame and the replay clock, removes every
  *   observer and listener, disposes the renderer and removes its view, once.
  */
 
-/** `loading` while `create` runs; `ready` once drawn; `fallback` without a renderer; `still` in a copy. */
-export type SceneState = "loading" | "ready" | "fallback" | "still";
+/**
+ * `suspended` while its slide is not shown (no renderer); `loading` while `create` runs; `ready` once
+ * drawn; `fallback` without a renderer, for good; `still` in a copy.
+ */
+export type SceneState = "suspended" | "loading" | "ready" | "fallback" | "still";
 
 /** What a control inside the scene does when it is clicked (see `sceneCommand`). */
 export type SceneCommand = "play" | "pause" | "toggle" | "replay";
@@ -69,6 +77,12 @@ export interface SceneOptions<R extends SceneRenderer = SceneRenderer> {
   readonly replayDuration?: number;
   /** Told why the scene fell back: a thrown error, a failed draw or a lost context. */
   onError?(error: unknown): void;
+  /**
+   * Called once in a still copy (overview, print, continuity copy) instead of `create`, for drawing
+   * that needs no context, such as posing a DOM stage for the copy's own steps. A throw is reported
+   * to `onError`; the copy stays `still`.
+   */
+  still?(context: SceneContext): void;
 }
 
 export interface SceneController<R extends SceneRenderer = SceneRenderer> {
@@ -98,16 +112,19 @@ export interface SceneElement<R extends SceneRenderer = SceneRenderer> extends H
 
 export type SceneElementClass<R extends SceneRenderer = SceneRenderer> = new () => SceneElement<R>;
 
-/** Ancestors that mark a still copy of a slide: overview thumbnails, print pages, print layer. */
-const COPY = "[data-slidebreeze-thumbnail],[data-slidebreeze-page],[data-slidebreeze-print]";
+/** Ancestors that mark a still copy of a slide: thumbnails, print pages, print layer, continuity. */
+const COPY =
+  "[data-slidebreeze-thumbnail],[data-slidebreeze-page],[data-slidebreeze-print],[data-slidebreeze-continuity-copy]";
 const STEP = "[data-step]";
+/** The container the deck gives each slide; it hides the slides that are not shown. */
+const SLIDE = "[data-slide-index]";
 const VIEW = "data-scene-view";
 const COMMAND = "data-scene-command";
 const COMMANDS: readonly SceneCommand[] = ["play", "pause", "toggle", "replay"];
 const REPLAY_DURATION = 2000;
 const LOST = ["webglcontextlost", "contextlost"];
 
-/** Whether an element is inside a still copy of a slide (overview thumbnail or print page). */
+/** Whether an element is inside a still copy of a slide: thumbnail, print page or continuity copy. */
 export function isStillCopy(element: Element): boolean {
   return element.closest(COPY) !== null;
 }
@@ -160,6 +177,9 @@ function checkOptions(options: SceneOptions<SceneRenderer>): number {
       "createScene needs a create(context) function that returns the scene's renderer.",
     );
   }
+  if (options.still !== undefined && typeof options.still !== "function") {
+    throw new TypeError(`still must be a function when given; got ${String(options.still)}.`);
+  }
   const duration = options.replayDuration ?? REPLAY_DURATION;
   if (typeof duration !== "number" || !Number.isFinite(duration) || duration < 0) {
     throw new RangeError(
@@ -167,6 +187,27 @@ function checkOptions(options: SceneOptions<SceneRenderer>): number {
     );
   }
   return duration;
+}
+
+/** Where a slide is: shown, still on screen while a transition leaves it, or hidden. */
+type Placement = "shown" | "leaving" | "hidden";
+
+function placement(slide: Element): Placement {
+  if (slide.hasAttribute("hidden")) return "hidden";
+  return slide.hasAttribute("inert") ? "leaving" : "shown";
+}
+
+/**
+ * Whether the deck has not decided yet which slide it shows: it mounts every slide visible, then
+ * hides all but one in the same task. Until then several sibling slides are shown at once.
+ */
+function undecided(slide: Element): boolean {
+  const siblings = slide.parentElement?.children ?? [];
+  let shown = 0;
+  for (const sibling of siblings) {
+    if (sibling.matches(SLIDE) && placement(sibling) === "shown") shown++;
+  }
+  return shown > 1;
 }
 
 const isRenderer = (value: unknown): value is SceneRenderer =>
@@ -195,6 +236,13 @@ export function createScene<R extends SceneRenderer>(
   let motion: MediaQueryList | undefined;
   let intersection: IntersectionObserver | undefined;
   let steps: MutationObserver | undefined;
+  /** Whether the host is connected (between `connect()` and `disconnect()`). */
+  let connected = false;
+  /** Changes on every connect and disconnect, so a late callback knows it is stale. */
+  let generation = 0;
+  /** The deck's container of the host's slide, when there is one, and its watcher. */
+  let slide: Element | undefined;
+  let watcher: MutationObserver | undefined;
 
   const setState = (next: SceneState | undefined): void => {
     state = next;
@@ -307,14 +355,27 @@ export function createScene<R extends SceneRenderer>(
     }
   };
 
+  const unwatch = (): void => {
+    watcher?.disconnect();
+    watcher = undefined;
+    slide = undefined;
+  };
+
+  /** For good: a scene that cannot draw neither retries nor watches its slide. */
+  const fallBack = (): void => {
+    unwatch();
+    setState("fallback");
+  };
+
   const fail = (error: unknown): void => {
     release();
-    setState("fallback");
+    fallBack();
     options.onError?.(error);
   };
 
   const start = (): void => {
     const doc = host.ownerDocument;
+    const current = generation;
     setState("loading");
     let made: R | null | undefined;
     try {
@@ -323,8 +384,17 @@ export function createScene<R extends SceneRenderer>(
       fail(error);
       return;
     }
+    if (current !== generation) {
+      // `create` disconnected the host (it removed it, for example): what it made is not needed.
+      try {
+        if (isRenderer(made)) made.dispose();
+      } catch (error) {
+        options.onError?.(error);
+      }
+      return;
+    }
     if (made === null || made === undefined) {
-      setState("fallback");
+      fallBack();
       return;
     }
     if (!isRenderer(made)) {
@@ -382,6 +452,29 @@ export function createScene<R extends SceneRenderer>(
 
   const ready = (): boolean => state === "ready" && renderer !== undefined;
 
+  /** Builds the renderer when the host's slide is shown, and frees it when the slide is hidden. */
+  const follow = (): void => {
+    if (!connected || state === "fallback" || state === "loading") return;
+    const where = slide ? placement(slide) : "shown";
+    if (where === "shown") {
+      if (!renderer) start();
+    } else if (where === "hidden") {
+      if (renderer) release();
+      setState("suspended");
+    } else if (!renderer) setState("suspended");
+  };
+
+  /** Watches the slide's container, so the renderer follows the slide being shown and hidden. */
+  const watch = (): boolean => {
+    const container = host.parentElement?.closest(SLIDE);
+    const Observer = (host.ownerDocument.defaultView ?? globalThis).MutationObserver;
+    if (!container || !Observer) return false;
+    slide = container;
+    watcher = new Observer(follow);
+    watcher.observe(container, { attributes: true, attributeFilter: ["hidden", "inert"] });
+    return true;
+  };
+
   const controller: SceneController<R> = {
     host,
     get state() {
@@ -402,15 +495,41 @@ export function createScene<R extends SceneRenderer>(
         for (const stale of host.querySelectorAll(`:scope > [${VIEW}]`)) stale.remove();
         delete host.dataset.scenePlaying;
         setState("still");
+        try {
+          options.still?.({ host, document: host.ownerDocument });
+        } catch (error) {
+          options.onError?.(error);
+        }
         return;
       }
-      if (renderer || state === "fallback") return;
-      start();
+      if (connected || state === "fallback") return;
+      connected = true;
+      generation++;
+      if (!watch()) {
+        // Outside a deck's slide: the host is on screen as soon as it is connected.
+        start();
+        return;
+      }
+      if (slide && placement(slide) === "shown" && undecided(slide)) {
+        // The deck is still mounting its slides: decide once it has hidden all but one.
+        setState("suspended");
+        const current = generation;
+        queueMicrotask(() => {
+          if (current !== generation) return;
+          if (renderer === undefined && slide && placement(slide) === "shown") start();
+          else follow();
+        });
+        return;
+      }
+      follow();
     },
     disconnect() {
-      if (!renderer) return;
+      if (!connected) return;
+      connected = false;
+      generation++;
+      unwatch();
       release();
-      setState(undefined);
+      if (state !== "fallback") setState(undefined);
     },
     play() {
       if (!ready()) return false;

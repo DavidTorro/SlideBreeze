@@ -108,17 +108,29 @@ del foco. Las copias pasan a `still`, así que estas reglas exclusivas de `ready
 
 ## Lo que la escena hace por ti
 
-| Situación                                                          | Comportamiento                                                                                                                                                                    |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Conectada en una slide en vivo                                     | `create` se ejecuta una vez; su `view` entra la primera en el elemento, con `aria-hidden="true"`; el primer fotograma se dibuja en el acto y luego `data-scene-state="ready"`.    |
-| `create` no devuelve nada, lanza un error o falla el primer dibujo | `data-scene-state="fallback"`: se queda la alternativa, no queda nada reservado y `onError` recibe el motivo. No lo reintenta al reconectar.                                      |
-| Miniatura de la vista general o página de impresión/PDF            | La copia nunca llama a `create` (ningún segundo contexto de GPU), quita la vista copiada y pasa a `still`; los controles no hacen nada.                                           |
-| Entrada del elemento (`animate` en él) o Repetir                   | `frame.entrance` la sigue de 0 a 1, con fotogramas solo mientras dura.                                                                                                            |
-| Se revela un paso dentro del elemento                              | La escena vuelve a dibujar; `frame.reveal(elemento)` es 0 mientras está oculto, el progreso de su aparición y luego 1.                                                            |
-| Slide oculta o pestaña en segundo plano                            | Sin fotogramas. Salir de la slide también para la reproducción y termina Repetir. Al volver sigue sin salto de tiempo (`delta` es 0).                                             |
-| `prefers-reduced-motion: reduce`                                   | `entrance` y `reveal` valen 1 al instante y Repetir vuelve a dibujar sin movimiento. Reproducir sigue funcionando, solo al pulsarlo.                                              |
-| Contexto perdido (`webglcontextlost`, `contextlost`)               | Pasa a la alternativa y libera el dibujo.                                                                                                                                         |
-| Desconectada                                                       | Se cancelan el fotograma pendiente, el reloj de Repetir, los observadores y los oyentes; `dispose()` se llama una vez y se quita la vista. Al reconectar se crea un dibujo nuevo. |
+| Situación                                                                     | Comportamiento                                                                                                                                                                                      |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Conectada en la slide que está en pantalla                                    | `create` se ejecuta una vez; su `view` entra la primera en el elemento, con `aria-hidden="true"`; el primer fotograma se dibuja antes de que el navegador pinte y luego `data-scene-state="ready"`. |
+| Conectada en una slide que no se muestra                                      | `suspended`: sin `create`, sin dibujo y sin fotogramas. La alternativa y los controles siguen en el elemento.                                                                                       |
+| `create` no devuelve nada, lanza un error o falla el primer dibujo            | `data-scene-state="fallback"`: se queda la alternativa, no queda nada reservado y `onError` recibe el motivo. No lo reintenta al reconectar.                                                        |
+| Miniatura de la vista general, página de impresión/PDF o copia de continuidad | La copia nunca llama a `create` (ningún segundo contexto de GPU), quita la vista copiada y pasa a `still`; los controles no hacen nada. `still(context)`, si existe, se llama una vez.              |
+| Entrada del elemento (`animate` en él) o Repetir                              | `frame.entrance` la sigue de 0 a 1, con fotogramas solo mientras dura.                                                                                                                              |
+| Se revela un paso dentro del elemento                                         | La escena vuelve a dibujar; `frame.reveal(elemento)` es 0 mientras está oculto, el progreso de su aparición y luego 1.                                                                              |
+| Slide oculta                                                                  | Se para la reproducción, termina Repetir, se llama a `dispose()` y se quita la vista: `suspended`. Una slide que sale con una transición conserva su dibujo hasta que se oculta.                    |
+| La slide vuelve a mostrarse                                                   | `create` se ejecuta de nuevo y dibuja los pasos actuales de la slide; `frames` sigue contando y la reproducción empieza en pausa.                                                                   |
+| Pestaña en segundo plano                                                      | Sin fotogramas, pero el dibujo se conserva. Al volver sigue sin salto de tiempo (`delta` es 0).                                                                                                     |
+| `prefers-reduced-motion: reduce`                                              | `entrance` y `reveal` valen 1 al instante y Repetir vuelve a dibujar sin movimiento. Reproducir sigue funcionando, solo al pulsarlo.                                                                |
+| Contexto perdido (`webglcontextlost`, `contextlost`)                          | Pasa a la alternativa y libera el dibujo.                                                                                                                                                           |
+| Desconectada                                                                  | Se cancelan el fotograma pendiente, el reloj de Repetir, los observadores y los oyentes; `dispose()` se llama una vez y se quita la vista. Al reconectar se crea un dibujo nuevo.                   |
+
+### Muchas slides, un solo dibujo vivo
+
+Una presentación monta todas sus slides al empezar. Solo la escena de la slide en pantalla tiene
+dibujo (dos mientras dura una transición), así que una presentación de 40 slides con una escena en
+cada una nunca reserva 40 contextos de GPU. Guarda en `create` lo que el dibujo necesita para volver
+a empezar y lee el estado de la slide (pasos, controles) del elemento en `draw`, no de variables que
+solo viven en el dibujo. Un `fallback` es definitivo: si la escena no pudo dibujar, no lo reintenta
+al volver a la slide.
 
 Nada se mueve solo: el movimiento continuo (`frame.playing`) solo empieza con un control o con
 `play()`, y la escena nunca cambia de slide ni de paso.
@@ -130,22 +142,25 @@ Nada se mueve solo: el movimiento continuo (`frame.playing`) solo empieza con un
 | `sceneElement(options)`             | Una clase de elemento a medida (sin registrar) que conecta y desconecta una escena. Se puede extender; su controlador es `this.scene`. |
 | `createScene(host, options)`        | El mismo ciclo para un elemento que gestionas tú: llama tú a `connect()` y `disconnect()`.                                             |
 | `sceneCommand(command)`             | El atributo de un control: `"play"`, `"pause"`, `"toggle"` o `"replay"`.                                                               |
-| `isStillCopy(element)`              | Si un elemento está dentro de una miniatura de la vista general o de una página impresa.                                               |
+| `isStillCopy(element)`              | Si un elemento está dentro de una miniatura, de una página impresa o de una copia de continuidad (`data-slidebreeze-continuity-copy`). |
 | `revealProgress(element, reduced?)` | 0 si un paso lo oculta, el progreso de su aparición, o 1.                                                                              |
 | `animationProgress(element)`        | Progreso de la animación en curso del elemento, o `undefined`.                                                                         |
 
 **Opciones:** `create(context)` devuelve `{ view?, draw(frame), reset?(), dispose() }` o nada;
-`replayDuration` en ms (2000 por defecto); `onError(error)`.
+`replayDuration` en ms (2000 por defecto); `onError(error)`; `still(context)`, que se llama una vez
+en una copia en lugar de `create`, para dibujos que no necesitan contexto (un escenario DOM, ver
+[direction.md](direction.md)).
 
 **Controlador:** `state`, `renderer`, `playing`, `frames`, `connect()`, `disconnect()`, `play()`,
 `pause()`, `toggle()`, `replay()` (cada uno devuelve `false` y no cambia nada si la escena no está
 `ready`) y `request()` para un dibujo más.
 
-**En el elemento:** `data-scene-state` (`loading`, `ready`, `fallback`, `still`) y, mientras está
+**En el elemento:** `data-scene-state` (`suspended`, `loading`, `ready`, `fallback`, `still`) y, mientras está
 lista, `data-scene-playing` (`true`/`false`). Úsalos para dar estilo; no los escribas.
 
 Las opciones no válidas fallan antes de tocar nada: un `host` que no es un elemento, falta
-`create`, un `replayDuration` negativo o no finito, o un comando que no existe.
+`create`, un `replayDuration` negativo o no finito, un `still` que no es una función, o un comando
+que no existe.
 
 ## Accesibilidad
 
@@ -163,3 +178,4 @@ Las opciones no válidas fallan antes de tocar nada: un `host` que no es un elem
 - [ ] Con movimiento reducido se ve la explicación final, nunca una pose a medias.
 - [ ] La reproducción para con su botón, al salir de la slide y con la pestaña en segundo plano.
 - [ ] `dispose()` libera todo; pruébalo con tu dibujo en un navegador real.
+- [ ] Salir de la slide y volver dibuja los mismos pasos otra vez, con un dibujo nuevo.

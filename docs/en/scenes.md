@@ -105,17 +105,28 @@ from focus/hit testing. Copies become `still`, so these ready-only rules no long
 
 ## What the scene does for you
 
-| Situation                                                 | Behavior                                                                                                                                                          |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Connected on a live slide                                 | `create` runs once; its `view` is inserted first in the host, with `aria-hidden="true"`; the first frame is drawn synchronously, then `data-scene-state="ready"`. |
-| `create` returns nothing, throws, or the first draw fails | `data-scene-state="fallback"`: the fallback stays, nothing is left allocated, `onError` is told why. It does not retry on reconnection.                           |
-| Overview thumbnail or print/PDF page                      | The copy never calls `create` (no second GPU context), removes the cloned view and becomes `still`; the controls don't work.                                      |
-| Host entrance (`animate` on the host) or Replay           | `frame.entrance` follows it from 0 to 1, with frames only while it runs.                                                                                          |
-| A step inside the host is revealed                        | The scene redraws; `frame.reveal(element)` is 0 while hidden, the reveal's progress, then 1.                                                                      |
-| Slide hidden or tab in the background                     | No frames. Leaving the slide also stops play and ends Replay. Coming back resumes without a time jump (`delta` is 0).                                             |
-| `prefers-reduced-motion: reduce`                          | `entrance` and `reveal` are 1 at once, Replay redraws without motion. Play still runs, only when pressed.                                                         |
-| Context lost (`webglcontextlost`, `contextlost`)          | Falls back and frees the renderer.                                                                                                                                |
-| Disconnected                                              | Pending frame, Replay clock, observers and listeners stop; `dispose()` runs once and the view is removed. Reconnecting builds a new renderer.                     |
+| Situation                                                 | Behavior                                                                                                                                                                      |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Connected on the slide on screen                          | `create` runs once; its `view` is inserted first in the host, with `aria-hidden="true"`; the first frame is drawn before the browser paints, then `data-scene-state="ready"`. |
+| Connected on a slide that is not shown                    | `suspended`: no `create`, no renderer, no frames. The fallback and the controls stay in the host.                                                                             |
+| `create` returns nothing, throws, or the first draw fails | `data-scene-state="fallback"`: the fallback stays, nothing is left allocated, `onError` is told why. It does not retry on reconnection.                                       |
+| Overview thumbnail, print/PDF page or continuity copy     | The copy never calls `create` (no second GPU context), removes the cloned view and becomes `still`; the controls don't work. `still(context)`, when given, runs once.         |
+| Host entrance (`animate` on the host) or Replay           | `frame.entrance` follows it from 0 to 1, with frames only while it runs.                                                                                                      |
+| A step inside the host is revealed                        | The scene redraws; `frame.reveal(element)` is 0 while hidden, the reveal's progress, then 1.                                                                                  |
+| Slide hidden                                              | Play stops, Replay ends, `dispose()` runs and the view is removed: `suspended`. A slide being left through a transition keeps its renderer until it is hidden.                |
+| Slide shown again                                         | `create` runs again and draws the slide's current steps; `frames` keeps counting, play starts paused.                                                                         |
+| Tab in the background                                     | No frames, but the renderer stays. Coming back resumes without a time jump (`delta` is 0).                                                                                    |
+| `prefers-reduced-motion: reduce`                          | `entrance` and `reveal` are 1 at once, Replay redraws without motion. Play still runs, only when pressed.                                                                     |
+| Context lost (`webglcontextlost`, `contextlost`)          | Falls back and frees the renderer.                                                                                                                                            |
+| Disconnected                                              | Pending frame, Replay clock, observers and listeners stop; `dispose()` runs once and the view is removed. Reconnecting builds a new renderer.                                 |
+
+### Many slides, one live renderer
+
+A deck mounts every slide at the start. Only the scene on the slide on screen holds a renderer
+(two for the length of a transition), so a 40-slide deck with a scene on every slide never holds
+40 GPU contexts. Keep in `create` what the drawing needs to start again, and read the slide's
+state (steps, controls) from the host in `draw`, not from variables that only live in the renderer.
+A `fallback` is for good: a slide whose scene could not draw does not retry when it is shown again.
 
 Nothing plays on its own: persistent motion (`frame.playing`) only starts from a control or
 `play()`, and the scene never changes the slide or step.
@@ -127,22 +138,24 @@ Nothing plays on its own: persistent motion (`frame.playing`) only starts from a
 | `sceneElement(options)`             | A custom element class (not registered) that connects and disconnects a scene. Extend it to add members; its controller is `this.scene`. |
 | `createScene(host, options)`        | The same lifecycle for an element you manage: call `connect()` and `disconnect()` yourself.                                              |
 | `sceneCommand(command)`             | The attribute for a control: `"play"`, `"pause"`, `"toggle"` or `"replay"`.                                                              |
-| `isStillCopy(element)`              | Whether an element is inside an overview thumbnail or a print page.                                                                      |
+| `isStillCopy(element)`              | Whether an element is inside an overview thumbnail, a print page or a continuity copy (`data-slidebreeze-continuity-copy`).              |
 | `revealProgress(element, reduced?)` | 0 hidden by a step, the reveal's progress, or 1.                                                                                         |
 | `animationProgress(element)`        | Progress of the element's running animation, or `undefined`.                                                                             |
 
 **Options:** `create(context)` returns `{ view?, draw(frame), reset?(), dispose() }` or nothing;
-`replayDuration` in ms (2000 by default); `onError(error)`.
+`replayDuration` in ms (2000 by default); `onError(error)`; `still(context)`, called once in a copy
+instead of `create`, for drawing that needs no context (a DOM stage, see [direction.md](direction.md)).
 
 **Controller:** `state`, `renderer`, `playing`, `frames`, `connect()`, `disconnect()`, `play()`,
 `pause()`, `toggle()`, `replay()` (each returns `false` and changes nothing unless the scene is
 `ready`), and `request()` for one redraw.
 
-**On the host:** `data-scene-state` (`loading`, `ready`, `fallback`, `still`) and, while ready,
+**On the host:** `data-scene-state` (`suspended`, `loading`, `ready`, `fallback`, `still`) and, while ready,
 `data-scene-playing` (`true`/`false`). Style from these; don't set them.
 
 Invalid options fail before anything is touched: a host that is not an element, a missing
-`create`, a negative or non-finite `replayDuration`, or an unknown command.
+`create`, a negative or non-finite `replayDuration`, a `still` that is not a function, or an
+unknown command.
 
 ## Accessibility
 
@@ -160,3 +173,4 @@ Invalid options fail before anything is touched: a host that is not an element, 
 - [ ] Reduced motion shows the final explanation, never a half-way pose.
 - [ ] Play stops on its button, on leaving the slide and in a background tab.
 - [ ] `dispose()` frees every resource; test it with your renderer in a real browser.
+- [ ] Leaving the slide and coming back draws the same steps again, from a fresh renderer.

@@ -333,6 +333,20 @@ La firma y ejemplos están en `docs/en/visuals.md`, `docs/es/visuals.md` y sus g
 Radar usa geometría, secuencias y zoom públicos; Adapter Lab conserva su geometría Three.js local
 pero delega el ciclo de vida al framework. No hay un formato nuevo de slide ni cambios a `animate`.
 
+### 8.5 Escenas dirigidas y recursos bajo demanda
+
+`direct` compone poses de cámara/capas según cues de los pasos existentes; `directedStage` aplica
+transform/opacity/filter a un escenario DOM/SVG y proyecta anotaciones sin escalarlas. `cameraMatrix`
+y `project` permiten usar el mismo recorrido en un renderer propio. Las copias usan `still` para
+su pose estática; no crean renderer. La matriz se exporta como tipo `CameraMatrix`, sin colisionar
+con el componente `Matrix`.
+
+El ciclo opcional añade `suspended`: slides ocultas no crean renderer y liberan el suyo al salir;
+solo conservan su watcher de visibilidad. Al volver recrean el renderer para sus pasos actuales,
+en pausa. La pestaña en segundo plano pausa sin recrearlo; un fallo real mantiene fallback
+permanente. El primer dibujo visible sigue siendo previo a la pintura. Se evitan escrituras de
+estilo idénticas que realimentarían el observer. Guías: `docs/en/direction.md`, `docs/es/direction.md`.
+
 ## 9. Lienzo y escalado
 
 - Cada diapositiva se diseña **para un lienzo fijo de 1920×1080 píxeles**.

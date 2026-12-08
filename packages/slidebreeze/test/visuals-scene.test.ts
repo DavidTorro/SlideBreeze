@@ -1,6 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { URL as NodeURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createDeck, type Deck, type DeckSlide } from "../src/runtime/internal.ts";
+import { defineSlide } from "../src/runtime/slide.ts";
 import {
   animationProgress,
   createScene,
@@ -161,7 +163,11 @@ function mount(wrapper?: string): { host: HTMLElement; part: HTMLElement; slide:
     copy.append(host);
     slide.append(copy);
   } else slide.append(host);
-  document.body.append(slide);
+  // Each fixture is the only slide of its own canvas: sibling slides shown together would be a
+  // deck still mounting, which defers the scene (see "a deck of many slides").
+  const canvas = document.createElement("div");
+  canvas.append(slide);
+  document.body.append(canvas);
   return { host, part: host.querySelector("[data-part]") as HTMLElement, slide };
 }
 
@@ -216,12 +222,14 @@ const running = (element: Element, progress: number) => {
 // ── Semantic helpers ──
 
 describe("isStillCopy", () => {
-  it.each(["data-slidebreeze-thumbnail", "data-slidebreeze-page", "data-slidebreeze-print"])(
-    "recognises a scene inside a %s copy",
-    (marker) => {
-      expect(isStillCopy(mount(marker).host)).toBe(true);
-    },
-  );
+  it.each([
+    "data-slidebreeze-thumbnail",
+    "data-slidebreeze-page",
+    "data-slidebreeze-print",
+    "data-slidebreeze-continuity-copy",
+  ])("recognises a scene inside a %s copy", (marker) => {
+    expect(isStillCopy(mount(marker).host)).toBe(true);
+  });
 
   it("is false for a scene on a live slide", () => {
     expect(isStillCopy(mount().host)).toBe(false);
@@ -450,34 +458,36 @@ describe("fallback", () => {
   );
 });
 
-describe("still copies (overview thumbnail, print page, print layer)", () => {
-  it.each(["data-slidebreeze-thumbnail", "data-slidebreeze-page", "data-slidebreeze-print"])(
-    "inside %s: no renderer, no stale view, no active controls",
-    (marker) => {
-      const { host } = mount(marker);
-      // A copy of a live scene: its view and live state were cloned with it.
-      const stale = document.createElement("canvas");
-      stale.setAttribute("data-scene-view", "");
-      host.prepend(stale);
-      host.dataset.sceneState = "ready";
-      host.dataset.scenePlaying = "true";
-      const create = vi.fn();
-      const scene = createScene(host, { create });
-      scene.connect();
-      expect(create).not.toHaveBeenCalled();
-      expect(host.querySelector("[data-scene-view]")).toBeNull();
-      expect(scene.state).toBe("still");
-      expect(host.dataset.sceneState).toBe("still");
-      expect(host.hasAttribute("data-scene-playing")).toBe(false);
-      expect(host.querySelector("[data-fallback]")).not.toBeNull();
-      (host.querySelector('[data-scene-command="toggle"]') as HTMLElement).click();
-      expect(scene.playing).toBe(false);
-      expect(scene.play()).toBe(false);
-      expect(pending.size).toBe(0);
-      expect(FakeIntersection.all).toHaveLength(0);
-      expect(matchMedia).not.toHaveBeenCalled();
-    },
-  );
+describe("still copies (overview thumbnail, print page, print layer, continuity copy)", () => {
+  it.each([
+    "data-slidebreeze-thumbnail",
+    "data-slidebreeze-page",
+    "data-slidebreeze-print",
+    "data-slidebreeze-continuity-copy",
+  ])("inside %s: no renderer, no stale view, no active controls", (marker) => {
+    const { host } = mount(marker);
+    // A copy of a live scene: its view and live state were cloned with it.
+    const stale = document.createElement("canvas");
+    stale.setAttribute("data-scene-view", "");
+    host.prepend(stale);
+    host.dataset.sceneState = "ready";
+    host.dataset.scenePlaying = "true";
+    const create = vi.fn();
+    const scene = createScene(host, { create });
+    scene.connect();
+    expect(create).not.toHaveBeenCalled();
+    expect(host.querySelector("[data-scene-view]")).toBeNull();
+    expect(scene.state).toBe("still");
+    expect(host.dataset.sceneState).toBe("still");
+    expect(host.hasAttribute("data-scene-playing")).toBe(false);
+    expect(host.querySelector("[data-fallback]")).not.toBeNull();
+    (host.querySelector('[data-scene-command="toggle"]') as HTMLElement).click();
+    expect(scene.playing).toBe(false);
+    expect(scene.play()).toBe(false);
+    expect(pending.size).toBe(0);
+    expect(FakeIntersection.all).toHaveLength(0);
+    expect(matchMedia).not.toHaveBeenCalled();
+  });
 });
 
 describe("visibility", () => {
@@ -520,6 +530,9 @@ describe("visibility", () => {
     setVisibility("hidden");
     expect(pending.size).toBe(0);
     expect(t.scene.playing).toBe(true);
+    // A background tab only pauses: the renderer and its context are kept for the return.
+    expect(t.last().disposed).toBe(0);
+    expect(t.scene.state).toBe("ready");
     t.scene.request();
     expect(pending.size).toBe(0);
     setVisibility("visible");
@@ -716,6 +729,343 @@ describe("disconnect", () => {
     expect(t.scene.state).toBe("ready");
     expect(FakeIntersection.all.filter((observer) => !observer.disconnected)).toHaveLength(1);
     expect(media.listeners.size).toBe(1);
+  });
+});
+
+// ── Many slides: a renderer only for the slide on screen ──
+
+/** Every MutationObserver the scenes are observing with, so a leak is visible. */
+const observing = new Set<MutationObserver>();
+function countMutationObservers(): void {
+  const Original = (document.defaultView ?? globalThis).MutationObserver;
+  class Counted extends Original {
+    override observe(target: Node, options?: MutationObserverInit): void {
+      observing.add(this);
+      super.observe(target, options);
+    }
+    override disconnect(): void {
+      observing.delete(this);
+      super.disconnect();
+    }
+  }
+  observing.clear();
+  stub("MutationObserver", Counted);
+}
+
+interface Counted extends SceneRenderer {
+  readonly view: HTMLCanvasElement;
+  readonly slide: number;
+  draws: number;
+  disposed: number;
+}
+
+const slideIndex = (host: Element): number =>
+  Number(host.closest("[data-slide-index]")?.getAttribute("data-slide-index"));
+
+let deckTag = 0;
+/**
+ * A real deck (`createDeck`) of `count` slides with one scene element each, on a canvas in the
+ * document: the deck mounts every slide, then shows only the first, as the player does.
+ */
+function deckOf(
+  count: number,
+  options: Partial<SceneOptions<Counted>> = {},
+): {
+  deck: Deck;
+  hosts: HTMLElement[];
+  create: ReturnType<typeof vi.fn>;
+  made: Counted[];
+  allocated: () => number[];
+  states: () => (string | undefined)[];
+  canvas: HTMLElement;
+} {
+  const made: Counted[] = [];
+  const create = vi.fn(({ host }: SceneContext): Counted | undefined => {
+    const renderer: Counted = {
+      view: document.createElement("canvas"),
+      slide: slideIndex(host),
+      draws: 0,
+      disposed: 0,
+      draw() {
+        renderer.draws++;
+      },
+      dispose() {
+        renderer.disposed++;
+      },
+    };
+    made.push(renderer);
+    return renderer;
+  });
+  const name = `deck-scene-${++deckTag}`;
+  customElements.define(name, sceneElement<Counted>({ create, ...options }));
+  const canvas = document.createElement("div");
+  document.body.append(canvas);
+  const slides: DeckSlide[] = Array.from({ length: count }, (_, index) => ({
+    id: `s${index}`,
+    dir: `slides/s${index}`,
+    module: {
+      default: defineSlide(() => {
+        const host = document.createElement(name);
+        host.innerHTML = `<p data-fallback="">Still ${index}</p><button type="button" data-scene-command="toggle">Rotate</button>`;
+        return host;
+      }),
+    },
+    text: { file: `slides/s${index}/text.yaml`, data: {} },
+  }));
+  const deck = createDeck(canvas, slides, { lang: "en" });
+  const hosts = deck.slides.map((slide) => slide.querySelector(name) as HTMLElement);
+  return {
+    deck,
+    hosts,
+    create,
+    made,
+    canvas,
+    allocated: () => made.filter((renderer) => renderer.disposed === 0).map((r) => r.slide),
+    states: () => hosts.map((host) => host.dataset.sceneState),
+  };
+}
+
+/** What `playTransition` does to the slide being left: shown again, inert, until it ends. */
+const leaving = (slide: HTMLElement): void => {
+  slide.hidden = false;
+  slide.setAttribute("inert", "");
+};
+const left = (slide: HTMLElement): void => {
+  slide.removeAttribute("inert");
+  slide.hidden = true;
+};
+
+describe("a deck of many slides", () => {
+  beforeEach(countMutationObservers);
+
+  it("mounting 30 slides builds only the shown slide's renderer, drawn before any frame", async () => {
+    const d = deckOf(30);
+    await Promise.resolve();
+    expect(d.create).toHaveBeenCalledTimes(1);
+    expect(d.allocated()).toEqual([0]);
+    expect(d.made[0]?.draws).toBe(1);
+    expect(d.states()).toEqual(["ready", ...Array<string>(29).fill("suspended")]);
+    expect(document.querySelectorAll("[data-scene-view]")).toHaveLength(1);
+    expect(FakeIntersection.all).toHaveLength(1);
+    expect(media.listeners.size).toBe(1);
+    expect(pending.size).toBe(0);
+    // The 29 waiting scenes keep their fallback and controls, and hold no clock.
+    for (const host of d.hosts.slice(1)) {
+      expect(host.querySelector("[data-fallback]")).not.toBeNull();
+      expect(host.querySelector("[data-scene-command]")).not.toBeNull();
+      expect(host.hasAttribute("data-scene-playing")).toBe(false);
+    }
+  });
+
+  it("a walk through 30 slides, forwards and back, never holds more than one renderer", async () => {
+    const d = deckOf(30);
+    await settle();
+    const walk = [
+      ...Array.from({ length: 29 }, (_, i) => i + 1),
+      ...Array.from({ length: 29 }, (_, i) => 28 - i),
+    ];
+    for (const index of walk) {
+      d.deck.show(index);
+      await settle();
+      expect(d.allocated()).toEqual([index]);
+      expect(d.hosts[index]?.dataset.sceneState).toBe("ready");
+    }
+    expect(d.create).toHaveBeenCalledTimes(1 + walk.length);
+    expect(d.made.slice(0, -1).every((renderer) => renderer.disposed === 1)).toBe(true);
+    expect(
+      d.made.every((renderer, i) => renderer.view.isConnected === (i === d.made.length - 1)),
+    ).toBe(true);
+    expect(FakeIntersection.all.filter((observer) => !observer.disconnected)).toHaveLength(1);
+    expect(media.listeners.size).toBe(1);
+  });
+
+  it("the slide being left keeps its renderer through the transition, then frees it", async () => {
+    const d = deckOf(3);
+    await settle();
+    const [first] = d.made;
+    d.deck.show(1);
+    leaving(d.deck.slides[0] as HTMLElement);
+    await settle();
+    expect(d.allocated()).toEqual([0, 1]);
+    expect(d.hosts[0]?.dataset.sceneState).toBe("ready");
+    // Interrupted: back to slide 0 while it is still on screen reuses its renderer.
+    d.deck.show(0);
+    (d.deck.slides[0] as HTMLElement).removeAttribute("inert");
+    leaving(d.deck.slides[1] as HTMLElement);
+    await settle();
+    expect(d.create).toHaveBeenCalledTimes(2);
+    expect(d.allocated()).toEqual([0, 1]);
+    left(d.deck.slides[1] as HTMLElement);
+    await settle();
+    expect(d.allocated()).toEqual([0]);
+    expect(d.made[0]).toBe(first);
+    expect(d.hosts[1]?.dataset.sceneState).toBe("suspended");
+  });
+
+  it("revisiting rebuilds the renderer; fallback, controls and counters stay, play does not", async () => {
+    const d = deckOf(2);
+    await settle();
+    const host = d.hosts[0] as HTMLElement & { scene: SceneController<Counted> };
+    io().fire(true);
+    expect(host.scene.play()).toBe(true);
+    d.deck.show(1);
+    await settle();
+    expect(host.scene.state).toBe("suspended");
+    expect(host.scene.renderer).toBeUndefined();
+    expect(host.scene.playing).toBe(false);
+    expect(host.scene.play()).toBe(false);
+    expect(host.hasAttribute("data-scene-playing")).toBe(false);
+    expect(host.querySelector("[data-scene-view]")).toBeNull();
+    const frames = host.scene.frames;
+    d.deck.show(0);
+    await settle();
+    expect(host.scene.state).toBe("ready");
+    expect(host.scene.renderer).toBe(d.made.at(-1));
+    expect(host.scene.playing).toBe(false);
+    expect(host.scene.frames).toBe(frames + 1);
+    expect(host.querySelectorAll("[data-scene-view]")).toHaveLength(1);
+    expect(host.querySelector("[data-fallback]")?.textContent).toBe("Still 0");
+    expect(host.querySelector("[data-scene-command]")).not.toBeNull();
+  });
+
+  it("a fallback is for good: a revisit never retries the factory", async () => {
+    const onError = vi.fn();
+    const d = deckOf(3, { onError });
+    d.create.mockImplementation(({ host }: SceneContext) => {
+      if (slideIndex(host) === 2) throw new Error("no context");
+      return undefined;
+    });
+    await settle();
+    for (const index of [1, 2, 0, 1, 2]) {
+      d.deck.show(index);
+      await settle();
+    }
+    expect(d.create).toHaveBeenCalledTimes(3);
+    expect(d.states()).toEqual(["fallback", "fallback", "fallback"]);
+    expect(onError).toHaveBeenCalledTimes(1);
+    // Nothing waits for a slide that can never draw.
+    expect(observing.size).toBe(0);
+  });
+
+  it("waiting scenes hold one watcher each, and removing the deck releases all of them", async () => {
+    const d = deckOf(20);
+    await settle();
+    // One watcher per scene, plus the steps observer of the one live scene.
+    expect(observing.size).toBe(21);
+    d.canvas.remove();
+    expect(observing.size).toBe(0);
+    expect(d.made[0]?.disposed).toBe(1);
+    expect(d.states()).toEqual(Array<undefined>(20).fill(undefined));
+  });
+
+  it("a deck removed before its first slide is decided never builds anything", async () => {
+    const d = deckOf(5);
+    d.canvas.remove();
+    await settle();
+    expect(d.create).not.toHaveBeenCalled();
+    expect(observing.size).toBe(0);
+  });
+});
+
+describe("hosts outside a deck and racing factories", () => {
+  beforeEach(countMutationObservers);
+
+  it("a host outside any slide still builds at once on connect", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const create = vi.fn(() => ({ draw: vi.fn(), dispose: vi.fn() }));
+    const scene = createScene(host, { create });
+    scene.connect();
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(scene.state).toBe("ready");
+    scene.disconnect();
+  });
+
+  it("a host on a hidden slide is suspended until the slide is shown", async () => {
+    const t = setup();
+    const slide = t.host.closest("[data-slide-index]") as HTMLElement;
+    slide.hidden = true;
+    t.scene.connect();
+    expect(t.create).not.toHaveBeenCalled();
+    expect(t.scene.state).toBe("suspended");
+    expect(t.host.dataset.sceneState).toBe("suspended");
+    expect(FakeIntersection.all).toHaveLength(0);
+    expect(t.scene.play()).toBe(false);
+    slide.hidden = false;
+    await settle();
+    expect(t.create).toHaveBeenCalledTimes(1);
+    expect(t.last().draws).toHaveLength(1);
+    expect(t.scene.state).toBe("ready");
+    slide.hidden = true;
+    await settle();
+    expect(t.last().disposed).toBe(1);
+    expect(t.last().view.isConnected).toBe(false);
+    expect(t.scene.state).toBe("suspended");
+    t.scene.disconnect();
+    expect(t.scene.state).toBeUndefined();
+    expect(observing.size).toBe(0);
+  });
+
+  it("a factory that removes its own host leaves nothing allocated", () => {
+    const Scene = sceneElement<SceneRenderer>({
+      create({ host }) {
+        const view = document.createElement("canvas");
+        host.remove();
+        return { view, draw: vi.fn(), dispose: () => made.push("disposed") };
+      },
+    });
+    const made: string[] = [];
+    customElements.define(`deck-scene-${++deckTag}`, Scene);
+    const element = new Scene();
+    document.body.append(element);
+    expect(element.isConnected).toBe(false);
+    expect(made).toEqual(["disposed"]);
+    expect(element.scene.renderer).toBeUndefined();
+    expect(element.scene.state).toBeUndefined();
+    expect(element.querySelector("[data-scene-view]")).toBeNull();
+    expect(FakeIntersection.all).toHaveLength(0);
+    expect(media.listeners.size).toBe(0);
+    expect(observing.size).toBe(0);
+  });
+});
+
+describe("the still option", () => {
+  it("draws a copy statically, once, without the factory", () => {
+    const { host } = mount("data-slidebreeze-continuity-copy");
+    const create = vi.fn();
+    const still = vi.fn();
+    const scene = createScene(host, { create, still });
+    scene.connect();
+    expect(still).toHaveBeenCalledTimes(1);
+    expect(still).toHaveBeenCalledWith({ host, document });
+    expect(create).not.toHaveBeenCalled();
+    expect(scene.state).toBe("still");
+  });
+
+  it("reports a failing still and stays a still copy", () => {
+    const { host } = mount("data-slidebreeze-page");
+    const onError = vi.fn();
+    const broken = new Error("bad selector");
+    const scene = createScene(host, {
+      create: vi.fn(),
+      onError,
+      still() {
+        throw broken;
+      },
+    });
+    scene.connect();
+    expect(onError).toHaveBeenCalledWith(broken);
+    expect(scene.state).toBe("still");
+  });
+
+  it("is never called on a live slide, and must be a function", () => {
+    const still = vi.fn();
+    const t = setup({ still });
+    t.scene.connect();
+    expect(still).not.toHaveBeenCalled();
+    expect(() => createScene(t.host, { create: vi.fn(), still: 5 as never })).toThrow(
+      new TypeError("still must be a function when given; got 5."),
+    );
   });
 });
 
