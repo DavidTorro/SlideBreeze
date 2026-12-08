@@ -25,10 +25,11 @@ to install.
 | `slidebreeze validate [folder]` | Reviews the presentation without a browser, in under a second  |
 | `slidebreeze check [folder]`    | Renders every slide in every step, screenshots and measures it |
 | `slidebreeze pdf [folder]`      | Builds the HTML and prints it to a PDF in `output/pdf/`        |
+| `slidebreeze outline [folder]`  | Reviews the optional editorial plan in `outline.yaml`          |
 
 ## Common behavior
 
-- **Which project.** `dev`, `build`, `validate`, `check` and `pdf` work on the current folder or on the
+- **Which project.** `dev`, `build`, `validate`, `check`, `pdf` and `outline` work on the current folder or on the
   folder you pass: `slidebreeze build talks/q3`. `add slide` works on the current folder. Without a
   `presentation.json` there, the command says so and suggests `pnpm create slidebreeze`.
 - **Help and version.** `slidebreeze --help` lists the commands, `slidebreeze <command> --help`
@@ -337,6 +338,30 @@ only when they apply. `screenshots` lists every screenshot of the run, relative 
 downloads it (about 150 MB) into Playwright's cache on your computer, which every project shares,
 with a notice before it starts and its progress. Without a connection, the error says so: run the
 same command again once you are online.
+
+## `slidebreeze outline [folder]`
+
+Reviews the optional `outline.yaml` at the root of the project: the editorial plan of the deck
+(audience, purpose, duration, sources, chapters, and one intent and composition per slide). It reads
+files only: no writes, no network, no generated text. The format, the rules and their limits are in
+[Plan the deck with `outline.yaml`](outline.md).
+
+```bash
+pnpm slidebreeze outline
+pnpm slidebreeze outline --deck --json
+```
+
+| Option   | Meaning                                                                        |
+| -------- | ------------------------------------------------------------------------------ |
+| `--deck` | Also compares the plan with the slides of `presentation.json` once they exist. |
+| `--json` | Prints `{ ok, errors, warnings, issues, plan }`, for agents.                   |
+
+- The report has the format of `validate`, plus a last line about the plan (`Plan: 36 slides in 6
+  chapters for 45 minutes, target 30 to 50 slides.`).
+- Without `--deck`, planned slides need not exist yet. The slide count is checked only against a
+  `target` the plan chose: there is no fixed minimum.
+- It checks structure, not facts or looks. Errors exit with code 1; warnings alone with 0. A
+  project without `outline.yaml` gets an error that says the file is optional.
 
 ## `slidebreeze pdf [folder]`
 

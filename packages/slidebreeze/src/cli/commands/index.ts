@@ -3,6 +3,7 @@ import { addCommand } from "./add.ts";
 import { buildCommand } from "./build.ts";
 import { checkCommand } from "./check.ts";
 import { devCommand } from "./dev.ts";
+import { outlineCommand } from "./outline.ts";
 import { pdfCommand } from "./pdf.ts";
 import { validateCommand } from "./validate.ts";
 
@@ -14,4 +15,5 @@ export const COMMANDS: readonly CommandDefinition[] = [
   validateCommand,
   checkCommand,
   pdfCommand,
+  outlineCommand,
 ];

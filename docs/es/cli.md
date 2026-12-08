@@ -25,10 +25,11 @@ Tailwind.
 | `slidebreeze validate [carpeta]` | Revisa la presentación sin navegador, en menos de un segundo     |
 | `slidebreeze check [carpeta]`    | Pinta cada slide en cada paso, hace capturas y mide problemas    |
 | `slidebreeze pdf [carpeta]`      | Genera el HTML y lo imprime en un PDF en `output/pdf/`           |
+| `slidebreeze outline [carpeta]`  | Revisa el plan editorial opcional de `outline.yaml`              |
 
 ## Comportamiento común
 
-- **Qué proyecto.** `dev`, `build`, `validate`, `check` y `pdf` trabajan en la carpeta actual o en la que
+- **Qué proyecto.** `dev`, `build`, `validate`, `check`, `pdf` y `outline` trabajan en la carpeta actual o en la que
   se les pase: `slidebreeze build charlas/q3`. `add slide` trabaja en la carpeta actual. Si ahí no hay
   `presentation.json`, el comando lo dice y propone `pnpm create slidebreeze`.
 - **Ayuda y versión.** `slidebreeze --help` lista los comandos, `slidebreeze <comando> --help`
@@ -342,6 +343,30 @@ proyecto.
 descarga (unos 150 MB) en la caché de Playwright de tu equipo, que comparten todos los proyectos, con
 un aviso antes de empezar y su progreso. Sin conexión, el error lo dice: vuelve a ejecutar el mismo
 comando cuando tengas conexión.
+
+## `slidebreeze outline [carpeta]`
+
+Revisa el `outline.yaml` opcional de la raíz del proyecto: el plan editorial de la presentación
+(público, propósito, duración, fuentes, capítulos, y una intención y una composición por slide).
+Solo lee archivos: no escribe, no usa la red y no genera texto. El formato, las reglas y sus límites
+están en [Planificar la presentación con `outline.yaml`](outline.md).
+
+```bash
+pnpm slidebreeze outline
+pnpm slidebreeze outline --deck --json
+```
+
+| Opción   | Significado                                                                     |
+| -------- | ------------------------------------------------------------------------------- |
+| `--deck` | Compara además el plan con las slides de `presentation.json` cuando ya existen. |
+| `--json` | Imprime `{ ok, errors, warnings, issues, plan }`, para agentes.                 |
+
+- El informe tiene el formato de `validate`, más una última línea sobre el plan (`Plan: 36 slides
+  in 6 chapters for 45 minutes, target 30 to 50 slides.`).
+- Sin `--deck`, las slides del plan no necesitan existir todavía. El número de slides solo se
+  compara con un `target` que eligió el plan: no hay un mínimo fijo.
+- Revisa la estructura, no los datos ni el aspecto. Los errores salen con código 1; los avisos
+  solos, con 0. Un proyecto sin `outline.yaml` recibe un error que dice que el archivo es opcional.
 
 ## `slidebreeze pdf [carpeta]`
 

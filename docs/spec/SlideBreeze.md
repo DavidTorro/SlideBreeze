@@ -216,6 +216,14 @@ mi-presentacion/
 - Cada diapositiva tiene un **ID estable**.
 - Se pueden reordenar, cambiar y añadir diapositivas sin reescribir las restantes.
 
+### 7.4 Plan editorial opcional
+
+`outline.yaml`, en la raíz, describe público, propósito, duración en minutos, fuentes y capítulos
+con una intención y composición por slide. Es un artefacto de autoría: no cambia `presentation.json`
+ni `text.yaml`, no se incrusta y puede planear slides todavía inexistentes. Un `target` opcional
+expresa mínimo, máximo y razón del número elegido; no hay mínimo universal ni regla de una slide
+por minuto. El agente decide la profundidad leyendo las fuentes y nunca añade relleno.
+
 ## 8. Escribir una diapositiva
 
 ### 8.1 `text.yaml`
@@ -761,6 +769,16 @@ Reglas:
   (`node <repositorio>/packages/create-slidebreeze/src/bin.ts <nombre>`), y el proyecto depende del
   `slidebreeze` local con `link:`; publicado, depende del `slidebreeze` de la misma versión.
 
+### 14.6 `outline`
+
+`slidebreeze outline [directorio] [--json] [--deck]` revisa el plan opcional de §7.4, sin generar
+texto, red ni escrituras. Rechaza esquema/IDs inválidos y fuentes citadas inexistentes; avisa sobre
+fuentes obligatorias no usadas, recuento fuera del objetivo explícito y tres o más composiciones
+idénticas seguidas. No certifica hechos, cobertura semántica ni calidad visual. Sin `--deck` acepta
+slides por construir; con él compara IDs con `presentation.json`. Usa el informe de `validate`
+con resumen `plan`, errores exit1 y avisos exit0. La ausencia del archivo se explica como opcional.
+Formato y ejemplos: `docs/en/outline.md` y `docs/es/outline.md`.
+
 ## 15. Exportación PDF
 
 - `slidebreeze pdf [carpeta]` construye el mismo HTML que `build`, escribe `output/<id>.html`,
@@ -808,7 +826,9 @@ Cada proyecto creado con `pnpm create slidebreeze` incluye un `AGENTS.md` orient
 
 1. Leer `presentation.json`, el `AGENTS.md` y la referencia de API.
 2. Inspeccionar el contenido fuente relevante.
-3. Plantear una narrativa y una dirección visual.
+3. Planear capítulos e intención/composición de cada slide en `outline.yaml`, según fuentes,
+   público y duración; revisar con `outline`. Elegir después la dirección visual. Un objetivo de
+   30–50 slides solo corresponde cuando lo justifican el material o el encargo, nunca como relleno.
 4. Crear una composición distinta por diapositiva, evitando repetición mecánica.
 5. Poner todo el texto en `text.yaml`; nunca texto suelto en `slide.tsx`.
 6. Usar Tailwind y el tema; `style.css` solo si hace falta.
