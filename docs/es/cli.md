@@ -216,28 +216,29 @@ Los errores terminan con código de salida 1; solo avisos, con 0.
 
 ### Reglas
 
-| Regla             | Gravedad | Qué encuentra                                                                                                 |
-| ----------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
-| `manifest`        | error    | `presentation.json`: esquema, ids repetidos, carpetas que no existen o sin `slide.tsx`/`text.yaml`            |
-| `syntax`          | error    | Un archivo de código de la carpeta de una slide que no se puede analizar                                      |
-| `yaml-syntax`     | error    | Un `text.yaml` que no se puede leer                                                                           |
-| `missing-key`     | error    | Un texto que el diseño lee y `text.yaml` no tiene (`text.title`, `text.a.b`, elementos de una lista)          |
-| `unused-key`      | aviso    | Una clave de `text.yaml` que el diseño nunca lee (`notes` vale)                                               |
-| `literal-text`    | aviso    | Texto escrito en el código en vez de en `text.yaml` (texto JSX, `alt`, `title`, `aria-label`…)                |
-| `missing-file`    | error    | Una ruta de imagen de `text.yaml` que no existe                                                               |
-| `img-alt`         | error    | Un `<img>` sin `alt`; `alt=""` solo para imágenes decorativas, y la descripción en `text.yaml` para las demás |
-| `tabindex`        | aviso    | Un `tabindex` literal mayor que 0, que desordena el recorrido del teclado                                     |
-| `count-number`    | error    | Un valor de `count` que no se puede leer como número con el `lang` de la presentación                         |
-| `css-scope`       | error    | `html`, `body` o `:root` en un `style.css` o en `styles/global.css`                                           |
-| `css-theme`       | error    | `@theme` en esos archivos: el tema vive en `presentation.json`                                                |
-| `css-syntax`      | error    | CSS que no se puede leer                                                                                      |
-| `vw-vh`           | error    | Unidades de la ventana (`vw`, `vh`, `dvh`…) o clases como `h-screen`: el lienzo mide 1920×1080                |
-| `device-variant`  | aviso    | `sm:`…`2xl:`, `max-md:`, `dark:` (no hacen nada) y `min-[800px]:` (siguen a la ventana)                       |
-| `media-query`     | aviso    | `@media` sobre la ventana o el equipo en CSS (`prefers-reduced-motion` y `print` valen)                       |
-| `repeated-color`  | aviso    | Un color hexadecimal escrito a mano en varias slides: llévalo a `theme.colors`                                |
-| `external-link`   | aviso    | `<a href="https://…">`: se permite, pero necesita internet al hacer clic                                      |
-| `remote-resource` | aviso    | Una imagen o `url()` de internet: el build la descarga e incrusta; mejor una copia local                      |
-| `remote-import`   | error    | Un `@import` remoto en CSS: pon la fuente en `theme.fonts` o copia el archivo                                 |
+| Regla             | Gravedad | Qué encuentra                                                                                                                                                                                                   |
+| ----------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `manifest`        | error    | `presentation.json`: esquema, ids repetidos, carpetas que no existen o sin `slide.tsx`/`text.yaml`                                                                                                              |
+| `syntax`          | error    | Un archivo de código de la carpeta de una slide que no se puede analizar                                                                                                                                        |
+| `yaml-syntax`     | error    | Un `text.yaml` que no se puede leer                                                                                                                                                                             |
+| `missing-key`     | error    | Un texto que el diseño lee y `text.yaml` no tiene (`text.title`, `text.a.b`, elementos de una lista)                                                                                                            |
+| `unused-key`      | aviso    | Una clave de `text.yaml` que el diseño nunca lee (`notes` vale)                                                                                                                                                 |
+| `literal-text`    | aviso    | Texto escrito en el código en vez de en `text.yaml` (texto JSX, `alt`, `title`, `aria-label`…)                                                                                                                  |
+| `missing-file`    | error    | Una ruta de imagen de `text.yaml` que no existe                                                                                                                                                                 |
+| `graphic-alt`     | aviso    | SVG/canvas o contenido con rol de imagen sin alternativa textual demostrable; excluye decoración, nombres válidos y atributos dinámicos desconocidos. Consulta [diagnósticos gráficos](graphics-validation.md). |
+| `img-alt`         | error    | Un `<img>` sin `alt`; `alt=""` solo para imágenes decorativas, y la descripción en `text.yaml` para las demás                                                                                                   |
+| `tabindex`        | aviso    | Un `tabindex` literal mayor que 0, que desordena el recorrido del teclado                                                                                                                                       |
+| `count-number`    | error    | Un valor de `count` que no se puede leer como número con el `lang` de la presentación                                                                                                                           |
+| `css-scope`       | error    | `html`, `body` o `:root` en un `style.css` o en `styles/global.css`                                                                                                                                             |
+| `css-theme`       | error    | `@theme` en esos archivos: el tema vive en `presentation.json`                                                                                                                                                  |
+| `css-syntax`      | error    | CSS que no se puede leer                                                                                                                                                                                        |
+| `vw-vh`           | error    | Unidades de la ventana (`vw`, `vh`, `dvh`…) o clases como `h-screen`: el lienzo mide 1920×1080                                                                                                                  |
+| `device-variant`  | aviso    | `sm:`…`2xl:`, `max-md:`, `dark:` (no hacen nada) y `min-[800px]:` (siguen a la ventana)                                                                                                                         |
+| `media-query`     | aviso    | `@media` sobre la ventana o el equipo en CSS (`prefers-reduced-motion` y `print` valen)                                                                                                                         |
+| `repeated-color`  | aviso    | Un color hexadecimal escrito a mano en varias slides: llévalo a `theme.colors`                                                                                                                                  |
+| `external-link`   | aviso    | `<a href="https://…">`: se permite, pero necesita internet al hacer clic                                                                                                                                        |
+| `remote-resource` | aviso    | Una imagen o `url()` de internet: el build la descarga e incrusta; mejor una copia local                                                                                                                        |
+| `remote-import`   | error    | Un `@import` remoto en CSS: pon la fuente en `theme.fonts` o copia el archivo                                                                                                                                   |
 
 Un texto leído con una clave que solo existe al ejecutar el código (`text[clave]`) no se revisa. Los
 errores de tipos son cosa del editor y de `tsc`; lo que necesita un navegador (texto que se sale,

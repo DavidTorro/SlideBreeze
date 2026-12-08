@@ -7,6 +7,7 @@ import { checkMissingFiles } from "./assets.ts";
 import { checkCanvas } from "./canvas.ts";
 import { checkCountNumbers } from "./count.ts";
 import { checkGlobalCss, checkSlideCss } from "./css.ts";
+import { checkGraphics } from "./graphics.ts";
 import { checkLiteralText } from "./literal-text.ts";
 import { checkManifest } from "./manifest.ts";
 import { checkRemote } from "./remote.ts";
@@ -69,6 +70,7 @@ export function validateProject(root: string, options: ValidateOptions = {}): Re
     for (const code of slide.code) {
       issues.push(...checkLiteralText(code, ref.id, slide.yamlFile));
       issues.push(...checkAccessibility(code, ref.id));
+      issues.push(...checkGraphics(code, ref.id));
     }
   }
   if (options.writeTypes) {
