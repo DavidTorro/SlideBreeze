@@ -1,0 +1,29 @@
+kind: "interactive"
+heading: |-
+  Bits become bytes.
+  The assumption stays visible.
+lead: "Toy tensor: 65,536 scalars. Raw storage = scalars × bits / 8."
+notes: "Try 8, 16, 24 and 32 bits. These are mathematical widths, not a claim that every device supports each format. Container metadata, alignment and compression are deliberately excluded."
+scenario: "bytes"
+group: "Explore raw storage"
+control: "Bits per scalar"
+initial: 16
+minimum: 8
+maximum: 32
+increment: 8
+reset: "Reset values"
+chart: "Illustrative raw tensor storage"
+category: "Representation"
+valueHeader: "Bytes"
+labels:
+  - "Selected width"
+  - "32-bit baseline"
+formula: "65,536 × bits / 8"
+caution: "Raw byte counts · No container overhead, compression or device-support claim"
+number: 23
+total: 36
+chapter: "Change the explanation"
+kicker: "04 / Change the explanation"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Parameter-driven views"
+tone: "night"

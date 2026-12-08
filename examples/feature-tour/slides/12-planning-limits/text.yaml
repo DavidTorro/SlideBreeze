@@ -1,0 +1,18 @@
+kind: "summary"
+heading: |-
+  Structure is checkable.
+  Truth still needs a reader.
+lead: "A clean plan is not proof of factual coverage or visual quality."
+notes: "Name both the value and the boundary of the command. Outline reviews schema, ids, references, count targets and repeated compositions. It cannot certify meaning."
+items:
+  - "outline: plan schema, references and structural warnings"
+  - "validate: source and accessibility diagnostics"
+  - "check: rendered steps and visual measurements"
+  - "Human review: claims, pacing and screenshot quality"
+number: 12
+total: 36
+chapter: "Build the argument"
+kicker: "02 / Build the argument"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Editorial planning · Command reference"
+tone: "night"

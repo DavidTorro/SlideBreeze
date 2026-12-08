@@ -1,0 +1,21 @@
+kind: "comparison"
+heading: "Depth without padding."
+lead: "Length follows coverage and available attention."
+notes: "Contrast useful depth with repeated decoration. Neither column defines a numerical quality score. A justified count can be eight, thirty-six or another value."
+leftTitle: "Useful depth"
+rightTitle: "Padding"
+left:
+  - "One new relationship per slide"
+  - "A demo plus its limitations"
+  - "Sources that back the claim"
+right:
+  - "Repeating the same takeaway"
+  - "Splitting a sentence to reach a target"
+  - "Treating thirty slides as a minimum"
+number: 9
+total: 36
+chapter: "Build the argument"
+kicker: "02 / Build the argument"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Editorial planning"
+tone: "paper"

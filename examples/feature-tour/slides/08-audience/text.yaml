@@ -1,0 +1,16 @@
+kind: "list"
+heading: "Start with the decision."
+lead: "The same source material can support different decks."
+notes: "These are authoring questions, not a requirement that every deck use this audience or duration. This example is aimed at engineers evaluating the framework."
+items:
+  - "Who is listening, and what do they already know?"
+  - "What should they understand or decide afterwards?"
+  - "Which evidence is necessary for that decision?"
+  - "What can be omitted without hiding a tradeoff?"
+number: 8
+total: 36
+chapter: "Build the argument"
+kicker: "02 / Build the argument"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Editorial planning"
+tone: "night"

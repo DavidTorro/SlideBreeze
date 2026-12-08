@@ -208,9 +208,9 @@ After each change, until both are clean:
 Finish with `pnpm slidebreeze build` and say where `output/<id>.html` is: it opens with a double
 click. Keys: → and ← move, F full screen, H overview.
 
-Optional `slidebreeze/visuals`: Diagram, BarChart, Matrix, sequence, zoomFrom and sceneElement.
-See framework docs/en/{visuals,scenes,graphics-validation}.md and Radar/Lab recipes; graphics need
-text alternatives (`graphic-alt` warning), and scenes need static PDF/overview fallbacks.
+Optional `slidebreeze/visuals`: Diagram/BarChart/Matrix, sequence/zoomFrom, sceneElement,
+continuityElement, Interactive and directedStage. See docs/en/{visuals,scenes,continuity,interactive,
+direction,graphics-validation}.md and feature-tour/Radar/Lab; provide text and static-copy fallbacks.
 
 ## How to work
 

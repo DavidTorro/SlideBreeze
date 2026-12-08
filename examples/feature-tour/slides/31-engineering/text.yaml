@@ -1,0 +1,17 @@
+kind: "chapter"
+heading: |-
+  Keep the promise
+  when the show ends.
+lead: "05 / Engineering and export"
+notes: "The final chapter distinguishes portable artifacts, deterministic checks and remaining human review. These are product requirements, not decorations around the demos."
+items:
+  - "Offline is a build property"
+  - "PDF is its own medium"
+  - "Verification has explicit limits"
+number: 31
+total: 36
+chapter: "Keep the promise"
+kicker: "06 / Keep the promise"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Specification · Command reference"
+tone: "night"

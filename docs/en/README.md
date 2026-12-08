@@ -6,11 +6,16 @@
 Guides:
 
 - [Getting started](getting-started.md): create a project, preview it, check it and build it
-- [CLI reference](cli.md): `dev`, `build`, `add slide`, `validate`, `check` and `pdf`
+- [CLI reference](cli.md): `dev`, `build`, `add slide`, `validate`, `check`, `pdf` and `outline`
 
 - [Visual storytelling](visual-storytelling.md): editorial workflows, explanatory graphics and optional 3D
 - [Optional visual API](visuals.md): diagrams, charts, matrices, geometry, sequences and zoom
 - [Reusable scenes](scenes.md): renderers, pause, cleanup and static-copy fallbacks
+- [Editorial plans](outline.md): audience, sources, intents and justified length
+- [Shared entities](continuity.md): continuity across adjacent slide views
+- [Interactive explanations](interactive.md): native parameters and derived snapshots
+- [Directed scenes](direction.md): step-driven cameras, layers and annotations
+- [36-slide feature tour](../../examples/feature-tour/README.md): the APIs in a source-backed deck
 - [Graphic diagnostics](graphics-validation.md): accessible authoring and the graphic-alt warning
 
 Planned guides:

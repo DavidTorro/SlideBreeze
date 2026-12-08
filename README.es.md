@@ -42,6 +42,7 @@ export default defineSlide(({ text }) => (
 ```bash
 # Desde un clon del repositorio (antes de la primera publicación):
 pnpm install
+pnpm --filter feature-tour dev   # 36 slides sobre el framework, basadas en fuentes
 pnpm --filter radar dev          # workflow editorial, resaltados y zoom
 pnpm --filter adapter-lab dev    # 3D real, matrices, código y gráficos
 
@@ -65,8 +66,14 @@ pnpm slidebreeze pdf            # exportación a PDF
 - **Visuales reutilizables y opcionales.** `slidebreeze/visuals` aporta diagramas, gráficos y matrices
   accesibles, secuencias coordinadas, zoom contextual y un ciclo de escenas independiente del
   renderer. Los decks que no lo importan conservan el peso del runtime. Consulta la [API](docs/es/visuals.md).
+- **Explicar antes que decorar.** [Planes editoriales](docs/es/outline.md),
+  [entidades compartidas](docs/es/continuity.md), [controles nativos](docs/es/interactive.md) y
+  [cámara/capas dirigidas](docs/es/direction.md) hacen observable la relación.
 
 ## Ver el producto
+
+- **[Feature tour](examples/feature-tour/README.md):** 36 slides basadas en fuentes, con plan
+  editorial, continuidad real de entidades, explicaciones con parámetros y escenas por pasos.
 
 - **[Radar](examples/radar/README.md):** nueve slides con narrativa editorial, diagramas originales,
   resaltados progresivos y un zoom contextual.

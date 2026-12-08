@@ -1,0 +1,18 @@
+kind: "summary"
+heading: |-
+  Thirty-six slides
+  need not mean thirty-six renderers.
+lead: "Scene markup can exist without allocating a live renderer."
+notes: "The lifecycle defers creation for hidden slides and disposes resources when a slide becomes hidden. A leaving slide can remain shown during a transition. This example uses DOM scenes; Adapter Lab separately exercises actual WebGL."
+items:
+  - "Hidden slide: suspended, no live renderer"
+  - "Shown slide: create and draw before paint"
+  - "Departure: dispose; revisit: recreate in pause"
+  - "Static copy: resolve its pose without a renderer"
+number: 30
+total: 36
+chapter: "Direct the attention"
+kicker: "05 / Direct the attention"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Scene lifecycle · Directed scenes"
+tone: "night"

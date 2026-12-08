@@ -1,0 +1,17 @@
+kind: "timeline"
+heading: "Plan. Build. Inspect."
+lead: "The editorial plan and the rendered result answer different questions."
+notes: "Walk through the authoring loop. Outline checks plan structure, validate checks source rules, check inspects browser output, and a person still reviews the screenshots."
+labels:
+  - "Read sources"
+  - "Plan intent"
+  - "Build slides"
+  - "Inspect output"
+description: "A source-led workflow runs from evidence to planning, authoring, validation and rendered review."
+number: 6
+total: 36
+chapter: "The brief"
+kicker: "01 / The brief"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Command reference · Editorial planning"
+tone: "night"

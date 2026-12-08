@@ -1,0 +1,22 @@
+kind: "diagram"
+heading: |-
+  Inline the dependencies.
+  Remove the runtime requests.
+lead: "The final HTML must work without the network."
+notes: "The diagram names four embedded concerns. Remote authoring resources must be resolved at build time or fail; the player must not depend on them at presentation time."
+labels:
+  - "Images"
+  - "Fonts"
+  - "CSS + runtime"
+  - "Offline HTML"
+description: "Images, fonts, styles and runtime are embedded into the resulting HTML rather than fetched by its player."
+actor: "Offline HTML"
+actorSub: "Portable does not mean hosted."
+number: 32
+total: 36
+chapter: "Keep the promise"
+kicker: "06 / Keep the promise"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Specification"
+tone: "night"
+flow: "fan-in"

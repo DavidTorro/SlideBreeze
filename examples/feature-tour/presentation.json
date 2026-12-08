@@ -1,0 +1,204 @@
+{
+  "$schema": "./node_modules/slidebreeze/schema/presentation.schema.json",
+  "id": "feature-tour",
+  "title": "SlideBreeze — an idea made visible",
+  "lang": "en",
+  "theme": {
+    "colors": {
+      "bg": "#14141F",
+      "surface": "#1D1D2C",
+      "text": "#F1EFE8",
+      "accent": "#5DCAA5",
+      "warm": "#E8A86B",
+      "muted": "#B4B2A9"
+    },
+    "fonts": {
+      "heading": "Inter",
+      "body": "Inter"
+    }
+  },
+  "transition": "none",
+  "progress": true,
+  "slides": [
+    {
+      "id": "promise",
+      "dir": "slides/01-promise",
+      "section": "The brief"
+    },
+    {
+      "id": "problem",
+      "dir": "slides/02-problem",
+      "section": "The brief"
+    },
+    {
+      "id": "anatomy",
+      "dir": "slides/03-anatomy",
+      "section": "The brief"
+    },
+    {
+      "id": "separation",
+      "dir": "slides/04-separation",
+      "section": "The brief"
+    },
+    {
+      "id": "length",
+      "dir": "slides/05-length",
+      "section": "The brief"
+    },
+    {
+      "id": "workflow",
+      "dir": "slides/06-workflow",
+      "section": "The brief"
+    },
+    {
+      "id": "editorial",
+      "dir": "slides/07-editorial",
+      "section": "Build the argument"
+    },
+    {
+      "id": "audience",
+      "dir": "slides/08-audience",
+      "section": "Build the argument"
+    },
+    {
+      "id": "count",
+      "dir": "slides/09-count",
+      "section": "Build the argument"
+    },
+    {
+      "id": "traceability",
+      "dir": "slides/10-traceability",
+      "section": "Build the argument"
+    },
+    {
+      "id": "plan-file",
+      "dir": "slides/11-plan-file",
+      "section": "Build the argument"
+    },
+    {
+      "id": "planning-limits",
+      "dir": "slides/12-planning-limits",
+      "section": "Build the argument"
+    },
+    {
+      "id": "continuity",
+      "dir": "slides/13-continuity",
+      "section": "Keep the context"
+    },
+    {
+      "id": "locate",
+      "dir": "slides/14-locate",
+      "section": "Keep the context"
+    },
+    {
+      "id": "inspect",
+      "dir": "slides/15-inspect",
+      "section": "Keep the context"
+    },
+    {
+      "id": "identity",
+      "dir": "slides/16-identity",
+      "section": "Keep the context"
+    },
+    {
+      "id": "landing",
+      "dir": "slides/17-landing",
+      "section": "Keep the context"
+    },
+    {
+      "id": "continuity-limits",
+      "dir": "slides/18-continuity-limits",
+      "section": "Keep the context"
+    },
+    {
+      "id": "interactivity",
+      "dir": "slides/19-interactivity",
+      "section": "Change the explanation"
+    },
+    {
+      "id": "work",
+      "dir": "slides/20-work",
+      "section": "Change the explanation"
+    },
+    {
+      "id": "rank",
+      "dir": "slides/21-rank",
+      "section": "Change the explanation"
+    },
+    {
+      "id": "not-benchmark",
+      "dir": "slides/22-not-benchmark",
+      "section": "Change the explanation"
+    },
+    {
+      "id": "storage",
+      "dir": "slides/23-storage",
+      "section": "Change the explanation"
+    },
+    {
+      "id": "state-export",
+      "dir": "slides/24-state-export",
+      "section": "Change the explanation"
+    },
+    {
+      "id": "direction",
+      "dir": "slides/25-direction",
+      "section": "Direct the attention"
+    },
+    {
+      "id": "camera",
+      "dir": "slides/26-camera",
+      "section": "Direct the attention"
+    },
+    {
+      "id": "layers",
+      "dir": "slides/27-layers",
+      "section": "Direct the attention"
+    },
+    {
+      "id": "annotations",
+      "dir": "slides/28-annotations",
+      "section": "Direct the attention"
+    },
+    {
+      "id": "replay",
+      "dir": "slides/29-replay",
+      "section": "Direct the attention"
+    },
+    {
+      "id": "resources",
+      "dir": "slides/30-resources",
+      "section": "Direct the attention"
+    },
+    {
+      "id": "engineering",
+      "dir": "slides/31-engineering",
+      "section": "Keep the promise"
+    },
+    {
+      "id": "offline",
+      "dir": "slides/32-offline",
+      "section": "Keep the promise"
+    },
+    {
+      "id": "media",
+      "dir": "slides/33-media",
+      "section": "Keep the promise"
+    },
+    {
+      "id": "commands",
+      "dir": "slides/34-commands",
+      "section": "Keep the promise"
+    },
+    {
+      "id": "gates",
+      "dir": "slides/35-gates",
+      "section": "Keep the promise"
+    },
+    {
+      "id": "next",
+      "dir": "slides/36-next",
+      "section": "Keep the promise"
+    }
+  ]
+}

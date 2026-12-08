@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "01-editorial-continuity.html",
+  "handoffs": {
+    "01-editorial-continuity.html": {
+      "status": "in_progress",
+      "queued": false,
+      "sentAt": "2026-12-08T22:06:34.252Z",
+      "startedAt": "2026-12-08T22:06:39.322Z",
+      "implementedAt": null,
+      "feature": "odd/tasks/wow-capabilities.md",
+      "note": "Base editorial para la presentación de36slides; las propuestas02/03 orientan los capítulos de exploración y cámara. Se implementa con las APIs reales, no copiando el HTML del prototipo."
+    }
+  }
+}

@@ -40,6 +40,19 @@ importers:
         specifier: ^0.187.0
         version: 0.187.0
 
+  examples/feature-tour:
+    dependencies:
+      slidebreeze:
+        specifier: workspace:*
+        version: link:../../packages/slidebreeze
+    devDependencies:
+      '@playwright/test':
+        specifier: ^1.65.2
+        version: 1.65.2
+      '@types/node':
+        specifier: ^22.20.7
+        version: 22.20.7
+
   examples/radar:
     dependencies:
       slidebreeze:

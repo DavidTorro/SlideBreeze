@@ -1,0 +1,19 @@
+kind: "chapter"
+heading: |-
+  Keep the object.
+  Change the view.
+lead: "02 / Visual continuity"
+notes: "Introduce the artifact as one recognizable entity. The following two slides move this same keyed card from a map to a detailed view."
+actor: "Offline HTML"
+actorSub: "Follow the same artifact into its structure."
+items:
+  - "Position changes"
+  - "Identity remains"
+  - "Context survives"
+number: 13
+total: 36
+chapter: "Keep the context"
+kicker: "03 / Keep the context"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Shared entities"
+tone: "night"

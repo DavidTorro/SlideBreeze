@@ -1,0 +1,25 @@
+kind: "split"
+heading: |-
+  Move the anchor.
+  Keep the words readable.
+lead: "Annotations follow projected positions without inheriting the camera scale."
+notes: "The point belongs to stage coordinates while the annotation is outside the camera target. Projection moves its anchor but does not scale its typography."
+leftTitle: "Stage coordinates"
+rightTitle: "Screen-readable annotation"
+left:
+  - "Choose a meaningful anchor point."
+  - "Project it through the current camera."
+  - "Keep annotation text outside the camera target."
+code: |-
+  annotations: [{
+    target: "[data-note]",
+    at: { x: 300, y: 310 },
+    cue: "[data-cue=zoom]"
+  }]
+number: 28
+total: 36
+chapter: "Direct the attention"
+kicker: "05 / Direct the attention"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Directed scenes"
+tone: "paper"

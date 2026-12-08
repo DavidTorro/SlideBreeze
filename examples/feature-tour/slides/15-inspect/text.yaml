@@ -1,0 +1,18 @@
+kind: "shared"
+heading: "Then, inspect the inside."
+lead: "The recognizable container grows; its contents explain what is embedded."
+notes: "The artifact is a self-contained HTML file, not just a screenshot. The four labels describe bundled concerns. PDF is a separate export and is not embedded in this container."
+actor: "Offline HTML"
+actorSub: "One file. No runtime network requests."
+actorDetails:
+  - "Slide DOM"
+  - "Runtime + CSS"
+  - "Subset fonts"
+  - "Embedded images"
+number: 15
+total: 36
+chapter: "Keep the context"
+kicker: "03 / Keep the context"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Shared entities · Specification"
+tone: "night"

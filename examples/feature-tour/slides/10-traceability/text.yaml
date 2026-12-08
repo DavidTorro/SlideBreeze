@@ -1,0 +1,19 @@
+kind: "process"
+heading: |-
+  A plan is a chain
+  of responsibility.
+lead: "Every chapter has a job. Every slide has an intent."
+notes: "The chain records authorial reasoning. A source reference is a citation for a human; the command does not download the source or decide whether a claim is true."
+labels:
+  - "Source"
+  - "Chapter"
+  - "Slide intent"
+  - "Composition"
+description: "Declared sources inform chapter goals, individual slide intents and the composition chosen to convey them."
+number: 10
+total: 36
+chapter: "Build the argument"
+kicker: "02 / Build the argument"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Editorial planning"
+tone: "night"

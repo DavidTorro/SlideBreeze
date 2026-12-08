@@ -1,0 +1,17 @@
+kind: "chapter"
+heading: |-
+  Build an argument,
+  not a slide count.
+lead: "01 / Editorial structure"
+notes: "Open the editorial chapter. The next five slides explain audience, count, traceability, a real file and the limits of automation."
+items:
+  - "Audience before composition"
+  - "Intent before decoration"
+  - "Sources before assertions"
+number: 7
+total: 36
+chapter: "Build the argument"
+kicker: "02 / Build the argument"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Editorial planning"
+tone: "night"

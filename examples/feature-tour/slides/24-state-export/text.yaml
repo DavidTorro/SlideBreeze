@@ -1,0 +1,18 @@
+kind: "summary"
+heading: |-
+  A snapshot is a state,
+  not a replay.
+lead: "Copies retain the explanation without its input listeners."
+notes: "CLI PDF opens a fresh page and uses authored defaults. Browser print reflects that page’s current state. Neither silently restores a prior session, and cloned controls do not recompute the model."
+items:
+  - "Native controls keep names, values and keyboard behavior."
+  - "Rejected updates preserve values, output and revision."
+  - "Browser print copies the current page state."
+  - "CLI PDF starts from authored defaults."
+number: 24
+total: 36
+chapter: "Change the explanation"
+kicker: "04 / Change the explanation"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Parameter-driven views"
+tone: "night"

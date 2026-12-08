@@ -1,0 +1,17 @@
+kind: "chapter"
+heading: |-
+  Change one input.
+  Explain the consequence.
+lead: "03 / Parameter-driven explanations"
+notes: "Introduce interactive views as pure derived explanations. No timer, persistence or network is required. The next examples are labelled arithmetic, not measured performance."
+items:
+  - "A named native control"
+  - "A deterministic computation"
+  - "A visible consequence"
+number: 19
+total: 36
+chapter: "Change the explanation"
+kicker: "04 / Change the explanation"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Parameter-driven views"
+tone: "night"
