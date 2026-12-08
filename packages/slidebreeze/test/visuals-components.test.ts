@@ -363,6 +363,72 @@ describe("visual components in a slide", () => {
     expect(JSON.stringify(data)).toBe(before);
   });
 
+  it("rejects missing required YAML words before any visual is rendered", () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const chart = {
+      width: 500,
+      height: 300,
+      label: "Counts",
+      headers: ["Name", "Value"],
+      data: [{ label: "One", value: 1 }, { value: 2 }],
+    };
+    const bars = deckWith(
+      { chart },
+      defineSlide(({ text }) => jsx("section", { children: jsx(BarChart, { ...text.chart }) })),
+    );
+    expect(bars.querySelector("[data-bar]")).toBeNull();
+    expect(bars.querySelector("[data-slidebreeze-error]")?.textContent).toBe(
+      "Missing text `chart.data.1.label` in slides/s/text.yaml. Add it to the YAML or remove it from slide.tsx.",
+    );
+    const graph = {
+      width: 500,
+      height: 300,
+      label: "Route",
+      nodes: [{ id: "a", box: { x: 0, y: 0, w: 100, h: 60 } }],
+    };
+    const nodes = deckWith(
+      { graph },
+      defineSlide(({ text }) => jsx("section", { children: jsx(Diagram, { ...text.graph }) })),
+    );
+    expect(nodes.querySelector("[data-node]")).toBeNull();
+    expect(nodes.querySelector("[data-slidebreeze-error]")?.textContent).toBe(
+      "Missing text `graph.nodes.0.content` in slides/s/text.yaml. Add it to the YAML or remove it from slide.tsx.",
+    );
+  });
+
+  it("rejects unknown chart orientations instead of silently drawing horizontal bars", () => {
+    expect(() =>
+      BarChart({
+        width: 500,
+        height: 300,
+        label: "Counts",
+        headers: ["Name", "Value"],
+        data: [{ label: "One", value: 1 }],
+        orientation: "verticle" as never,
+      }),
+    ).toThrow(/orientation/);
+  });
+
+  it("keeps a valid YAML orientation vertical while rejecting unknown values", () => {
+    const chart = {
+      width: 500,
+      height: 300,
+      label: "Counts",
+      headers: ["Name", "Value"],
+      data: [
+        { label: "One", value: 1 },
+        { label: "Two", value: 2 },
+      ],
+      orientation: "vertical",
+    };
+    const container = deckWith(
+      { chart },
+      defineSlide(({ text }) => jsx("section", { children: jsx(BarChart, { ...text.chart }) })),
+    );
+    expect(container.querySelector("[data-slidebreeze-error]")).toBeNull();
+    expect(container.querySelector('[data-bar="1"]')?.getAttribute("height")).toBe("216");
+  });
+
   it("take every word from text.yaml through defineSlide", () => {
     const slide = defineSlide(({ text }) =>
       jsx("section", {

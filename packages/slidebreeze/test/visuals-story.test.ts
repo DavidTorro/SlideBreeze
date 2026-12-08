@@ -25,6 +25,12 @@ it("preserves tuple length so authors can destructure animations without undefin
   expect(result).toHaveLength(2);
 });
 
+it("rejects unknown sequence options instead of ignoring author typos", () => {
+  expect(() => sequence([{ from: { opacity: 0 } }], { every: 100, stat: 500 } as never)).toThrow(
+    /unknown option `stat`/,
+  );
+});
+
 describe("zoomFrom", () => {
   it("reproduces Radar's zoom: half size, over the old frame, pivoting on the stage centre", () => {
     expect(zoomFrom(FRAME, TARGET, { duration: 900, easing: EASE })).toEqual({

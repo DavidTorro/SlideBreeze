@@ -100,7 +100,14 @@ export function Diagram(input: DiagramProps): VNode {
     drawEdges,
     edgeStagger,
   } = props;
-  const nodes = rawNodes.map((node) => ({ ...node, id: String(node.id) }));
+  const nodes = rawNodes.map((node, index) => {
+    // Required words must go through the YAML proxy; optional keys are copied below.
+    const content = node.content;
+    if (content === undefined) {
+      throw new VisualError(`Diagram: nodes[${index}].content is required.`);
+    }
+    return { ...node, id: String(node.id), content };
+  });
   const edges = rawEdges.map((edge) => ({ ...edge, from: String(edge.from), to: String(edge.to) }));
   checkLabel(label, "Diagram");
   checkPositive(width, "width");
@@ -217,7 +224,12 @@ export function BarChart(input: BarChartProps): VNode {
     orientation = "vertical",
     gap = 0.3,
   } = props;
-  const data = rawData.map((datum) => ({ ...datum }));
+  const data = rawData.map((datum, index) => {
+    // Reading the required label preserves MissingTextError for incomplete YAML.
+    const label = datum.label;
+    checkLabel(label, `BarChart data[${index}].label`);
+    return { ...datum, label };
+  });
   const { fontSize = 24, format = String, grow = false, stagger } = props;
   checkLabel(label, "BarChart");
   if (headers.length !== 2 || headers.some((h) => String(h).trim() === "")) {
@@ -238,7 +250,13 @@ export function BarChart(input: BarChartProps): VNode {
   if (max < largest) {
     throw new VisualError(`BarChart: \`max\` (${max}) is below the largest value (${largest}).`);
   }
-  const vertical = orientation === "vertical";
+  const direction = String(orientation);
+  if (direction !== "vertical" && direction !== "horizontal") {
+    throw new VisualError(
+      `BarChart: orientation must be vertical or horizontal, got ${direction}.`,
+    );
+  }
+  const vertical = direction === "vertical";
   const labelSize = checkNumber(
     props.labelSize ?? (vertical ? 2 * fontSize : 0.3 * width),
     "labelSize",

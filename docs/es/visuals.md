@@ -125,6 +125,11 @@ const [layer, locator] = sequence([zoom.animate, { from: { opacity: 0 }, duratio
 });
 ```
 
+Si faltan palabras obligatorias en YAML (etiquetas de barras o contenido de nodos), se conserva
+`MissingTextError` con la ruta exacta: no se convierten en texto vacío. `orientation` solo acepta
+`vertical` u `horizontal`, también desde YAML; `sequence` rechaza nombres de opciones distintos
+de `start`, `every` y `after`, para que una errata no cambie la narrativa en silencio.
+
 ## Lista de comprobación
 
 - [ ] Cada etiqueta, cabecera y descripción viene de `text.yaml`.

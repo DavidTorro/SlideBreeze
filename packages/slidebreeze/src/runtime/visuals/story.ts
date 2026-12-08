@@ -25,6 +25,11 @@ export function sequence<const T extends readonly CustomAnimation[]>(
   animations: T,
   options: SequenceOptions,
 ): { readonly [K in keyof T]: CustomAnimation } {
+  for (const key of Object.keys(options)) {
+    if (!["start", "every", "after"].includes(key)) {
+      throw new VisualError(`sequence: unknown option \`${key}\`.`);
+    }
+  }
   const { start = 0, every, after } = options;
   if ((every === undefined) === (after === undefined)) {
     throw new VisualError("sequence needs exactly one of `every` or `after`.");

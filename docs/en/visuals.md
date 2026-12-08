@@ -121,6 +121,11 @@ const [layer, locator] = sequence([zoom.animate, { from: { opacity: 0 }, duratio
 });
 ```
 
+Missing required YAML words (bar labels and diagram node content) keep the normal `MissingTextError`
+with their exact YAML path: they never become blank labels. `orientation` accepts only `vertical`
+or `horizontal`, including YAML values; `sequence` rejects option names other than `start`, `every`
+and `after`, so misspelled options do not silently change the story.
+
 ## Checklist
 
 - [ ] Every label, header and description comes from `text.yaml`.
