@@ -20,11 +20,11 @@ Ademas quiero features que sean WOW».
 ## Tasks
 
 - T1 — S1-S3,S8: editorial outline schema/check/CLI, tests, bilingual guide and template instructions; writerA partial/quota, parent completed; CLI19 + creator41 and differential6 pass; commit `9a6489e`.
-- T2 — S2,S4,S8: opt-in continuity module, tests and bilingual API guide; writerB partial/quota, parent completed source/docs;29focused tests pass, browser proofT5 pending; commit `7426763`.
-- T3 — S2,S5,S8: opt-in interactive explanation module, tests and bilingual API guide; writerC quota/no source, parent inline;21focused tests pass including reentrancy, browser proofT5 pending; commit `d2c3f95`.
-- T4 — S2,S6,S8: direction/camera helpers plus reproduced lazy-scene resource fix, tests and bilingual guide; writerD completed;89focused +19Labbrowser tests pass, directed-stage browser proofT5 pending; commit `93a45ce`.
+- T2 — S2,S4,S8: opt-in continuity module, tests and bilingual API guide; writerB partial/quota, parent completed source/docs;29focused tests and real3-scale/back/interruption browser proofT5 pass; commit `7426763`.
+- T3 — S2,S5,S8: opt-in interactive explanation module, tests and bilingual API guide; writerC quota/no source, parent inline;22focused tests including reentrancy/native interval, browser keys/reset/current-print/default-PDF proofT5 pass; commits `d2c3f95`, `0859485`.
+- T4 — S2,S6,S8: direction/camera helpers plus reproduced lazy-scene resource fix, tests and bilingual guide; writerD completed;89focused +19Labbrowser tests pass, directed-stage camera/layer/annotation/idle/copy browser proofT5 pass; commit `93a45ce`.
 - T5 — S2-S8: parent public exports/shared integration, design directions and36-slide feature-tour, docs/spec/scripts/changeset and browser acceptance; inline after disjoint module writers; implemented,10browser tests/54rendered states/PDF36 and visualreview pass; commit `3717c88`.
-- T6 — S1-S8: full functional preservation, independent verification, bounded native candidate assessments/reviews and honest closure/handoff; parent; pending; commit pending.
+- T6 — S1-S8: full functional preservation, independent verification, bounded native candidate assessments/reviews and honest closure/handoff; parent; functional proof complete (jobs31/32, `7f2c984` evidence); independent/native/manual proof blocked per L23-L24, not complete.
 
 ## Log
 
