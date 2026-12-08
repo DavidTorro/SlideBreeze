@@ -1,6 +1,7 @@
 /** Optional authoring primitives. Nothing imports this entry in the default player. */
 
 export * from "./components.ts";
+export * from "./continuity.ts";
 export {
   type Cues,
   cameraMatrix,

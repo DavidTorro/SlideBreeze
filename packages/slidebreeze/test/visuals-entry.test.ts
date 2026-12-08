@@ -9,7 +9,7 @@ it("exposes optional visuals without a browser or import-time scene registration
     [
       "--input-type=module",
       "-e",
-      'const v = await import("slidebreeze/visuals"); console.log(["Diagram", "BarChart", "Matrix", "sequence", "zoomFrom", "sceneElement", "createScene", "direct", "directedStage"].every(name => typeof v[name] === "function")); console.log(typeof globalThis.document);',
+      'const v = await import("slidebreeze/visuals"); console.log(["Diagram", "BarChart", "Matrix", "sequence", "zoomFrom", "sceneElement", "createScene", "direct", "directedStage", "createContinuity", "continuityElement"].every(name => typeof v[name] === "function")); console.log(typeof globalThis.document);',
     ],
     { cwd: fileURLToPath(new URL("..", import.meta.url)), encoding: "utf8", timeout: 10_000 },
   );

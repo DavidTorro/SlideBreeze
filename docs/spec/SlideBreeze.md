@@ -347,6 +347,19 @@ en pausa. La pestaña en segundo plano pausa sin recrearlo; un fallo real mantie
 permanente. El primer dibujo visible sigue siendo previo a la pintura. Se evitan escrituras de
 estilo idénticas que realimentarían el observer. Guías: `docs/en/direction.md`, `docs/es/direction.md`.
 
+### 8.6 Continuidad visual opcional
+
+`continuityElement`/`createContinuity` conectan entidades con la misma clave `data-continuity`
+única por slide. En navegación adyacente, dos instantáneas inertes viajan entre sus cajas lógicas,
+con transform/opacity; avance y retroceso mantienen la relación. Saltos lejanos, movimiento
+reducido, elementos ocultos por pasos o animados por el runtime aterrizan sin vuelo conflictivo.
+La geometría se refresca tras cambios de contenido/estilo y carga de fuentes. Interrupción,
+impresión, vista general y desconexión cancelan las animaciones y liberan la capa. No se modifica
+el navegador ni se exige View Transitions. Opciones/claves inválidas fallan claramente; un fallo
+parcial de Web Animations limpia lo ya creado. Es continuidad de contenido autosuficiente, no
+morph arbitrario de mallas ni captura perfecta de cualquier selector CSS/SVG externo. Guías:
+`docs/en/continuity.md`, `docs/es/continuity.md`.
+
 ## 9. Lienzo y escalado
 
 - Cada diapositiva se diseña **para un lienzo fijo de 1920×1080 píxeles**.
