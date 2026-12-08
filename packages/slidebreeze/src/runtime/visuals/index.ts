@@ -38,5 +38,6 @@ export {
   scaleBox,
   VisualError,
 } from "./geometry.ts";
+export * from "./interactive.ts";
 export * from "./scene.ts";
 export * from "./story.ts";

@@ -360,6 +360,22 @@ parcial de Web Animations limpia lo ya creado. Es continuidad de contenido autos
 morph arbitrario de mallas ni captura perfecta de cualquier selector CSS/SVG externo. Guías:
 `docs/en/continuity.md`, `docs/es/continuity.md`.
 
+### 8.7 Explicaciones interactivas opcionales
+
+`Interactive` crea un fieldset DOM nativo aceptado como hijo JSX, con parámetros numéricos,
+etiquetas visibles, valores formateados y explicación derivada por `compute`/`view` puros. Valida
+rango, paso y nombres antes de calcular; prepara la vista antes de confirmar el estado. Un fallo
+conserva el último valor/salida/revisión y se rechazan actualizaciones reentrantes. Los mismos
+valores no recalculan. El teclado sigue siendo nativo sin activar el atajo de slides al pulsar
+Espacio en un botón. No hay reloj, red, almacenamiento ni registro global.
+
+`updateInteractive`, `resetInteractive`, `interactiveState` y `disposeInteractive` ofrecen control
+explícito. Las copias conservan atributos y explicación actuales pero no listeners/controlador:
+no reinician ni recalculan. CLI PDF exporta los valores iniciales de una página nueva; impresión
+del navegador copia los valores de esa página, sin recuperar sesiones anteriores. La topología
+de pasos/animaciones pertenece al contenedor estable, no a una vista de datos regenerada. Guías:
+`docs/en/interactive.md`, `docs/es/interactive.md`.
+
 ## 9. Lienzo y escalado
 
 - Cada diapositiva se diseña **para un lienzo fijo de 1920×1080 píxeles**.
