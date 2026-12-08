@@ -60,6 +60,9 @@ pnpm slidebreeze pdf            # PDF export
 - **Agents check their own work.** `check` renders every slide, takes screenshots and reports
   overflowing text, low contrast and broken images.
 - **PDF export.** Vector PDF, optionally one page per step or with speaker notes.
+- **Reusable visuals, opt-in.** `slidebreeze/visuals` supplies accessible diagrams, charts, matrices,
+  coordinated sequences, contextual zoom and a renderer-independent scene lifecycle; unused decks
+  keep their original runtime size. See the [API guide](docs/en/visuals.md).
 
 ## See the product
 

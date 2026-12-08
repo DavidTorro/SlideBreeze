@@ -1,0 +1,23 @@
+title: Optional visuals, one normal slide
+notes: Diagram, chart and matrix all use the public optional API.
+diagram:
+  label: A two-node route
+  description: Alpha flows into Beta.
+  nodes:
+    - Alpha
+    - Beta
+chart:
+  label: Two values
+  headers:
+    - Series
+    - Value
+  data:
+    - label: Alpha
+      value: 1
+    - label: Beta
+      value: 2
+matrix:
+  label: A small matrix
+  values:
+    - [1, 2]
+    - [3, 4]

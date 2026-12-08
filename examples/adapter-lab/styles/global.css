@@ -53,9 +53,10 @@ lab-scene > canvas {
   @apply block;
 }
 
-/* While the scene draws, its still steps aside; without WebGL the still stays. */
+/* Keep the fallback laid out for step animations. Opacity also covers descendants whose
+ * inline step visibility is visible; visibility hides the fallback itself and its focus. */
 lab-scene[data-scene-state="ready"] > [data-scene-fallback] {
-  @apply hidden;
+  @apply pointer-events-none invisible absolute inset-0 opacity-0;
 }
 
 /* Controls only make sense on a live scene. */
@@ -63,28 +64,16 @@ lab-scene:not([data-scene-state="ready"]) [data-scene-controls] {
   @apply hidden;
 }
 
-[data-scene-command="rotate"] [data-when="rotating"],
-[data-scene-command="rotate"][data-rotating="true"] [data-when="paused"] {
+[data-scene-command="toggle"] [data-when="rotating"],
+lab-scene[data-scene-playing="true"] [data-scene-command="toggle"] [data-when="paused"] {
   @apply hidden;
 }
 
-[data-scene-command="rotate"][data-rotating="true"] [data-when="rotating"] {
+lab-scene[data-scene-playing="true"] [data-scene-command="toggle"] [data-when="rotating"] {
   @apply inline;
 }
 
-/*
- * Overview thumbnails and print/PDF pages are still copies of the slide: never a canvas there
- * (a copied canvas is blank), always the still, and no controls. These rules come after the ones
- * above with the same specificity, so they win.
- */
-:is([data-slidebreeze-thumbnail], [data-slidebreeze-page]) lab-scene > canvas,
-:is([data-slidebreeze-thumbnail], [data-slidebreeze-page]) lab-scene [data-scene-controls] {
-  display: none;
-}
-
-:is([data-slidebreeze-thumbnail], [data-slidebreeze-page]) lab-scene > [data-scene-fallback] {
-  display: block;
-}
+/* The public scene lifecycle marks copies as still and removes their drawing view. */
 
 /* Buttons over the scene: quiet, with a clear focus ring (spec §18). */
 .scene-button {

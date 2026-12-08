@@ -1,4 +1,5 @@
 import { defineSlide } from "slidebreeze";
+import { scaleBox, sequence, zoomFrom } from "slidebreeze/visuals";
 import { Folio } from "../../components/folio.tsx";
 import {
   GRAPH_HEIGHT,
@@ -21,6 +22,14 @@ const ZOOM = {
   x: STAGE_CENTER.x - SCALE * FOCUS_CENTER.x,
   y: STAGE_CENTER.y - SCALE * FOCUS_CENTER.y,
 };
+const zoom = zoomFrom(FRAME, scaleBox(FRAME, SCALE, ZOOM), {
+  duration: 900,
+  easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+});
+const [zoomAnimation, locatorAnimation] = sequence(
+  [zoom.animate, { from: { opacity: 0 }, duration: 400 }],
+  { after: -200 },
+);
 // A locator map in the stage's empty top-right corner: the whole graph at a fifth of its size.
 const MAP_SCALE = 0.2;
 const MAP_FRAME = {
@@ -51,20 +60,7 @@ export default defineSlide<Text>(({ text }) => (
       class="absolute top-[300px] left-[112px] overflow-hidden"
       style={{ width: `${GRAPH_WIDTH}px`, height: `${GRAPH_HEIGHT}px` }}
     >
-      <div
-        animate={{
-          from: {
-            scale: 1 / SCALE,
-            x: FOCUS_CENTER.x - STAGE_CENTER.x,
-            y: FOCUS_CENTER.y - STAGE_CENTER.y,
-          },
-          duration: 900,
-          easing: "cubic-bezier(0.65, 0, 0.35, 1)",
-        }}
-        data-zoom-layer=""
-        class="absolute inset-0"
-        style={{ transformOrigin: `${STAGE_CENTER.x}px ${STAGE_CENTER.y}px` }}
-      >
+      <div animate={zoomAnimation} data-zoom-layer="" class="absolute inset-0" style={zoom.style}>
         <WorkflowGraph
           nodes={text.nodes}
           only={FOCUS}
@@ -74,7 +70,7 @@ export default defineSlide<Text>(({ text }) => (
         />
       </div>
       <div
-        animate={{ from: { opacity: 0 }, duration: 400, delay: 700 }}
+        animate={locatorAnimation}
         data-locator=""
         aria-hidden="true"
         class="absolute top-0 right-0"

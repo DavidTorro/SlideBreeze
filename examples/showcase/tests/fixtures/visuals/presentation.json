@@ -1,0 +1,9 @@
+{
+  "id": "visuals",
+  "title": "Optional visuals integration",
+  "lang": "en",
+  "theme": {
+    "colors": { "bg": "#ffffff", "text": "#111827", "accent": "#234ed1", "surface": "#e9efff" }
+  },
+  "slides": [{ "id": "toolkit", "dir": "slides/01-toolkit" }]
+}

@@ -297,6 +297,34 @@ export default defineSlide<Text>(({ text }) => (
   `archivo:línea:columna`, el trozo de código y la pista; las demás siguen funcionando (§14.3).
 - `notes` son las notas del ponente: no se pintan en la slide.
 
+### 8.4 Primitivas visuales opcionales
+
+`slidebreeze/visuals` es un subpath opcional: solo se incrusta si el deck lo importa. No añade
+Three.js ni coste al runtime predeterminado; todo su código vive en `runtime/visuals/`.
+
+- `Diagram` combina nodos HTML medibles y conectores SVG; `BarChart` ofrece barras y una tabla
+  semántica alternativa; `Matrix` es una tabla con encabezados opcionales. Etiquetas, datos y
+  descripciones vienen del autor/YAML. No incrustan HTML sin escapar. Los datos no se mutan; se
+  rechazan geometría no finita, IDs duplicados, enlaces inexistentes y matrices irregulares antes
+  de construir contenido parcial. Las barras admiten ceros y valores no negativos.
+- `Box`, `Point`, `scaleBox`, `regionOf`, `centerOf`, `edgePath` y `place` ayudan a componer gráficos
+  con geometría verificable. `VisualError` comunica entradas inválidas.
+- `sequence` calcula retrasos para animaciones de una misma entrada o paso, con `every` (separación
+  entre inicios) o `after` (distancia al final anterior, negativa para solapar), nunca ambos.
+  Conserva las tuplas y no crea relojes ni navegación propios. `zoomFrom` une dos cajas de igual
+  proporción mediante una animación personalizada y su origen de transformación; el contenido
+  ampliado se distribuye a su tamaño final para preservar la impresión.
+- `sceneElement` y `createScene` ofrecen un ciclo de escena con renderer proporcionado por el deck:
+  primer dibujo síncrono, estados `loading`/`ready`/`fallback`/`still`, pausa al ocultarse, movimiento
+  reducido, controles expresos, desconexión y liberación de recursos. Las copias para vista general
+  y PDF se detectan antes de crear GPU/renderer. El autor aporta una alternativa estática y una
+  descripción semántica. `sceneCommand` conecta controles y `animationProgress`/`revealProgress`
+  exponen progreso semántico sin duplicar la lógica interna en cada presentación.
+
+La firma y ejemplos están en `docs/en/visuals.md`, `docs/es/visuals.md` y sus guías de escenas.
+Radar usa geometría, secuencias y zoom públicos; Adapter Lab conserva su geometría Three.js local
+pero delega el ciclo de vida al framework. No hay un formato nuevo de slide ni cambios a `animate`.
+
 ## 9. Lienzo y escalado
 
 - Cada diapositiva se diseña **para un lienzo fijo de 1920×1080 píxeles**.
@@ -465,6 +493,11 @@ export default defineSlide<Text>(({ text }) => (
 - Solo se animan propiedades baratas (`transform`, `opacity`, `filter`), salvo la excepción de `draw`.
 - Las animaciones usan la Web Animations API; un navegador sin ella muestra el estado final.
 
+Las secuencias y el zoom de §8.4 generan valores normales de `CustomAnimation`: siguen el paso y
+la navegación existentes, incluido el estado final al retroceder, saltar o imprimir. Las escenas
+optativas no ejecutan fotogramas de slides ocultas ni pestañas en segundo plano y ofrecen pausa
+visible cuando el autor permite movimiento persistente.
+
 ## 12. Estilos
 
 - **Tema** en `presentation.json` (`theme.colors`, `theme.fonts`): se convierte en variables CSS y en clases de Tailwind. Cambiarlo en un sitio cambia todas las slides, también con `dev` abierto.
@@ -614,6 +647,11 @@ Reglas:
   - `count-number` (error): un valor de `count` que no se lee como número con el `lang` (§11.2).
   - `img-alt` (error): un `<img>` sin atributo `alt`; `alt=""` identifica una imagen decorativa.
   - `tabindex` (aviso): un `tabindex` literal mayor que 0, que desordena el recorrido del teclado.
+  - `graphic-alt` (aviso): un SVG/canvas o elemento explícitamente `role="img"` sin alternativa
+    textual demostrable estáticamente, o con nombre obviamente vacío. Respeta decoración/ocultación,
+    título/descripción SVG, contenido alternativo canvas y figuras nombradas; ante atributos
+    dinámicos o spreads desconocidos no adivina. No certifica el significado del texto ni IDs
+    externos y no considera gráfico a cualquier componente personalizado.
   - `css-scope`, `css-theme`, `css-syntax` (error): `html`, `body`, `:root`, `@theme` o CSS mal
     escrito en `style.css` o `styles/global.css` (§12), con los mensajes de `dev`.
   - `vw-vh` (error): unidades de la ventana (`vw`, `vh`, `dvh`, `svw`…) o clases que las usan

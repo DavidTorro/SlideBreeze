@@ -62,6 +62,9 @@ pnpm slidebreeze pdf            # exportación a PDF
 - **La IA comprueba su propio trabajo.** `check` pinta cada slide, hace capturas y avisa de textos
   que se salen, poco contraste e imágenes rotas.
 - **Exportación a PDF.** PDF vectorial, con opción de una página por paso o con notas del ponente.
+- **Visuales reutilizables y opcionales.** `slidebreeze/visuals` aporta diagramas, gráficos y matrices
+  accesibles, secuencias coordinadas, zoom contextual y un ciclo de escenas independiente del
+  renderer. Los decks que no lo importan conservan el peso del runtime. Consulta la [API](docs/es/visuals.md).
 
 ## Ver el producto
 

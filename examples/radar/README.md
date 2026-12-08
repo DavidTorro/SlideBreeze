@@ -4,7 +4,7 @@ A complete nine-slide SlideBreeze example about a small local-AI news workflow: 
 every morning, keep only what changed, let a local model draft one short email. It shows the
 editorial quality bar for SlideBreeze decks (cream, near-black and magenta, strong sans type,
 quiet folios) and a reusable recipe for **workflow diagrams with staged paths, highlights and a
-contextual zoom**, built only from the public slide API.
+contextual zoom**, built from the public slide API and optional `slidebreeze/visuals` helpers.
 
 ## Quick path
 
@@ -45,16 +45,17 @@ Every word, label, alt text and speaker note lives in `slides/*/text.yaml`.
 ## Recipe: a workflow diagram with highlight and zoom
 
 - **Graph** (`components/workflow.tsx`): positions in code, words from YAML (`nodes`, in the
-  order of `NODES`). Edges in one SVG, nodes as HTML boxes that `check` can measure.
+  order of `NODES`). Public `Box`, `scaleBox`, `regionOf`, `edgePath` and `place` own the geometry.
+  The example keeps its graph content; edges are SVG and nodes are measurable HTML.
 - **Shared styles** (`styles/global.css`): Tailwind only scans slide folders, so the components
   use plain classes (`wf-*`, `folio`).
 - **Staged path** (`03-workflow`): a second SVG of accent paths with `step={1} animate="draw"`.
 - **Highlight** (`04-focus`): `step={1}` reveals four veil bands _around_ the frame, and the
   frame. Nothing is drawn twice.
 - **Zoom** (`04-zoom`): its own slide with `"transition": "none"`. The zoomed copy is laid out at
-  `scale={2}` (sizes, fonts and strokes through `--wf-scale`), and a custom `animate` with
-  `from: { scale: 0.5, x, y }` starts it exactly over the previous frame. Only `transform`
-  animates; with reduced motion the runtime turns it into a short fade.
+  `scale={2}` (sizes, fonts and strokes through `--wf-scale`). Public `zoomFrom` computes the
+  custom entrance and transform origin; `sequence` coordinates the locator to start 200 ms
+  before the zoom ends. Only `transform` animates; reduced motion uses the runtime's short fade.
 
 Two traps this example found, worth repeating in any deck:
 

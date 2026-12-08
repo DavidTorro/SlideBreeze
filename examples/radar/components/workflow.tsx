@@ -4,6 +4,16 @@
  */
 
 import type { RichText } from "slidebreeze";
+import {
+  type Box,
+  regionOf as boundingRegion,
+  edgePath as connectBoxes,
+  type Point,
+  place,
+  scaleBox,
+} from "slidebreeze/visuals";
+
+export { type Box, type Point, place, scaleBox } from "slidebreeze/visuals";
 
 export const GRAPH_WIDTH = 1696;
 export const GRAPH_HEIGHT = 640;
@@ -12,13 +22,6 @@ const NODE_HEIGHT = 150;
 const COLUMNS = [0, 292, 584, 876, 1168, 1460];
 
 export type NodeId = "schedule" | "sourceA" | "sourceB" | "merge" | "changes" | "model" | "email";
-
-export interface Box {
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  readonly h: number;
-}
 
 const box = (column: number, y: number): Box => ({
   x: COLUMNS[column] ?? 0,
@@ -50,49 +53,19 @@ export const EDGES: readonly [NodeId, NodeId][] = [
 
 const boxOf = (id: NodeId): Box => NODES.find((node) => node.id === id)?.box ?? box(0, 0);
 
-/** A point or offset in the graph frame. */
-export interface Point {
-  readonly x: number;
-  readonly y: number;
-}
 const ORIGIN: Point = { x: 0, y: 0 };
-
-/** A box of the graph frame, scaled and moved: how the zoomed copy is laid out without transforms. */
-export const scaleBox = (b: Box, scale: number, offset: Point): Box => ({
-  x: b.x * scale + offset.x,
-  y: b.y * scale + offset.y,
-  w: b.w * scale,
-  h: b.h * scale,
-});
 
 /** A connector from the right edge of one node to the left edge of the next. */
 export function edgePath(from: NodeId, to: NodeId, scale = 1, offset: Point = ORIGIN): string {
   const a = scaleBox(boxOf(from), scale, offset);
   const b = scaleBox(boxOf(to), scale, offset);
-  const x1 = a.x + a.w;
-  const y1 = a.y + a.h / 2;
-  const x2 = b.x;
-  const y2 = b.y + b.h / 2;
-  const mid = (x1 + x2) / 2;
-  return `M${x1} ${y1} C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`;
+  return connectBoxes(a, b);
 }
 
 /** The bounding box of several nodes, with a margin. */
 export function regionOf(ids: readonly NodeId[], margin: number): Box {
-  const boxes = ids.map(boxOf);
-  const x = Math.min(...boxes.map((b) => b.x)) - margin;
-  const y = Math.min(...boxes.map((b) => b.y)) - margin;
-  const right = Math.max(...boxes.map((b) => b.x + b.w)) + margin;
-  const bottom = Math.max(...boxes.map((b) => b.y + b.h)) + margin;
-  return { x, y, w: right - x, h: bottom - y };
+  return boundingRegion(ids.map(boxOf), margin);
 }
-
-export const place = ({ x, y, w, h }: Box) => ({
-  left: `${x}px`,
-  top: `${y}px`,
-  width: `${w}px`,
-  height: `${h}px`,
-});
 
 export interface NodeText {
   readonly label: RichText | string;

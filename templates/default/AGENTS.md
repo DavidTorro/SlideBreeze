@@ -226,8 +226,9 @@ After each change, until both are clean:
 Finish with `pnpm slidebreeze build` and say where `output/<id>.html` is: it opens with a double
 click. Keys: → and ← move, F full screen, H overview.
 
-In a framework clone, `docs/en/visual-storytelling.md` and `examples/radar/` show diagram/zoom
-recipes; `examples/adapter-lab/` shows optional 3D with static PDF fallbacks, not built-in components.
+Optional `slidebreeze/visuals`: Diagram, BarChart, Matrix, sequence, zoomFrom and sceneElement.
+See framework docs/en/{visuals,scenes,graphics-validation}.md and Radar/Lab recipes; graphics need
+text alternatives (`graphic-alt` warning), and scenes need static PDF/overview fallbacks.
 
 ## How to work
 

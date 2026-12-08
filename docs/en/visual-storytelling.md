@@ -14,8 +14,10 @@ From a repository clone after `pnpm install`:
 | [Adapter Lab](../../examples/adapter-lab/README.md) | `pnpm --filter adapter-lab dev` | Real 3D, semantic fallback, matrix arithmetic, code and data explanation |
 | [Showcase](../../examples/showcase/)                | `pnpm --filter showcase dev`    | Small, stable reference for the framework's built-in animation API       |
 
-Radar and Adapter Lab are complete examples, not components installed into every new project.
-Their `README.md` files explain the reusable techniques and the exact implementation files.
+Radar and Adapter Lab remain complete content examples. Their reusable mechanisms now come from
+[`slidebreeze/visuals`](visuals.md): geometry, Diagram/BarChart/Matrix, sequence and zoom helpers,
+and a [generic scene lifecycle](scenes.md). The optional API has no cost in decks that do not
+import it; Three.js and the model-specific drawings stay local to Adapter Lab.
 
 ## Give the agent a product brief
 
@@ -59,8 +61,8 @@ Persistent rotation is opt-in and has a visible pause button.
 
 Canvas pixels do not survive `cloneNode`. Keep a meaningful static SVG in the DOM for missing
 WebGL, overview thumbnails and print/PDF pages; it must reflect the current step. Copies must not
-allocate new WebGL contexts. These example-local recipes depend on internal copy markers and
-animation state, not a stable public scene API: keep their integration tests when adapting them.
+allocate new WebGL contexts. Use the public scene helper instead of duplicating copy markers or animation observers.
+It encapsulates that runtime integration; keep the example's browser/PDF tests when adapting it.
 
 Use a normal HTML description and semantic data table where appropriate. No information should
 be available only through color, hover, motion or WebGL.

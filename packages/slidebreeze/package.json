@@ -15,6 +15,7 @@
     "./vite": "./src/build/vite-plugin.ts",
     "./internal": "./src/runtime/internal.ts",
     "./icons": "./src/runtime/icons.ts",
+    "./visuals": "./src/runtime/visuals/index.ts",
     "./schema/presentation.schema.json": "./schema/presentation.schema.json"
   },
   "files": [

@@ -14,8 +14,10 @@ Desde un clon del repositorio, después de `pnpm install`:
 | [Adapter Lab](../../examples/adapter-lab/README.md) | `pnpm --filter adapter-lab dev` | 3D real, alternativa semántica, matrices, código y explicación de datos  |
 | [Showcase](../../examples/showcase/)                | `pnpm --filter showcase dev`    | Referencia pequeña y estable de las animaciones integradas del framework |
 
-Radar y Adapter Lab son ejemplos completos, no componentes instalados en cada proyecto nuevo.
-Sus `README.md` explican las técnicas reutilizables y los archivos que las implementan.
+Radar y Adapter Lab siguen siendo ejemplos completos de contenido. Sus mecanismos reutilizables
+ahora vienen de [`slidebreeze/visuals`](visuals.md): geometría, Diagram/BarChart/Matrix, secuencias,
+zoom y un [ciclo de escenas genérico](scenes.md). La API opcional no cuesta nada en decks que no
+la importan; Three.js y los dibujos del modelo permanecen dentro de Adapter Lab.
 
 ## Dar al agente un encargo de producto
 
@@ -60,9 +62,8 @@ un botón visible para pausarla.
 
 Los píxeles de canvas no sobreviven a `cloneNode`. Mantén un SVG estático significativo en el DOM
 para cuando falte WebGL, las miniaturas y las páginas de impresión/PDF; debe reflejar el paso
-actual. Las copias no deben abrir contextos WebGL nuevos. Estas técnicas locales dependen de
-marcas internas de copia y del estado de animación, no de una API pública de escenas estable:
-conserva sus pruebas de integración al adaptarlas.
+actual. Las copias no deben abrir contextos WebGL nuevos. Usa el helper público de escenas en vez de duplicar marcas de copia u observadores de animación.
+Encapsula esa integración con el runtime; conserva las pruebas de navegador y PDF al adaptarlo.
 
 Ofrece una descripción HTML y, cuando corresponda, una tabla de datos semántica. Ninguna
 información debe depender solo del color, hover, movimiento o WebGL.

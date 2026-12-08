@@ -9,6 +9,9 @@ Guides:
 - [CLI reference](cli.md): `dev`, `build`, `add slide`, `validate`, `check` and `pdf`
 
 - [Visual storytelling](visual-storytelling.md): editorial workflows, explanatory graphics and optional 3D
+- [Optional visual API](visuals.md): diagrams, charts, matrices, geometry, sequences and zoom
+- [Reusable scenes](scenes.md): renderers, pause, cleanup and static-copy fallbacks
+- [Graphic diagnostics](graphics-validation.md): accessible authoring and the graphic-alt warning
 
 Planned guides:
 

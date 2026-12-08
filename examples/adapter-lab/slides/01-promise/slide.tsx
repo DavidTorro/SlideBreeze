@@ -1,4 +1,5 @@
 import { defineSlide } from "slidebreeze";
+import { sceneCommand } from "slidebreeze/visuals";
 import "../../components/lab-scene.ts";
 import { SceneStill } from "../../components/scene-still.tsx";
 import type { Text } from "./text.yaml";
@@ -34,10 +35,10 @@ export default defineSlide<Text>(({ text }) => (
         >
           <SceneStill />
           <div data-scene-controls="" class="absolute right-[8px] bottom-[8px] flex gap-[12px]">
-            <button type="button" data-scene-command="replay" class="scene-button">
+            <button type="button" {...sceneCommand("replay")} class="scene-button">
               {text.scene.replay}
             </button>
-            <button type="button" data-scene-command="rotate" class="scene-button">
+            <button type="button" {...sceneCommand("toggle")} class="scene-button">
               <span data-when="paused">{text.scene.rotate}</span>
               <span data-when="rotating">{text.scene.pause}</span>
             </button>

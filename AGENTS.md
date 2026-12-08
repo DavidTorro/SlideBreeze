@@ -39,6 +39,10 @@ relevant section before changing behavior. Key sections: §7 project format · �
   in `docs/en/visual-storytelling.md` and `docs/es/visual-storytelling.md`. Keep the small showcase
   as the stable framework regression fixture. Three.js belongs only to the optional example,
   not the default runtime. Product acceptance is tracked in `odd/tasks/reference-quality-mvp.md`.
+- Optional public visuals live in `src/runtime/visuals/` and are exported as `slidebreeze/visuals`.
+  Keep them out of the default player import graph; the default runtime budget stays 32,516 bytes.
+  The boundary test recurses into runtime subfolders and rejects imports outside runtime. API docs:
+  `docs/en/visuals.md`, `scenes.md`, `graphics-validation.md` (mirrored in Spanish).
 - The commands below exist. `pnpm showcase:check` and `pnpm template:check` must stay green
   (0 errors); review the screenshots they write in `.slidebreeze/check/`. A change to the slide API,
   presets, transitions or commands also updates `templates/default/AGENTS.md`.
