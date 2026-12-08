@@ -114,6 +114,19 @@ describe("Interactive", () => {
     expect(root.querySelector("[data-interactive-error]")?.textContent).toBe("");
   });
 
+  it("keeps a native range step out of the deck's reveal-step attributes", () => {
+    const root = Interactive({
+      id: "native-step",
+      label: "Native step",
+      parameters: [{ name: "amount", label: "Amount", min: 2, max: 8, value: 2, step: 2 }],
+      compute: ({ amount }) => amount,
+      view: (value) => jsx("p", { children: value }),
+    });
+    const input = root.querySelector("input");
+    expect(input?.getAttribute("data-step")).toBeNull();
+    expect(input?.step).toBe("2");
+  });
+
   it("rejects reentrant updates so a later callback failure cannot commit nested state", () => {
     let root: HTMLElement;
     root = Interactive({

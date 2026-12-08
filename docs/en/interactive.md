@@ -74,6 +74,8 @@ CLI PDF opens a fresh deck and exports its deterministic authored defaults. Brow
 copies the current in-page values. Neither silently reproduces a previous browser session;
 there is no storage or hidden network request. Step animation/export remains owned by the core.
 
+A parameter's `step` is the native range interval; it does not add a presentation reveal step.
+
 Keep `step`/core `animate` on a stable outer component, not a changing navigation topology inside
 `view`. Reentrant updates are rejected, including a callback attempting another update before it
 throws: they cannot commit a nested state into a failed outer transaction.

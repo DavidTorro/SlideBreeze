@@ -207,7 +207,6 @@ export function Interactive<const P extends readonly InteractiveParameter[], Mod
                   type: "range",
                   min: p.min,
                   max: p.max,
-                  step: p.step ?? 1,
                   value: p.value,
                   "aria-valuetext": first.words[index],
                   "aria-describedby": `${id}-error`,
@@ -236,6 +235,10 @@ export function Interactive<const P extends readonly InteractiveParameter[], Mod
   ).firstElementChild as Managed & InteractiveElement<P>;
   if (typeof props.style === "string") root.setAttribute("style", props.style);
   const inputs = parameters.map((p) => root.querySelector(`#${id}-${p.name}`) as HTMLInputElement);
+  // JSX `step` is the slide-reveal directive; set the native interval on the rendered input.
+  inputs.forEach((input, index) => {
+    input.step = String(parameters[index]?.step ?? 1);
+  });
   const outputs = [
     ...root.querySelectorAll<HTMLOutputElement>("[data-interactive-control] > output"),
   ];

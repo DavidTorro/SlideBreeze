@@ -365,7 +365,8 @@ morph arbitrario de mallas ni captura perfecta de cualquier selector CSS/SVG ext
 `Interactive` crea un fieldset DOM nativo aceptado como hijo JSX, con parámetros numéricos,
 etiquetas visibles, valores formateados y explicación derivada por `compute`/`view` puros. Valida
 rango, paso y nombres antes de calcular; prepara la vista antes de confirmar el estado. Un fallo
-conserva el último valor/salida/revisión y se rechazan actualizaciones reentrantes. Los mismos
+conserva el último valor/salida/revisión y se rechazan actualizaciones reentrantes. El `step`
+del parámetro es el intervalo HTML del range, no un `data-step` de navegación. Los mismos
 valores no recalculan. El teclado sigue siendo nativo sin activar el atajo de slides al pulsar
 Espacio en un botón. No hay reloj, red, almacenamiento ni registro global.
 

@@ -72,6 +72,8 @@ El PDF por CLI abre un deck nuevo y exporta sus valores iniciales deterministas.
 navegador copia los valores actuales de esa página. No se recupera una sesión anterior: no hay
 almacenamiento ni peticiones ocultas. Los pasos y su exportación siguen perteneciendo al runtime.
 
+El `step` de un parámetro es el intervalo nativo del range; no añade un paso de la presentación.
+
 Mantén `step`/`animate` del runtime en un contenedor estable, no en una topología de navegación
 que cambia dentro de `view`. Se rechazan actualizaciones reentrantes: un callback no puede
 confirmar un estado anidado dentro de una actualización exterior que después falla.
