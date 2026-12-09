@@ -1,0 +1,28 @@
+{
+  "title": "Explanatory quality \u2014 a matrix that teaches",
+  "brief": "A demanding chapter for programmers: linked factors, active selection, rank contributions and exact code; generic enough for a second domain.",
+  "feature": "odd/tasks/explanatory-quality.md",
+  "artboards": [
+    {
+      "file": "01-linked-product.html",
+      "title": "Linked product",
+      "tradeoff": "Strong global context and linked focus; more simultaneous information.",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "02-rank-layers.html",
+      "title": "Rank as contributions",
+      "tradeoff": "Strong construction of rank; rectangular factor context is secondary.",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "03-cell-and-code.html",
+      "title": "Cell and code",
+      "tradeoff": "Strong local tracing and code linkage; the whole product is deliberately absent.",
+      "width": 1920,
+      "height": 1080
+    }
+  ]
+}

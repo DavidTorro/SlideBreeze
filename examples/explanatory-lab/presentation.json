@@ -1,0 +1,65 @@
+{
+  "$schema": "./node_modules/slidebreeze/schema/presentation.schema.json",
+  "id": "explanatory-lab",
+  "title": "SlideBreeze \u2014 make the multiplication visible",
+  "lang": "en",
+  "theme": {
+    "colors": {
+      "bg": "#F1EFE8",
+      "surface": "#1D1D2C",
+      "text": "#14141F",
+      "accent": "#14141F",
+      "warm": "#E8A86B",
+      "muted": "#1D1D2C",
+      "positive": "#5DCAA5"
+    },
+    "fonts": {
+      "heading": "Inter",
+      "body": "Inter"
+    }
+  },
+  "transition": "none",
+  "progress": true,
+  "slides": [
+    {
+      "id": "product",
+      "dir": "slides/01-product",
+      "section": "Matrix construction and LoRA"
+    },
+    {
+      "id": "rank-one",
+      "dir": "slides/02-rank-one",
+      "section": "Matrix construction and LoRA"
+    },
+    {
+      "id": "cancellation",
+      "dir": "slides/03-cancellation",
+      "section": "Matrix construction and LoRA"
+    },
+    {
+      "id": "capacity",
+      "dir": "slides/04-capacity",
+      "section": "Matrix construction and LoRA"
+    },
+    {
+      "id": "lora-update",
+      "dir": "slides/05-lora-update",
+      "section": "Matrix construction and LoRA"
+    },
+    {
+      "id": "zero-update",
+      "dir": "slides/06-zero-update",
+      "section": "Matrix construction and LoRA"
+    },
+    {
+      "id": "explore",
+      "dir": "slides/07-explore",
+      "section": "Matrix construction and LoRA"
+    },
+    {
+      "id": "limits",
+      "dir": "slides/08-limits",
+      "section": "Matrix construction and LoRA"
+    }
+  ]
+}

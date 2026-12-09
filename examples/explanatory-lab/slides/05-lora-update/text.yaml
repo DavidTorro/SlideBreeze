@@ -1,0 +1,70 @@
+leftName: B · left factor
+rightName: A · right factor
+resultName: B × A · product
+selected: Selected output
+contributions: Contributions so far
+pending: "?"
+shape: Shape
+codeLabel: Equivalent Python
+code:
+  - base = W.copy()
+  - delta = B @ A
+  - W_prime = W + delta
+  - assert np.array_equal(W, base)
+leftValues:
+  - - 1
+    - 0
+    - 1
+  - - 0
+    - 1
+    - -1
+  - - 1
+    - 1
+    - 0
+  - - -1
+    - 0
+    - 1
+rightValues:
+  - - 2
+    - 0
+    - -1
+    - 1
+  - - 0
+    - 1
+    - 1
+    - -2
+  - - 1
+    - -1
+    - 0
+    - 1
+baseValues:
+  - - 2
+    - 1
+    - 0
+    - -1
+  - - 0
+    - 2
+    - 1
+    - 0
+  - - 1
+    - 0
+    - 3
+    - 1
+  - - -1
+    - 1
+    - 0
+    - 2
+source: Illustrative arithmetic · no training, quality or speed claim
+total: 8
+kind: lora-update
+heading: Add a change. Keep W frozen.
+lead: The factors describe ΔW. For this illustration α/r = 1, so W′ = W + BA.
+baseName: W · original
+updateName: ΔW = BA
+updatedName: W′ · base plus change
+updateExplanation: The original W is unchanged. The new value at [3,3] is 3 + 0 = 3, even though its
+  two update terms were nonzero.
+notes: The product represents the update, not the original model. This slide uses scale α/r equal to
+  one so it does not conflate adding terms with changing the normalization. W remains unchanged;
+  W_prime is a separate result. This toy construction does not train a model.
+number: 5

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "01-linked-product.html",
+  "handoffs": {
+    "01-linked-product.html": {
+      "status": "in_progress",
+      "queued": false,
+      "sentAt": "2026-12-09T10:29:50.677Z",
+      "startedAt": "2026-12-09T10:29:55.860Z",
+      "implementedAt": null,
+      "feature": "odd/tasks/explanatory-quality.md",
+      "note": "Base elegida por el padre: factores y resultado visibles, foco vinculado y suma exacta. Producción usa Matrix/Interactive/sceneElement existentes; las otras propuestas siguen como alternativas."
+    }
+  }
+}

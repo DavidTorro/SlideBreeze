@@ -1,0 +1,70 @@
+leftName: B · left factor
+rightName: A · right factor
+resultName: B × A · product
+selected: Selected output
+contributions: Contributions so far
+pending: "?"
+shape: Shape
+codeLabel: Equivalent Python
+code:
+  - A = illustrative_nonzero_values
+  - B = np.zeros_like(B)
+  - delta = B @ A
+  - W_prime = W + delta
+leftValues:
+  - - 1
+    - 0
+    - 1
+  - - 0
+    - 1
+    - -1
+  - - 1
+    - 1
+    - 0
+  - - -1
+    - 0
+    - 1
+rightValues:
+  - - 2
+    - 0
+    - -1
+    - 1
+  - - 0
+    - 1
+    - 1
+    - -2
+  - - 1
+    - -1
+    - 0
+    - 1
+baseValues:
+  - - 2
+    - 1
+    - 0
+    - -1
+  - - 0
+    - 2
+    - 1
+    - 0
+  - - 1
+    - 0
+    - 3
+    - 1
+  - - -1
+    - 1
+    - 0
+    - 2
+source: Illustrative arithmetic · no training, quality or speed claim
+total: 8
+kind: zero-update
+heading: A zero factor means a zero update.
+lead: If B is zero, BA is zero for any compatible A. Adding it gives exactly the original W.
+baseName: W · original
+updateName: BA with B = 0
+updatedName: W + 0 = W
+zeroExplanation: A can contain nonzero entries. Multiplication by the zero factor still makes every
+  update entry zero.
+notes: This is a conditional mathematical identity, not a claim that every implementation
+  initializes parameters identically. It explains why a zero-initialized factor can leave the
+  original result intact. Later training is outside this chapter.
+number: 6

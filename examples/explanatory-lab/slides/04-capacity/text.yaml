@@ -1,0 +1,73 @@
+leftName: B · left factor
+rightName: A · right factor
+resultName: B × A · product
+selected: Selected output
+contributions: Contributions so far
+pending: "?"
+shape: Shape
+codeLabel: Equivalent Python
+code:
+  - total = 0
+  - "for k in range(r):"
+  - "    total += B[row][k] * A[k][column]"
+  - result[row][column] = total
+leftValues:
+  - - 1
+    - 0
+    - 1
+  - - 0
+    - 1
+    - -1
+  - - 1
+    - 1
+    - 0
+  - - -1
+    - 0
+    - 1
+rightValues:
+  - - 2
+    - 0
+    - -1
+    - 1
+  - - 0
+    - 1
+    - 1
+    - -2
+  - - 1
+    - -1
+    - 0
+    - 1
+baseValues:
+  - - 2
+    - 1
+    - 0
+    - -1
+  - - 0
+    - 2
+    - 1
+    - 0
+  - - 1
+    - 0
+    - 3
+    - 1
+  - - -1
+    - 1
+    - 0
+    - 2
+source: Illustrative arithmetic · no training, quality or speed claim
+total: 8
+kind: capacity
+heading: Width is capacity, not a savings guarantee.
+lead: A product with inner width r has rank at most r. That does not automatically make its storage
+  smaller.
+firstWidth: Inner width 1
+secondWidth: Inner width 2
+factorCount: factor entries
+denseCount: entries in the dense 4 × 4 product
+capacityExplanation: For this toy shape, the two factors use 4r + 4r entries.
+capacityLimit: "At r = 3 they use 24 entries: more than the dense product. Practical low-rank
+  savings require r to be small relative to the dimensions."
+notes: Avoid the false claim that every factorization saves space or that rank always equals r. Here
+  r=1 uses eight entries, r=2 uses sixteen and r=3 uses twenty-four, against sixteen for the dense
+  result. These are counts, not memory, accuracy or latency measurements.
+number: 4
