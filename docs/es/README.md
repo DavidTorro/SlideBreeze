@@ -11,6 +11,7 @@ Guías:
 - [Narrativa visual](visual-storytelling.md): workflows editoriales, gráficos explicativos y 3D opcional
 - [API visual opcional](visuals.md): diagramas, gráficos, matrices, geometría, secuencias y zoom
 - [Explicaciones matriciales](matrix-products.md): productos inmutables, términos y ejes con significado
+- [Cues y código explicativo](explanation-cues.md): fases estables y foco de líneas literales del autor
 - [Escenas reutilizables](scenes.md): renderers, pausa, limpieza y alternativas estáticas
 - [Planes editoriales](outline.md): público, fuentes, intención y longitud justificada
 - [Entidades compartidas](continuity.md): continuidad entre vistas de slides adyacentes

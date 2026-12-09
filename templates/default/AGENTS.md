@@ -208,9 +208,9 @@ After each change, until both are clean:
 Finish with `pnpm slidebreeze build` and say where `output/<id>.html` is: it opens with a double
 click. Keys: → and ← move, F full screen, H overview.
 
-Optional `slidebreeze/visuals`: Diagram/BarChart/Matrix, matrixProduct/MatrixProduct, sequence/zoomFrom, sceneElement,
-continuityElement, Interactive and directedStage. See docs/en/{visuals,matrix-products,scenes,continuity,interactive,
-direction,graphics-validation}.md and feature-tour/Radar/Lab; provide text and static-copy fallbacks.
+Optional `slidebreeze/visuals`: Diagram/BarChart/Matrix, matrixProduct/MatrixProduct, CodePanel/cueStage, sequence/zoomFrom, sceneElement, continuityElement, Interactive, directedStage.
+Guides: docs/en/{visuals,matrix-products,explanation-cues,scenes,continuity,interactive,direction,graphics-validation}.md; examples: explanatory-lab/feature-tour/Radar/Lab.
+One model for linked views; cueStage cues outside replacements with stable data-* selectors, not stripped IDs. Code focus is authored, not execution; provide text/static fallbacks.
 
 ## How to work
 
