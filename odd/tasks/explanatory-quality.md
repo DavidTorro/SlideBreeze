@@ -1,7 +1,7 @@
 # Explanatory quality as a reusable framework capability
 
 Branch: `feat/mvp-completion`; baseline: `2db60ff`.
-Status: authorized; architecture exploration blocked by subagent quota; no implementation started.
+Status: authorized; human reports OpenAI profile activated; the bounded post-activation explorer failed with rate_limit; no source implementation started.
 
 ## Specs
 
@@ -11,7 +11,7 @@ Status: authorized; architecture exploration blocked by subagent quota; no imple
 
 ## Tasks
 
-- T1 — S1-S3: map existing capabilities, proven gaps, candidate edit surfaces and verification routes; route: configured read-only explorer; blocked by `rate_limit`; commit pending.
+- T1 — S1-S3: map existing capabilities, proven gaps, candidate edit surfaces and verification routes; route: configured read-only explorer; blocked after the single post-activation attempt also returned rate_limit; both failures preserved; commit pending.
 - T2 — S2-S3: author and visually review a demanding reference chapter using the existing framework first; route: parent after T1, design skill/canvas before UI work; pending; commit pending.
 - T3 — S1-S3: extract the reusable visual and coordination primitives the benchmark actually requires, with public-interface tests and mirrored guides; route: parent after T2, reassess writer triggers and risk from concrete surfaces; pending; commit pending.
 - T4 — S1-S3: apply those primitives to a different topic, update agent recipes and verify that reuse does not require equivalent bespoke machinery; route: parent after T3; pending; commit pending.
@@ -25,3 +25,8 @@ Status: authorized; architecture exploration blocked by subagent quota; no imple
 - L4 — Baseline confirmed: clean working tree at `2db60ff` on `feat/mvp-completion`. Existing optional visuals/continuity/interactive/direction and the 36-slide tour remain intact. Previous proof was 969 unit tests, 182 browser cases and five deck checks/builds; these are prior baseline evidence, not proof of this new feature. Old native/manual/independent closure gaps are separate and unchanged.
 - L5 — New bounded exploration attempt `mxfy3dux-s-5fjg` failed with `assistant reported an error (rate_limit)` before a map or verdict. This was a distinct implementation request, not recovery of a prior explorer/verifier. No automatic retry, model fallback, expanded discovery budget, native authority mutation or source implementation followed. T1 waits on restored exploration availability; downstream tasks are pending, not completed.
 - L6 — `mem_current_project` could not confirm the Engram project for this request. No manual summary or unconfirmed mirror was saved. This local document is the continuity record until the runtime contract can be verified.
+
+- L7 — User requested «vale ps usa modelos de openAI», ran the non-active import-preparation script, and then reported «ya esta» after instructions to import the profile in Gentle Shell and select Use in this session. This permits one bounded T1 execution through the newly selected routing; it does not reopen old verifier attempts, grant native review consent, or prove model availability before execution.
+- L8 — Resume confirmed clean branch at c1893a5. Engram context still rejects the incompatible engram.pi-http-runtime/v1 contract; no mirror or manual summary save attempted. Local feature document remains canonical.
+
+- L9 — Post-activation T1 attempt mxfynqts-t-iie3 failed with rate_limit. Terminal status confirms4turns/0toolcalls, so no architecture inspection or map occurred. The exposed result contains no effective provider/model metadata: neither successful OpenAI routing nor failure of that routing is proved by this error. No repeat/fallback, old-verifier recovery, native operation or source implementation followed. Need actual session-profile activation notice/provider readiness evidence rather than asking the human to repeat configuration blindly.
