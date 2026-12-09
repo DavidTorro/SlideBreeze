@@ -1,7 +1,7 @@
 # Explanatory quality as a reusable framework capability
 
 Branch: `feat/mvp-completion`; baseline: `2db60ff`.
-Status: authorized; human reports OpenAI profile activated; the bounded post-activation explorer failed with rate_limit; no source implementation started.
+Status: T1 architecture map completed after corrected session-profile selection; T2 benchmark design/implementation in progress. Prior quota failures remain recorded.
 
 ## Specs
 
@@ -11,8 +11,8 @@ Status: authorized; human reports OpenAI profile activated; the bounded post-act
 
 ## Tasks
 
-- T1 — S1-S3: map existing capabilities, proven gaps, candidate edit surfaces and verification routes; route: configured read-only explorer; blocked after the single post-activation attempt also returned rate_limit; both failures preserved; commit pending.
-- T2 — S2-S3: author and visually review a demanding reference chapter using the existing framework first; route: parent after T1, design skill/canvas before UI work; pending; commit pending.
+- T1 — S1-S3: map existing capabilities, proven gaps, candidate edit surfaces and verification routes; route: configured read-only explorer; completed by mxfyxwwu-u-2atw, Matrix public interface spot-checked; commit pending.
+- T2 — S2-S3: author and visually review a demanding reference chapter using the existing framework first; route: parent after T1, design skill/canvas before UI work; in progress; commit pending.
 - T3 — S1-S3: extract the reusable visual and coordination primitives the benchmark actually requires, with public-interface tests and mirrored guides; route: parent after T2, reassess writer triggers and risk from concrete surfaces; pending; commit pending.
 - T4 — S1-S3: apply those primitives to a different topic, update agent recipes and verify that reuse does not require equivalent bespoke machinery; route: parent after T3; pending; commit pending.
 - T5 — S1-S3: final explanatory/visual assessment and functional preservation, with risk-appropriate independent/native verification and explicit remaining gaps; route: parent after T4; pending; commit pending.
@@ -30,3 +30,6 @@ Status: authorized; human reports OpenAI profile activated; the bounded post-act
 - L8 — Resume confirmed clean branch at c1893a5. Engram context still rejects the incompatible engram.pi-http-runtime/v1 contract; no mirror or manual summary save attempted. Local feature document remains canonical.
 
 - L9 — Post-activation T1 attempt mxfynqts-t-iie3 failed with rate_limit. Terminal status confirms4turns/0toolcalls, so no architecture inspection or map occurred. The exposed result contains no effective provider/model metadata: neither successful OpenAI routing nor failure of that routing is proved by this error. No repeat/fallback, old-verifier recovery, native operation or source implementation followed. Need actual session-profile activation notice/provider readiness evidence rather than asking the human to repeat configuration blindly.
+
+- L10 — After the human corrected the visible profile selection and reported «ya esta», explorer mxfyxwwu-u-2atw finished a bounded map with source evidence. No effective model/provider metadata exposed; do not infer billing from success. Existing Matrix has semantic headers, per-cell class/step/animation and data-row/data-column; Interactive can derive multiple views from one model; direction already projects annotations. Proven local duplication in Adapter Lab factor/code views; no evidence yet requires a new graph/controller/clock. Parent spot-check components.ts375–465 confirmed the public Matrix contract.
+- L11 — Engineering benchmark defaults: programmers without advanced linear-algebra prerequisites; a focused matrix/rank/LoRA chapter alongside (not replacing) existing full decks. First author with existing primitives, then extract demonstrated duplication. Reuse proof: café orders by product times ingredients per product, with result [[7,4],[6,7]], not LoRA runtime types. No new dependency justified. New example workspace, not changes to existing deck ids/counts. Active focus must replace—not accumulate—old row/column/result/code highlights, with text/arithmetic alternatives to colour.
