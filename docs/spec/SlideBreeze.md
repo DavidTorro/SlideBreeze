@@ -333,6 +333,13 @@ La firma y ejemplos están en `docs/en/visuals.md`, `docs/es/visuals.md` y sus g
 Radar usa geometría, secuencias y zoom públicos; Adapter Lab conserva su geometría Three.js local
 pero delega el ciclo de vida al framework. No hay un formato nuevo de slide ni cambios a `animate`.
 
+#### Producto y coordinación explicativa reutilizables
+
+`matrixProduct(left, right, row?, column?)` crea un modelo numérico separado e inmutable: valida matrices rectangulares finitas, dimensiones compatibles y coordenadas de base cero; conserva los factores, el producto, los términos y la suma seleccionada. No calcula rangos ni interpreta álgebra simbólica. `MatrixProduct` lo presenta con las tablas semánticas existentes, etiquetas del YAML, ejes opcionales con significado propio, selección y suma parcial explícitas. No contiene tipos de LoRA ni presupone que los factores ahorren memoria.
+
+
+Guías: `docs/en/matrix-products.md` y `docs/es/matrix-products.md`.
+
 ### 8.5 Escenas dirigidas y recursos bajo demanda
 
 `direct` compone poses de cámara/capas según cues de los pasos existentes; `directedStage` aplica

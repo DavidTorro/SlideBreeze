@@ -39,5 +39,6 @@ export {
   VisualError,
 } from "./geometry.ts";
 export * from "./interactive.ts";
+export * from "./matrix-product.ts";
 export * from "./scene.ts";
 export * from "./story.ts";
