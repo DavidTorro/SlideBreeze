@@ -34,3 +34,10 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Internal tool configs (not relevant for contributors)
+.atl/
+.impeccable/
+
+# Internal design artboards (working files, not contribution docs)
+design/
