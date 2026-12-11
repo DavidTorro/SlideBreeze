@@ -26,9 +26,9 @@ test("native width boundaries change factor shapes and preserve negative/zero re
   await expect(width).toHaveValue("3");
   await expect(root.locator("[data-term-product]")).toHaveText(["2", "0", "1"]);
   await expect(root.locator("[data-trace-sum]")).toHaveText("3");
-  await expect(root.locator('[data-visual="matrix"]').nth(0).locator("td.active-row")).toHaveCount(
-    3,
-  );
+  await expect(
+    root.locator('[data-visual="matrix"]').nth(0).locator("td.sb-matrix-product__active-row"),
+  ).toHaveCount(3);
   await expect(root.locator('[data-visual="matrix"]').nth(1).locator("tbody>tr")).toHaveCount(3);
   await row.focus();
   await page.keyboard.press("End");
@@ -39,9 +39,9 @@ test("native width boundaries change factor shapes and preserve negative/zero re
   await expect(width).toHaveValue("1");
   await expect(root.locator("[data-term-product]")).toHaveText(["-1"]);
   await expect(root.locator("[data-trace-sum]")).toHaveText("-1");
-  await expect(root.locator('[data-visual="matrix"]').nth(0).locator("td.active-row")).toHaveCount(
-    1,
-  );
+  await expect(
+    root.locator('[data-visual="matrix"]').nth(0).locator("td.sb-matrix-product__active-row"),
+  ).toHaveCount(1);
   await expect(root.locator('[data-visual="matrix"]').nth(1).locator("tbody>tr")).toHaveCount(1);
 });
 

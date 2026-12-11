@@ -12,6 +12,7 @@ Guías:
 - [API visual opcional](visuals.md): diagramas, gráficos, matrices, geometría, secuencias y zoom
 - [Explicaciones matriciales](matrix-products.md): productos inmutables, términos y ejes con significado
 - [Cues y código explicativo](explanation-cues.md): fases estables y foco de líneas literales del autor
+- [Referencia explicativa](../../examples/explanatory-lab/README.md): construcción de matrices/LoRA y demanda de ingredientes en cafeterías
 - [Escenas reutilizables](scenes.md): renderers, pausa, limpieza y alternativas estáticas
 - [Planes editoriales](outline.md): público, fuentes, intención y longitud justificada
 - [Entidades compartidas](continuity.md): continuidad entre vistas de slides adyacentes

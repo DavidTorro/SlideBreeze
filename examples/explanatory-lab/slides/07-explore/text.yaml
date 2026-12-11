@@ -55,7 +55,7 @@ baseValues:
     - 0
     - 2
 source: Illustrative arithmetic · no training, quality or speed claim
-total: 8
+total: "10"
 kind: explore
 heading: Change the selection. Follow the dependency.
 lead: Use the native controls. Both factors, the result, the contributions and equivalent code stay

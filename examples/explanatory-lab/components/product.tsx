@@ -1,22 +1,16 @@
 import type { Child } from "slidebreeze/jsx-runtime";
-import { type Label, Matrix } from "slidebreeze/visuals";
+import {
+  type Label,
+  Matrix,
+  MatrixProduct,
+  type MatrixProductLabels,
+  type MatrixProductModel,
+  matrixProduct,
+} from "slidebreeze/visuals";
 
 type Grid = readonly (readonly number[])[];
-export interface ProductModel {
-  readonly left: Grid;
-  readonly right: Grid;
-  readonly values: Grid;
-  readonly row: number;
-  readonly column: number;
-  readonly inner: number;
-  readonly terms: readonly {
-    readonly index: number;
-    readonly left: number;
-    readonly right: number;
-    readonly product: number;
-  }[];
-  readonly sum: number;
-}
+export type ProductModel = MatrixProductModel;
+export const productModel = matrixProduct;
 function grid(input: Grid, name: string): Grid {
   if (!Array.isArray(input) || !input.length || !Array.isArray(input[0]) || !input[0].length)
     throw new Error(`${name} must be a non-empty matrix`);
@@ -45,52 +39,6 @@ function finite(value: number): number {
   return value;
 }
 
-/** Benchmark-local first: this will be extracted only after the chapter proves the need. */
-export function productModel(leftInput: Grid, rightInput: Grid, row = 0, column = 0): ProductModel {
-  const left = grid(leftInput, "left"),
-    right = grid(rightInput, "right");
-  const inner = left[0]?.length ?? 0,
-    columns = right[0]?.length ?? 0;
-  if (inner !== right.length) throw new Error("The left width must equal the right height");
-  if (
-    !Number.isInteger(row) ||
-    row < 0 ||
-    row >= left.length ||
-    !Number.isInteger(column) ||
-    column < 0 ||
-    column >= columns
-  )
-    throw new Error("Selected row/column must be integer coordinates inside the output");
-  const values = Object.freeze(
-    left.map((values) =>
-      Object.freeze(
-        Array.from({ length: columns }, (_, c) =>
-          values.reduce((sum, value, k) => finite(sum + finite(value * at(right, k, c))), 0),
-        ),
-      ),
-    ),
-  );
-  const terms = Object.freeze(
-    (left[row] ?? []).map((value, k) =>
-      Object.freeze({
-        index: k,
-        left: value,
-        right: at(right, k, column),
-        product: finite(value * at(right, k, column)),
-      }),
-    ),
-  );
-  return Object.freeze({
-    left,
-    right,
-    values,
-    row,
-    column,
-    inner,
-    terms,
-    sum: at(values, row, column),
-  });
-}
 export function addValues(leftInput: Grid, rightInput: Grid): Grid {
   const left = grid(leftInput, "base"),
     right = grid(rightInput, "update");
@@ -98,15 +46,7 @@ export function addValues(leftInput: Grid, rightInput: Grid): Grid {
     throw new Error("Added matrices must have the same shape");
   return left.map((row, r) => row.map((value, c) => finite(value + at(right, r, c))));
 }
-export interface ProductWords {
-  left: Label;
-  right: Label;
-  result: Label;
-  selected: Label;
-  contributions: Label;
-  pending: Label;
-  shape: Label;
-}
+export type ProductWords = MatrixProductLabels;
 export function matrixView(
   values: Grid,
   name: Label,
@@ -164,42 +104,14 @@ export function ProductView({
   pending?: Label;
   visibleTerms?: number;
 }): Child {
-  const shown = model.terms.slice(0, visibleTerms);
-  const sum = shown.reduce((total, t) => total + t.product, 0);
   return (
-    <div class="product-view">
-      <div class="matrix-equation">
-        {matrixView(model.left, words.left, "left", model, activeTerm)}
-        <span class="operator" aria-hidden="true">
-          ×
-        </span>
-        {matrixView(model.right, words.right, "right", model, activeTerm)}
-        <span class="operator" aria-hidden="true">
-          =
-        </span>
-        {matrixView(model.values, words.result, "result", model, null, pending)}
-      </div>
-      <p class="selection">
-        {words.selected} [{model.row + 1}, {model.column + 1}]
-      </p>
-      <ol class="trace-terms" aria-label={String(words.contributions)}>
-        {shown.map((term) => (
-          <li {...(activeTerm === term.index ? { "data-active-term": "" } : {})}>
-            <span>
-              ({term.left} × {term.right})
-            </span>
-            <span aria-hidden="true">=</span>
-            <strong data-term-product="">{term.product}</strong>
-          </li>
-        ))}
-      </ol>
-      <p class="trace-total">
-        <span>{shown.map((t) => `(${t.left} × ${t.right})`).join(" + ")}</span>
-        <span aria-hidden="true"> = </span>
-        <output data-trace-sum="" aria-live="off">
-          {shown.length ? sum : words.pending}
-        </output>
-      </p>
-    </div>
+    <MatrixProduct
+      model={model}
+      labels={words}
+      activeTerm={activeTerm}
+      visibleTerms={visibleTerms}
+      {...(pending === undefined ? {} : { pending })}
+      class="product-view"
+    />
   );
 }

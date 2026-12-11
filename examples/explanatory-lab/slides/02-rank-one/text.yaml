@@ -55,7 +55,7 @@ baseValues:
     - 0
     - 2
 source: Illustrative arithmetic · no training, quality or speed claim
-total: 8
+total: "10"
 kind: rank-one
 heading: One column times one row.
 lead: With inner width one, every output row is a multiple of the same row of A.

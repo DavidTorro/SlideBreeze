@@ -1,0 +1,47 @@
+orders:
+  - - 2
+    - 1
+  - - 1
+    - 3
+recipes:
+  - - 3
+    - 1
+  - - 1
+    - 2
+rowHeaders:
+  - North
+  - South
+innerHeaders:
+  - Muffin
+  - Cookie
+columnHeaders:
+  - Flour
+  - Sugar
+leftName: Orders by product
+rightName: Recipe portions
+resultName: Ingredient demand
+selected: "Selected demand:"
+contributions: Product contributions
+pending: "?"
+shape: Shape
+codeLabel: Equivalent Python
+code:
+  - total = 0
+  - "for product in range(len(orders[cafe])):"
+  - "    total += orders[cafe][product] * recipes[product][ingredient]"
+  - demand[cafe][ingredient] = total
+source: Illustrative café plan · portions, not a real recipe
+total: "10"
+id: cafe-explore
+heading: Change the café. Change the ingredient.
+lead: Switch between flour and sugar demand for North and South. Each value still comes from that
+  café's orders and the matching recipe column.
+controlGroup: Choose demand
+reset: Reset demand selection
+cafeLabel: Café row (1 North · 2 South)
+ingredientLabel: Ingredient column (1 Flour · 2 Sugar)
+notes: "Use the native controls with keyboard or pointer. Demand is North: flour7, sugar4; South:
+  flour6, sugar7. Changing a focused range must not navigate. Reset restores North/flour without
+  leaving this slide."
+kind: cafe-explore
+number: "10"

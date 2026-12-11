@@ -339,7 +339,7 @@ pero delega el ciclo de vida al framework. No hay un formato nuevo de slide ni c
 
 `cueStage({ cues, views, onError? })` reutiliza `sceneElement`: una vista base y una por cue, cues estables fuera de las vistas cambiantes, solo la fase más reciente revelada visible. No añade reloj, navegación ni observadores independientes. Las copias estáticas resuelven sus propios cues. Los selectores deben sobrevivir a las copias sin IDs: usar atributos `data-*` o clases estables, no selectores dependientes de IDs. `CodePanel` muestra código literal escapado, con selección de líneas de base uno y caption del autor; no ejecuta ni depura ese código. Las fases y las líneas activas se reemplazan, no se acumulan.
 
-Guías: `docs/en/matrix-products.md`, `docs/es/matrix-products.md`, `docs/en/explanation-cues.md`, `docs/es/explanation-cues.md`. El runtime predeterminado no importa estas utilidades.
+Guías: `docs/en/matrix-products.md`, `docs/es/matrix-products.md`, `docs/en/explanation-cues.md`, `docs/es/explanation-cues.md`. La referencia `examples/explanatory-lab/` utiliza las mismas APIs para matrices/LoRA y pedidos de cafeterías por recetas, sin otro controlador de dominio. El runtime predeterminado no importa estas utilidades.
 
 ### 8.5 Escenas dirigidas y recursos bajo demanda
 

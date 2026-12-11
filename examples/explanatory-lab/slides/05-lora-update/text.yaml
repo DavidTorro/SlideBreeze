@@ -55,7 +55,7 @@ baseValues:
     - 0
     - 2
 source: Illustrative arithmetic · no training, quality or speed claim
-total: 8
+total: "10"
 kind: lora-update
 heading: Add a change. Keep W frozen.
 lead: The factors describe ΔW. For this illustration α/r = 1, so W′ = W + BA.

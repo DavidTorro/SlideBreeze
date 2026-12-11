@@ -1,7 +1,7 @@
 # Make the multiplication visible
 
-A reference chapter for explanatory quality: eight lessons about matrix construction, factor
-width and low-rank updates. It sits alongside the complete product decks; eight is a chapter
+A reference for explanatory quality: eight lessons about matrix construction, factor
+width and low-rank updates, followed by two café-demand transfer views. It sits alongside the complete product decks; eight is a chapter
 boundary, not a recommended presentation length.
 
 ## Run the chapter
@@ -36,11 +36,30 @@ interpreter or execution tracer.
 
 ## Benchmark before abstraction
 
-The first version deliberately composes the existing public `Matrix`, `Interactive` and
-`sceneElement` APIs. `components/product.tsx` holds benchmark-local matrix/trace machinery;
-`components/steps.tsx` holds benchmark-local phase/code coordination. These are not new public
-SlideBreeze APIs yet. Extraction must be justified by this chapter and by a second, non-LoRA
-example—not by renaming local code and calling that reuse.
+The first version deliberately composed existing `Matrix`, `Interactive` and `sceneElement`
+APIs. After that benchmark passed, its repeated machinery became public, opt-in
+`matrixProduct`/`MatrixProduct`, `cueStage` and `CodePanel` APIs. The original chapter now uses
+them. `components/cafe.tsx` imports those same APIs directly—no private benchmark multiplication,
+phase loop, code renderer, geometry offsets or LoRA types. Only domain data, labels and authored
+cues differ.
+
+Café orders `[[2,1],[1,3]]` × recipes `[[3,1],[1,2]]` yield **`[[7,4],[6,7]]`**. North orders
+two muffins and one cookie; its flour demand is `(2×3)+(1×1)=7` portions. Named axes explain
+what is multiplied and why. These are illustrative portions, not real recipes or purchasing advice.
+
+### Author the next domain
+
+1. Put numbers, named axes, visible labels, code and explanatory notes in `text.yaml`.
+2. Compute one immutable `matrixProduct`; share it across the product, selected terms and sum.
+3. Pass semantic row/inner/column headers; ensure inner labels mean the same thing on both factors.
+4. Use `cueStage` for authored stages with stable data selectors outside replacement views.
+5. Use `CodePanel` for authored line focus, never a fake live execution claim. Native parameters
+   derive a fresh model through `Interactive`, not separate mutable representations.
+6. Check partial/final sums, backward/jump/reset, keyboard ownership, narrow hit areas, offline
+   output and static export. Inspect every authored state and judge the explanation separately.
+
+See the [matrix guide](../../docs/en/matrix-products.md) and
+[cue/code guide](../../docs/en/explanation-cues.md), with mirrored Spanish guides.
 
 All visible prose and code lines live in each slide's `text.yaml`; arithmetic and coordinate
 indices are derived values. Cues remain outside replacement views. Inactive phase content is

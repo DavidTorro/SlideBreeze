@@ -55,7 +55,7 @@ baseValues:
     - 0
     - 2
 source: Illustrative arithmetic · no training, quality or speed claim
-total: 8
+total: "10"
 kind: capacity
 heading: Width is capacity, not a savings guarantee.
 lead: A product with inner width r has rank at most r. That does not automatically make its storage

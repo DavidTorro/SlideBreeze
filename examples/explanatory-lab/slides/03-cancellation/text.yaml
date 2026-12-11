@@ -55,7 +55,7 @@ baseValues:
     - 0
     - 2
 source: Illustrative arithmetic · no training, quality or speed claim
-total: 8
+total: "10"
 kind: cancellation
 heading: Two contributions can cancel.
 lead: Increasing inner width adds a second column–row contribution. Track the running sum, not just

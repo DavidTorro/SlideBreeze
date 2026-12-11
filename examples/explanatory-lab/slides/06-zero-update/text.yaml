@@ -55,7 +55,7 @@ baseValues:
     - 0
     - 2
 source: Illustrative arithmetic · no training, quality or speed claim
-total: 8
+total: "10"
 kind: zero-update
 heading: A zero factor means a zero update.
 lead: If B is zero, BA is zero for any compatible A. Adding it gives exactly the original W.

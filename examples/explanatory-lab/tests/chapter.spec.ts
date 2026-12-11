@@ -61,10 +61,10 @@ test("a selected cell is a real multi-term sum, with zero and negative contribut
   expect(page.url()).toBe(address);
   await expect(current.locator("[data-trace-sum]")).toHaveText("1");
   await expect(
-    current.locator('[data-visual="matrix"]').nth(0).locator("td.active-row"),
+    current.locator('[data-visual="matrix"]').nth(0).locator("td.sb-matrix-product__active-row"),
   ).toHaveCount(2);
   await expect(
-    current.locator('[data-visual="matrix"]').nth(2).locator("td.active-result"),
+    current.locator('[data-visual="matrix"]').nth(2).locator("td.sb-matrix-product__active-result"),
   ).toHaveCount(1);
   await current.getByRole("button", { name: "Reset selection" }).focus();
   await page.keyboard.press("Space");
@@ -79,22 +79,22 @@ test("step focus replaces old terms and code focus, and back/jumps resolve the s
   await open(page, "#/3");
   const current = slide(page, "cancellation");
   const stage = current.locator("benchmark-stage");
-  await expect(stage).toHaveAttribute("data-phase", "0");
+  await expect(stage).toHaveAttribute("data-explanation-phase", "0");
   await page.keyboard.press("ArrowRight");
   await settle(page);
-  await expect(stage).toHaveAttribute("data-phase", "1");
+  await expect(stage).toHaveAttribute("data-explanation-phase", "1");
   await expect(current.locator('[data-bench-phase="1"] [data-active-term]')).toHaveCount(1);
   await page.keyboard.press("ArrowRight");
   await settle(page);
-  await expect(stage).toHaveAttribute("data-phase", "2");
+  await expect(stage).toHaveAttribute("data-explanation-phase", "2");
   await expect(current.locator('[data-bench-phase="2"] [data-active-term]')).toHaveCount(1);
   await page.keyboard.press("ArrowLeft");
   await settle(page);
-  await expect(stage).toHaveAttribute("data-phase", "1");
+  await expect(stage).toHaveAttribute("data-explanation-phase", "1");
   await page.evaluate(() => {
     location.hash = "#/3/3";
   });
   await settle(page);
-  await expect(stage).toHaveAttribute("data-phase", "3");
+  await expect(stage).toHaveAttribute("data-explanation-phase", "3");
   await expect(current.locator('[data-bench-phase="3"] [data-trace-sum]')).toHaveText("0");
 });

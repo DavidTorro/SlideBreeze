@@ -55,7 +55,7 @@ baseValues:
     - 0
     - 2
 source: Illustrative arithmetic · no training, quality or speed claim
-total: 8
+total: "10"
 kind: product
 heading: A product is a set of small sums.
 lead: A row of B meets a column of A. The highlighted entries explain one output, not a rescaled picture.

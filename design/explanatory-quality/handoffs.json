@@ -3,13 +3,14 @@
   "chosen": "01-linked-product.html",
   "handoffs": {
     "01-linked-product.html": {
-      "status": "in_progress",
+      "status": "implemented",
       "queued": false,
       "sentAt": "2026-12-09T10:29:50.677Z",
       "startedAt": "2026-12-09T10:29:55.860Z",
-      "implementedAt": null,
+      "implementedAt": "2026-12-09T12:18:15.300Z",
       "feature": "odd/tasks/explanatory-quality.md",
-      "note": "Base elegida por el padre: factores y resultado visibles, foco vinculado y suma exacta. Producción usa Matrix/Interactive/sceneElement existentes; las otras propuestas siguen como alternativas."
+      "note": "Real stack:8lessons plus2café transfer views use public MatrixProduct/matrixProduct/cueStage/CodePanel.7browser tests,18states0errors; vector/selectable10-page PDF. Parent visual/math review done; independent verifier unavailable, native/quality closure not claimed.",
+      "previewUrl": "http://127.0.0.1:5187/explanatory-lab.html"
     }
   }
 }

@@ -12,6 +12,7 @@ Guides:
 - [Optional visual API](visuals.md): diagrams, charts, matrices, geometry, sequences and zoom
 - [Matrix explanations](matrix-products.md): immutable products, exact contribution traces and meaningful axes
 - [Explanation cues and code](explanation-cues.md): stable phases and literal authored line focus
+- [Explanatory benchmark](../../examples/explanatory-lab/README.md): matrix/LoRA construction transferred to café ingredient demand
 - [Reusable scenes](scenes.md): renderers, pause, cleanup and static-copy fallbacks
 - [Editorial plans](outline.md): audience, sources, intents and justified length
 - [Shared entities](continuity.md): continuity across adjacent slide views

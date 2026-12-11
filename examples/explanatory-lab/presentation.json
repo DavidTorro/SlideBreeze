@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/slidebreeze/schema/presentation.schema.json",
   "id": "explanatory-lab",
-  "title": "SlideBreeze \u2014 make the multiplication visible",
+  "title": "SlideBreeze — make the multiplication visible",
   "lang": "en",
   "theme": {
     "colors": {
@@ -60,6 +60,16 @@
       "id": "limits",
       "dir": "slides/08-limits",
       "section": "Matrix construction and LoRA"
+    },
+    {
+      "id": "cafe",
+      "dir": "slides/09-cafe",
+      "section": "Café demand: transfer the explanation"
+    },
+    {
+      "id": "cafe-explore",
+      "dir": "slides/10-cafe-explore",
+      "section": "Café demand: transfer the explanation"
     }
   ]
 }
