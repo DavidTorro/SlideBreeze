@@ -262,9 +262,17 @@ function core(): Plugin {
         // server.moduleGraph (the legacy compat shim) exposes urlToModuleMap as a
         // getter that aggregates all environments, including client. Iterate it and
         // clear transformResult so the next transformRequest re-runs the load hook.
+        // DIAGNOSTIC (temporary): log the graph keys on every platform so we
+        // can see what keys Windows uses for virtual modules in Vite 8.
         const legacyGraph = server.moduleGraph as unknown as {
           urlToModuleMap?: Map<string, { transformResult: unknown }>;
+          idToModuleMap?: Map<string, { transformResult: unknown }>;
         };
+        const urlKeys = [...(legacyGraph.urlToModuleMap?.keys() ?? [])].join("||");
+        const idKeys = [...(legacyGraph.idToModuleMap?.keys() ?? [])].join("||");
+        process.stderr.write(
+          `[slidebreeze:diag] urls=${urlKeys}  ids=${idKeys}\n`,
+        );
         for (const [url, mod] of legacyGraph.urlToModuleMap ?? []) {
           if (url.includes("slidebreeze")) mod.transformResult = null;
         }
