@@ -10,7 +10,7 @@
     "includes": [
       "**",
       "!.changeset/*.md",
-    "!**/CHANGELOG.md",
+      "!**/CHANGELOG.md",
       "!packages/slidebreeze/schema/presentation.schema.json",
       "!packages/slidebreeze/src/runtime/icons.ts"
     ]

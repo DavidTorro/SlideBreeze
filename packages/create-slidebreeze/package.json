@@ -1,6 +1,6 @@
 {
   "name": "create-slidebreeze",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Creates a SlideBreeze presentation project: pnpm create slidebreeze my-talk",
   "license": "MIT",
   "type": "module",

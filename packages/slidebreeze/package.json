@@ -1,6 +1,6 @@
 {
   "name": "slidebreeze",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Animated web presentations made with AI coding agents. One self-contained HTML file.",
   "license": "MIT",
   "type": "module",
@@ -78,7 +78,7 @@
     "sharp": "^0.35.6",
     "subset-font": "^2.10.0",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },

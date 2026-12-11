@@ -15,10 +15,11 @@ La entrada `./vite` debe seguir siendo compatible con Vite (el consumidor compil
 
 **S3 — Windows CI verde**
 Los tres test files que fallan en `windows-latest` deben pasar:
+
 - `test/dev-errors.test.ts` (3 fallos)
 - `test/cli-pdf.test.ts` (4 fallos)
 - `test/styles.test.ts` (1 fallo)
-Una vez verdes, añadir `Check (windows-latest)` de vuelta a los checks requeridos en branch protection.
+  Una vez verdes, añadir `Check (windows-latest)` de vuelta a los checks requeridos en branch protection.
 
 **S4 — PR#6 vite 8.4.2**
 La PR de Dependabot #6 (`vite 8.4.1 → 8.4.2`) falla en ubuntu-latest.
@@ -31,20 +32,21 @@ El release debe verificar que `pnpm create slidebreeze test-deck && cd test-deck
 
 ## Tasks
 
-| ID | Specs | Descripción | Commit |
-|---|---|---|---|
-| T1 | S1, S2 | Instalar tsdown, configurar build `src/ → dist/`, actualizar exports y files | pending |
-| T2 | S1, S2 | Verificar `pnpm create slidebreeze` end-to-end desde npm (tmpdir fuera del repo) | pending |
-| T3 | S3 | Diagnosticar y corregir los 3 test files que fallan en Windows | pending |
-| T4 | S3 | Re-añadir `Check (windows-latest)` a branch protection requerido | pending |
-| T5 | S4 | Resolver PR#6 vite 8.4.2 (merge o pin) | pending |
-| T6 | S5 | Changeset version, build, publish y GitHub Release estable | pending |
+| ID  | Specs  | Descripción                                                                      | Commit  |
+| --- | ------ | -------------------------------------------------------------------------------- | ------- |
+| T1  | S1, S2 | Instalar tsdown, configurar build `src/ → dist/`, actualizar exports y files     | pending |
+| T2  | S1, S2 | Verificar `pnpm create slidebreeze` end-to-end desde npm (tmpdir fuera del repo) | pending |
+| T3  | S3     | Diagnosticar y corregir los 3 test files que fallan en Windows                   | pending |
+| T4  | S3     | Re-añadir `Check (windows-latest)` a branch protection requerido                 | pending |
+| T5  | S4     | Resolver PR#6 vite 8.4.2 (merge o pin)                                           | pending |
+| T6  | S5     | Changeset version, build, publish y GitHub Release estable                       | pending |
 
 ## Log
 
 L1 — Solicitud original: "arreglamos estos 3 puntos — build pipeline, Windows CI, release estable — en otra sesión limpia".
 
 L2 — Contexto de la sesión anterior (2026-12-11):
+
 - `slidebreeze@0.3.0` y `create-slidebreeze@0.3.0` publicados en npm con TypeScript fuente.
 - `ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING` reproducido: `pnpm create slidebreeze` falla.
 - No hay `build` script en `packages/slidebreeze/package.json`; el root `pnpm build` construye los ejemplos HTML, no el paquete.

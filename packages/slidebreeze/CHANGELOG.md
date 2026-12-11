@@ -1,5 +1,23 @@
 # slidebreeze
 
+## 0.4.0
+
+### Minor Changes
+
+- Compile packages for npm publish; fix `pnpm create slidebreeze` from npm.
+  
+  **Build pipeline (S1, S2)**
+  
+  Both `slidebreeze` and `create-slidebreeze` now ship compiled JavaScript in `dist/` instead of TypeScript source. The `ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING` error that broke `pnpm create slidebreeze` and the `slidebreeze` CLI when installed from npm is fixed.
+  
+  - `slidebreeze`: `tsdown` compiles `src/ → dist/` (ESM `.mjs` + `.d.mts`). `publishConfig` overrides `bin` and `exports` to `dist/` on publish; the monorepo bin stays on `src/cli/bin.ts` (Node 22 type-stripping) so the dev workflow is unchanged.
+  - `create-slidebreeze`: same treatment; the `template/` folder (copy of `templates/default/`) is now bundled inside the package so `pnpm create slidebreeze` works offline without cloning the repo.
+  - Vite plugin: `runtimeFile()` now resolves to `dist/runtime/*.mjs` when running from the compiled package, fixing "Could not load …/src/runtime/icons.ts" during `slidebreeze build` in npm-installed projects.
+  
+  **Dependency update**
+  
+  - `vite` bumped from 8.4.1 to 8.4.2.
+
 ## 0.3.0
 
 ### Minor Changes
