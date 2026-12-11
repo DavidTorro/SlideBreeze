@@ -270,9 +270,7 @@ function core(): Plugin {
         };
         const urlKeys = [...(legacyGraph.urlToModuleMap?.keys() ?? [])].join("||");
         const idKeys = [...(legacyGraph.idToModuleMap?.keys() ?? [])].join("||");
-        process.stderr.write(
-          `[slidebreeze:diag] urls=${urlKeys}  ids=${idKeys}\n`,
-        );
+        process.stderr.write(`[slidebreeze:diag] urls=${urlKeys}  ids=${idKeys}\n`);
         for (const [url, mod] of legacyGraph.urlToModuleMap ?? []) {
           if (url.includes("slidebreeze")) mod.transformResult = null;
         }
