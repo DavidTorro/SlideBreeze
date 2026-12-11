@@ -13,6 +13,18 @@ Codex crear presentaciones expresivas y animadas. El agente diseña cada diaposi
 aporta el motor, las convenciones y las herramientas para previsualizar, comprobar, construir y
 exportar.
 
+## Para agentes de IA
+
+Si sos Claude Code, Codex u otro agente haciendo una **presentación nueva**:
+
+1. Leé [`templates/default/AGENTS.md`](templates/default/AGENTS.md) — tiene todo lo que necesitás.
+2. Ejecutá `pnpm create slidebreeze <nombre>` para crear un proyecto nuevo.
+3. Usá `slidebreeze dev` para previsualizar y `slidebreeze check` para autoverificar.
+
+Si estás trabajando **en el framework**, leé [`AGENTS.md`](AGENTS.md).
+
+---
+
 ## Cómo funciona
 
 Cada diapositiva es una carpeta: el diseño en `slide.tsx` y el contenido en `text.yaml`.

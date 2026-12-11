@@ -12,6 +12,18 @@ SlideBreeze is an open-source framework that lets AI coding agents such as Claud
 create expressive, animated presentations. The agent designs every slide; SlideBreeze provides the
 engine, the conventions and the tools to preview, check, build and export.
 
+## For AI coding agents
+
+If you are Claude Code, Codex, or another AI agent making a **new presentation**:
+
+1. Read [`templates/default/AGENTS.md`](templates/default/AGENTS.md) — it has everything you need.
+2. Run `pnpm create slidebreeze <name>` to scaffold a new project.
+3. Use `slidebreeze dev` to preview and `slidebreeze check` to self-verify.
+
+If you are working **on the framework itself**, read [`AGENTS.md`](AGENTS.md) instead.
+
+---
+
 ## How it works
 
 Each slide is a folder: the design in `slide.tsx`, the content in `text.yaml`.
