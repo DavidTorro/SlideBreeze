@@ -34,12 +34,12 @@ El release debe verificar que `pnpm create slidebreeze test-deck && cd test-deck
 
 | ID  | Specs  | Descripción                                                                      | Commit  |
 | --- | ------ | -------------------------------------------------------------------------------- | ------- |
-| T1  | S1, S2 | Instalar tsdown, configurar build `src/ → dist/`, actualizar exports y files     | pending |
-| T2  | S1, S2 | Verificar `pnpm create slidebreeze` end-to-end desde npm (tmpdir fuera del repo) | pending |
-| T3  | S3     | Diagnosticar y corregir los 3 test files que fallan en Windows                   | pending |
-| T4  | S3     | Re-añadir `Check (windows-latest)` a branch protection requerido                 | pending |
-| T5  | S4     | Resolver PR#6 vite 8.4.2 (merge o pin)                                           | pending |
-| T6  | S5     | Changeset version, build, publish y GitHub Release estable                       | pending |
+| T1  | S1, S2 | Instalar tsdown, configurar build `src/ → dist/`, actualizar exports y files     | 4fc5015 |
+| T2  | S1, S2 | Verificar `pnpm create slidebreeze` end-to-end desde npm (tmpdir fuera del repo) | bff1221 |
+| T3  | S3     | Diagnosticar y corregir los 3 test files que fallan en Windows                   | 26d5b9f |
+| T4  | S3     | Re-añadir `Check (windows-latest)` a branch protection requerido                 | — (API) |
+| T5  | S4     | Resolver PR#6 vite 8.4.2 (merge o pin)                                           | ec2e38b |
+| T6  | S5     | Changeset version, build, publish y GitHub Release estable                       | 99dd957 |
 
 ## Log
 
@@ -56,10 +56,7 @@ L2 — Contexto de la sesión anterior (2026-12-11):
 - PR#6 (vite 8.4.2): ubuntu + windows fallan; abierta, issue #8.
 - GitHub Release v0.3.0 creada como pre-release.
 
-## Cómo arrancar la próxima sesión
+## Estado final — CERRADO (sesión 2026-12-11)
 
-1. Leer este archivo hasta ## Log.
-2. Reproducir el error: `pnpm create slidebreeze test` en `/tmp`.
-3. Revisar `packages/slidebreeze/package.json` (scripts, exports, files, bin).
-4. Instalar `tsdown` y configurar el build antes de tocar exports.
-5. T1 → T2 → T3 → T4 → T5 → T6 en ese orden.
+Todas las tareas completadas. `slidebreeze@0.4.0` y `create-slidebreeze@0.4.0` publicados en npm.
+Fallos de Windows restantes (distintas causas) → `odd/tasks/windows-ci-remaining.md`.
