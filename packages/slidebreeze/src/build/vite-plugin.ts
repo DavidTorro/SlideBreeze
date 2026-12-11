@@ -258,10 +258,16 @@ function core(): Plugin {
       server.watcher.add([manifestPath, globalStylePath]);
       /** The entry is generated from presentation.json: drop the cached one and reload the page. */
       const reloadEntry = (): void => {
-        // The Vite 8 compat server.moduleGraph shim does not reliably propagate
-        // invalidation to what server.environments.client.transformRequest reads.
-        // Call invalidateAll() directly on the client environment's graph.
-        server.environments?.client?.moduleGraph.invalidateAll();
+        // Invalidate the virtual entry and styles modules so the next
+        // transformRequest re-runs the load hook with fresh presentation data.
+        // Invalidate both the per-environment graph (Vite 8) and the compat
+        // server.moduleGraph so the right cache is cleared on every platform.
+        for (const id of [ENTRY_ID, STYLES_ID]) {
+          const clientMod = server.environments?.client?.moduleGraph.getModuleById(id);
+          if (clientMod) server.environments!.client!.moduleGraph.invalidateModule(clientMod);
+          const legacyMod = server.moduleGraph.getModuleById(id);
+          if (legacyMod) server.moduleGraph.invalidateModule(legacyMod);
+        }
         server.ws?.send({ type: "full-reload" });
       };
       const errors = devErrorHandler(config.root, config.logger);
