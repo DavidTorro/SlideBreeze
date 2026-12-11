@@ -7,16 +7,24 @@
   "bin": {
     "create-slidebreeze": "./src/bin.ts"
   },
+  "publishConfig": {
+    "bin": {
+      "create-slidebreeze": "./dist/bin.mjs"
+    }
+  },
   "files": [
-    "src"
+    "dist",
+    "template"
   ],
   "engines": {
     "node": ">=22.18"
   },
   "scripts": {
+    "build": "tsdown && node scripts/copy-template.js",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11"
+    "@types/node": "^26.6.11",
+    "tsdown": "^0.23.10"
   }
 }

@@ -41,3 +41,4 @@ Thumbs.db
 
 # Internal design artboards (working files, not contribution docs)
 design/
+packages/create-slidebreeze/template/

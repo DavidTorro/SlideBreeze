@@ -42,7 +42,12 @@ import { findYamlValues, keyPath, TextYamlError, toPosix, yamlToModule } from ".
 
 /** Root folder of this package, whose runtime the slides and the entry import. */
 export const PACKAGE_DIR = fileURLToPath(new URL("../..", import.meta.url));
-const runtimeFile = (name: string): string => resolve(PACKAGE_DIR, "src", name);
+// In the monorepo (src/build/vite-plugin.ts) point to src/; compiled (dist/build/) point to dist/.
+const USING_DIST = import.meta.url.includes("/dist/");
+const runtimeFile = (name: string): string =>
+  USING_DIST
+    ? resolve(PACKAGE_DIR, "dist", name.replace(/\.ts$/, ".mjs"))
+    : resolve(PACKAGE_DIR, "src", name);
 
 /**
  * The framework imports of slides and of the entry, pointed at this package's own files: a project
