@@ -59,6 +59,11 @@ function code(t: Text, activeLines: readonly number[]): Child {
   );
 }
 export function cafeChapter(t: Text): Child {
+  // R4-002: validate code lines before using hardcoded active-line indices (max = 4).
+  const codeLines = (t.code as readonly unknown[]).map(String);
+  if (codeLines.length < 4) {
+    throw new RangeError(`cafeChapter needs at least 4 code lines (got ${codeLines.length}).`);
+  }
   if (String(t.kind) === "cafe-explore")
     return Interactive({
       id: "cafe-demand",
@@ -84,25 +89,33 @@ export function cafeChapter(t: Text): Child {
         </div>
       ),
     });
+  // R2-001: renamed count → cueCount (equals model.inner + 1, the number of cues, not of views).
   const model = demand(t),
-    count = model.inner + 1;
+    cueCount = model.inner + 1;
+  // R2-004 / R3-002 / R4-003: validate phaseWords length before indexing.
+  const phaseWords = t.phaseWords as readonly Child[];
+  if (phaseWords.length < cueCount + 1) {
+    throw new RangeError(
+      `cafeChapter needs ${cueCount + 1} phaseWords entries (got ${phaseWords.length}).`,
+    );
+  }
   return (
     <cafe-stage class="benchmark-stage">
-      {Array.from({ length: count + 1 }, (_, phase) => (
+      {Array.from({ length: cueCount + 1 }, (_, phase) => (
         <div data-cafe-view={phase} hidden={phase !== 0}>
           {product(
             t,
             model,
             Math.min(phase, model.inner),
-            phase > 0 && phase < count ? phase - 1 : null,
-            phase < count,
+            phase > 0 && phase < cueCount ? phase - 1 : null,
+            phase < cueCount,
           )}
-          {code(t, phase === 0 ? [1] : phase === count ? [4] : [2, 3])}
-          <p class="phase-explanation">{(t.phaseWords as readonly Child[])[phase]}</p>
+          {code(t, phase === 0 ? [1] : phase === cueCount ? [4] : [2, 3])}
+          <p class="phase-explanation">{phaseWords[phase]}</p>
         </div>
       ))}
       <div class="benchmark-cues">
-        {Array.from({ length: count }, (_, index) => (
+        {Array.from({ length: cueCount }, (_, index) => (
           <span data-cafe-cue="" step={index + 1} animate="fade" aria-hidden="true" />
         ))}
       </div>

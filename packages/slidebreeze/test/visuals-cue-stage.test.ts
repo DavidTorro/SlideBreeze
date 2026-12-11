@@ -198,6 +198,20 @@ describe("cueStage", () => {
     expect(pending.size).toBe(0);
   });
 
+  it("routes invalid structure through onError in still copies without setting phase", () => {
+    const live = make();
+    // Do not reveal: the clone must not inherit a phase attribute from the live element.
+    const copy = live.slide.cloneNode(true) as HTMLElement;
+    copy.setAttribute("data-slidebreeze-thumbnail", "");
+    const host = copy.firstElementChild as SceneElement;
+    // Remove one view so views.length !== cues.length + 1 → resolve throws.
+    host.querySelector("[data-view]")?.remove();
+    document.body.append(copy);
+    expect(live.errors).toHaveBeenCalledTimes(1);
+    expect(host.hasAttribute("data-explanation-phase")).toBe(false);
+    copy.remove();
+  });
+
   it("imports in Node without requiring a DOM until factory invocation", () => {
     const url = new NodeURL("../src/runtime/visuals/cue-stage.ts", import.meta.url).href;
     expect(

@@ -11,7 +11,7 @@ export interface CodePanelProps {
 
 /** A fresh semantic figure on every call; all strings render as escaped text. */
 export function CodePanel(input: CodePanelProps): VNode {
-  const { label, lines, activeLines, class: className } = { ...input };
+  const { label, lines, activeLines, class: className } = input;
   if (typeof label !== "string" || label.trim() === "") {
     throw new TypeError("CodePanel needs a nonempty literal label.");
   }

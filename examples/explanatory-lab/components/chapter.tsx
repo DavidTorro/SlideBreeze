@@ -143,29 +143,30 @@ function update(t: Text, zero: boolean): Child {
 }
 export function chapterSlide(t: Text): Child {
   const kind = String(t.kind);
-  const body = kind.startsWith("cafe") ? (
-    cafeChapter(t)
-  ) : kind === "product" ? (
-    product(t, 2)
-  ) : kind === "rank-one" ? (
-    stage(t, 1)
-  ) : kind === "cancellation" ? (
-    stage(t, 2)
-  ) : kind === "capacity" ? (
-    capacity(t)
-  ) : kind === "lora-update" ? (
-    update(t, false)
-  ) : kind === "zero-update" ? (
-    update(t, true)
-  ) : kind === "explore" ? (
-    explore(t)
-  ) : (
-    <ul class="limits">
-      {(t.items as readonly Child[]).map((item) => (
-        <li>{item}</li>
-      ))}
-    </ul>
-  );
+  const body =
+    kind === "cafe" || kind === "cafe-explore" ? (
+      cafeChapter(t)
+    ) : kind === "product" ? (
+      product(t, 2)
+    ) : kind === "rank-one" ? (
+      stage(t, 1)
+    ) : kind === "cancellation" ? (
+      stage(t, 2)
+    ) : kind === "capacity" ? (
+      capacity(t)
+    ) : kind === "lora-update" ? (
+      update(t, false)
+    ) : kind === "zero-update" ? (
+      update(t, true)
+    ) : kind === "explore" ? (
+      explore(t)
+    ) : (
+      <ul class="limits">
+        {(t.items as readonly Child[]).map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    );
   return (
     <section class={`benchmark kind-${kind}`}>
       <header>

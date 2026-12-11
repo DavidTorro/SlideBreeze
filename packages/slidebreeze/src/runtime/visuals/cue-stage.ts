@@ -54,6 +54,9 @@ export function cueStage(input: CueStageOptions): SceneElementClass {
     };
   }
 
+  // R4-001: memoize per-host validated resolution so still copies skip O(views²) re-validation.
+  const stillCache = new WeakMap<HTMLElement, () => void>();
+
   return sceneElement({
     ...(onError === undefined ? {} : { onError }),
     create({ host }) {
@@ -61,7 +64,17 @@ export function cueStage(input: CueStageOptions): SceneElementClass {
       return { draw, dispose() {} };
     },
     still({ host }) {
-      resolve(host)();
+      // R3-001: route invalid structure through onError; R4-001: cache resolved draw.
+      try {
+        let draw = stillCache.get(host);
+        if (!draw) {
+          draw = resolve(host);
+          stillCache.set(host, draw);
+        }
+        draw();
+      } catch (error) {
+        onError?.(error);
+      }
     },
   });
 }

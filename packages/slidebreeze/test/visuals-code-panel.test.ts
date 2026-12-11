@@ -55,7 +55,7 @@ describe("CodePanel", () => {
     expect(activeLines).toEqual([2, 1]);
   });
 
-  it.each([[0], [-1], [4], [1.5], [Number.NaN], [Number.POSITIVE_INFINITY], [1, 1]])(
+  it.each([[0], [-1], [4], [1.5], [Number.NaN], [Number.POSITIVE_INFINITY], [1, 1], [3, 3]])(
     "rejects invalid selection %j without changing caller data or output",
     (...selection) => {
       const activeLines = Object.freeze(selection.flat());
