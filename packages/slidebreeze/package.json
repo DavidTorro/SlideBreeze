@@ -18,13 +18,50 @@
     "./visuals": "./src/runtime/visuals/index.ts",
     "./schema/presentation.schema.json": "./schema/presentation.schema.json"
   },
+  "publishConfig": {
+    "bin": {
+      "slidebreeze": "./dist/cli/bin.mjs"
+    },
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "./jsx-runtime": {
+        "types": "./dist/runtime/jsx-runtime.d.mts",
+        "default": "./dist/runtime/jsx-runtime.mjs"
+      },
+      "./jsx-dev-runtime": {
+        "types": "./dist/runtime/jsx-dev-runtime.d.mts",
+        "default": "./dist/runtime/jsx-dev-runtime.mjs"
+      },
+      "./vite": {
+        "types": "./dist/build/vite-plugin.d.mts",
+        "default": "./dist/build/vite-plugin.mjs"
+      },
+      "./internal": {
+        "types": "./dist/runtime/internal.d.mts",
+        "default": "./dist/runtime/internal.mjs"
+      },
+      "./icons": {
+        "types": "./dist/runtime/icons.d.mts",
+        "default": "./dist/runtime/icons.mjs"
+      },
+      "./visuals": {
+        "types": "./dist/runtime/visuals/index.d.mts",
+        "default": "./dist/runtime/visuals/index.mjs"
+      },
+      "./schema/presentation.schema.json": "./schema/presentation.schema.json"
+    }
+  },
   "files": [
-    "src",
+    "dist",
     "schema",
     "fonts",
     "templates"
   ],
   "scripts": {
+    "build": "tsdown",
     "typecheck": "tsc --noEmit",
     "schema": "node scripts/write-schema.ts",
     "icons": "node scripts/write-icons.ts"
@@ -47,6 +84,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "happy-dom": "^21.0.4"
+    "happy-dom": "^21.0.4",
+    "tsdown": "^0.23.10"
   }
 }

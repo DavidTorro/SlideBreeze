@@ -5,7 +5,16 @@
     "jsxImportSource": "slidebreeze",
     "types": ["node"],
     "noEmit": true,
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "slidebreeze": ["./src/index.ts"],
+      "slidebreeze/jsx-runtime": ["./src/runtime/jsx-runtime.ts"],
+      "slidebreeze/jsx-dev-runtime": ["./src/runtime/jsx-dev-runtime.ts"],
+      "slidebreeze/vite": ["./src/build/vite-plugin.ts"],
+      "slidebreeze/internal": ["./src/runtime/internal.ts"],
+      "slidebreeze/icons": ["./src/runtime/icons.ts"],
+      "slidebreeze/visuals": ["./src/runtime/visuals/index.ts"]
+    }
   },
   "include": ["src", "scripts", "test", "vitest.config.ts"]
 }
