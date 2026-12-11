@@ -262,8 +262,11 @@ function core(): Plugin {
         // iterate urlToModuleMap directly and clear transformResult so the next
         // transformRequest re-runs the load hook with fresh presentation data.
         const clientGraph: unknown = server.environments?.client?.moduleGraph;
-        for (const [url, mod] of (clientGraph as Map<string, { transformResult: unknown }> | undefined)
-          ? (clientGraph as { urlToModuleMap: Map<string, { transformResult: unknown }> }).urlToModuleMap
+        for (const [url, mod] of (clientGraph as
+          | Map<string, { transformResult: unknown }>
+          | undefined)
+          ? (clientGraph as { urlToModuleMap: Map<string, { transformResult: unknown }> })
+              .urlToModuleMap
           : []) {
           if (typeof url === "string" && url.includes("slidebreeze")) {
             mod.transformResult = null;
