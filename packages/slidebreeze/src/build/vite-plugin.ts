@@ -260,12 +260,12 @@ function core(): Plugin {
       const reloadEntry = (): void => {
         // Setting transformResult=null through the compat server.moduleGraph wrapper
         // does not propagate to the real EnvironmentModuleNode on Windows Vite 8.
-        // Call invalidateModule() on the client environment's own EnvironmentModuleGraph,
-        // which operates on EnvironmentModuleNode objects and reliably zeroes the cache.
-        const clientEnv = server.environments?.client;
-        if (clientEnv) {
-          for (const [url, mod] of clientEnv.moduleGraph.urlToModuleMap) {
-            if (url.includes("slidebreeze")) clientEnv.moduleGraph.invalidateModule(mod);
+        // The client environment key may differ across platforms, so iterate all
+        // environments and call invalidateModule() on the EnvironmentModuleGraph
+        // that owns the module, so the cache is reliably zeroed on the real node.
+        for (const env of Object.values(server.environments ?? {})) {
+          for (const [url, mod] of env.moduleGraph.urlToModuleMap) {
+            if (url.includes("slidebreeze")) env.moduleGraph.invalidateModule(mod);
           }
         }
         server.ws?.send({ type: "full-reload" });
