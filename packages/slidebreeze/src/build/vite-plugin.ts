@@ -258,7 +258,7 @@ function core(): Plugin {
       server.watcher.add([manifestPath, globalStylePath]);
       /** The entry is generated from presentation.json: drop the cached one and reload the page. */
       const reloadEntry = (): void => {
-        const graph = server.environments.client.moduleGraph;
+        const graph = server.moduleGraph;
         for (const id of [ENTRY_ID, STYLES_ID]) {
           const module = graph.getModuleById(id);
           if (module) graph.invalidateModule(module);
