@@ -272,11 +272,30 @@ function core(): Plugin {
           };
           graph.resolvedUrlCache?.clear();
           for (const [url, mod] of graph.urlToModuleMap) {
-            if (url.includes("slidebreeze")) env.moduleGraph.invalidateModule(mod);
+            if (url.includes("slidebreeze")) {
+              env.moduleGraph.invalidateModule(mod);
+              // Belt-and-suspenders: also zero fields directly in case the
+              // invalidateModule call doesn’t reach the real EnvironmentModuleNode.
+              const m = mod as unknown as Record<string, unknown>;
+              m["transformResult"] = null;
+              m["etag"] = undefined;
+            }
           }
           for (const [id, mod] of graph.idToModuleMap) {
-            if (id.includes("slidebreeze")) env.moduleGraph.invalidateModule(mod);
+            if (id.includes("slidebreeze")) {
+              env.moduleGraph.invalidateModule(mod);
+              const m = mod as unknown as Record<string, unknown>;
+              m["transformResult"] = null;
+              m["etag"] = undefined;
+            }
           }
+        }
+        // Also clear any pending-transform deduplication map that Vite may keep
+        // per environment to avoid duplicate concurrent transforms.
+        const clientAny = server.environments?.client as unknown as Record<string, unknown>;
+        for (const url of [ENTRY_URL, STYLES_URL]) {
+          (clientAny?._pendingRequests as Map<string, unknown> | undefined)?.delete(url);
+          (clientAny?.pendingRequests as Map<string, unknown> | undefined)?.delete(url);
         }
         server.ws?.send({ type: "full-reload" });
       };
