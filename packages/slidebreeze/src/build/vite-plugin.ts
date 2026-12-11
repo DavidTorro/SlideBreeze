@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { basename, relative, resolve, sep } from "node:path";
+import { basename, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import type { Plugin, ResolvedConfig } from "vite";
@@ -277,7 +277,7 @@ function core(): Plugin {
         } catch {
           return;
         }
-        const dir = dirs.find((dir) => file.startsWith(toPosix(resolve(config.root, dir)) + "/"));
+        const dir = dirs.find((dir) => file.startsWith(`${toPosix(resolve(config.root, dir))}/`));
         if (dir === undefined) return;
         for (const name of SLIDE_FILES) {
           for (const module of server.moduleGraph.getModulesByFile(
