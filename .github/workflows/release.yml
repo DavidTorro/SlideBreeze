@@ -31,7 +31,7 @@ jobs:
 
       # Opens a "Version packages" pull request when there are changesets.
       # Merging that pull request publishes the packages.
-      - uses: changesets/action@v1
+      - uses: changesets/action@v2
         with:
           version: pnpm version-packages
           publish: pnpm release
