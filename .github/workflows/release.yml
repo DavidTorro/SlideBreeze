@@ -33,7 +33,7 @@ jobs:
       # Merging that pull request publishes the packages.
       - uses: changesets/action@v2
         with:
-          version: pnpm version-packages
+          version-script: pnpm version-packages
           publish-script: pnpm release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
