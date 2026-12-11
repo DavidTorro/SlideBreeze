@@ -1,7 +1,7 @@
 # Explanatory quality as a reusable framework capability
 
 Branch: `feat/mvp-completion`; baseline: `2db60ff`.
-Status: T1 architecture map completed after corrected session-profile selection; T2 benchmark design/implementation in progress. Prior quota failures remain recorded.
+Status: T1 mapped; T2 benchmark built and self-checked; T3/T4 disjoint extractions in progress. Cross-domain integration and independent/native closure remain pending. Prior quota failures remain recorded.
 
 ## Specs
 
@@ -18,10 +18,10 @@ Status: T1 architecture map completed after corrected session-profile selection;
 ## Tasks
 
 - T1 — S1-S3: map existing capabilities, proven gaps, candidate edit surfaces and verification routes; route: configured read-only explorer; completed by mxfyxwwu-u-2atw, Matrix public interface spot-checked; commit `5cbc97e`.
-- T2 — S2-S3: author and visually review a demanding reference chapter using the existing framework first; route: parent after T1, design skill/canvas before UI work; completed benchmark5browser/13states/PDF8 plus root969/types/lint, visual review; commit pending.
-- T3 — S1-S3: extract generic matrix product/trace/model/view, focused public-export tests and mirrored guides; route: bounded writer, disjoint from T4; pending; commit pending.
-- T4 — S1-S3: extract cue-phase/code coordination, focused tests and mirrored guides; route: bounded writer, disjoint from T3; pending; commit pending.
-- T5 — S1-S3: adopt public APIs in the benchmark, demonstrate café ordering/ingredient reuse and update agent recipes; route: parent after T3/T4; pending; commit pending.
+- T2 — S2-S3: author and visually review a demanding reference chapter using the existing framework first; route: parent after T1, design skill/canvas before UI work; implementation/self-check complete: 5 browser tests, 13 reviewed states, selectable PDF8 and root969/types/lint; commit `1abcbb9`. Independent/native closure remains T6.
+- T3 — S1-S3: extract generic matrix product/trace/model/view, focused public-export tests and mirrored guides; route: bounded writer, disjoint from T4; in progress; commit pending.
+- T4 — S1-S3: extract cue-phase/code coordination, focused tests and mirrored guides; route: bounded writer, disjoint from T3; in progress; commit pending.
+- T5 — S1-S3: adopt public APIs in the benchmark, demonstrate café ordering/ingredient reuse and update agent recipes; route: parent after T3/T4; complete: 7 browser tests, 18 screenshotted states, 0 errors/warnings, PDF 10 pages, root 1028 unit tests; commit `54cd52b`.
 - T6 — S1-S3: final explanatory/visual assessment and functional preservation, with risk-appropriate independent/native verification and explicit remaining gaps; route: parent after T5; pending; commit pending.
 
 ## Log
@@ -47,3 +47,4 @@ Status: T1 architecture map completed after corrected session-profile selection;
 
 - L15 — T2browserjob37:3passed; checkexit1with8code-boxoverflowsby14px. Causewasdata-cellheightalsoapplyingtotheblanktableheadercorner; scopedcellgeometrytotbody ratherthanweakeningchecker/shrinkingtext. Addednativewidth1/3/negative/zero andactual390pxhit-area checks (120logicalpxinputheight/reset). Job38 exit0:validate/types,5browser,13states0errors/0warnings. Rootjob39 exit0lint/alltypes/969unit plusPDF8pages; readerconfirmedselectabletext/1440×810andfinalcancellationphase. All13statesinspectedincontactsheet; mathematicaltermreadoutsincludeexplicit=; no quality/user-study certification inferred.
 - L16 — Benchmarkpressureisnowconcrete: productvalidation/cloning/trace/rendercoordination incomponents/product.tsx andstable-cue/code-selection machinery incomponents/steps.tsx. Theseare2independentheavyextractionunitswiththeirtests/docs, soT3/T4routeastwodisjointwriterslaunchedtogether. No newcell-anchorgraph/symbolicalgebra/globalcontroller needed. Parentintegrationremainsdependentandinline.
+- L17 — T5 commit `54cd52b`: benchmark migrated to public APIs (matrixProduct / MatrixProduct / cueStage / CodePanel from slidebreeze/visuals; no private multiplication or controller). Café orders × recipes domain added: orders [[2,1],[1,3]] × ingredients [[3,1],[1,2]] = [[7,4],[6,7]], named axes (North/South, Muffin/Cookie, Flour/Sugar), slides 09-cafe and 10-cafe-explore, component cafe.tsx, test cafe.spec.ts. Browser tests: 7 passed (boundaries ×2, café ×2, chapter ×3), 18 screenshotted states, 0 errors/0 warnings. PDF 10 pages, selectable text, final café semantic-axis phase. Root unit tests: 1028 passed (97 files). Cross-domain reuse proved: identical public cue/code machinery, different subject. Local gates green; independent verification unavailable (0 tests, limit exhausted); native review pending consent for earlier commit fe2b460. T6 remains pending.
