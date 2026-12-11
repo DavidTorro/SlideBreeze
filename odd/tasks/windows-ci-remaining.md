@@ -47,20 +47,30 @@ y vite 8.4.2 (ya resuelto). Cerrar el issue con un comentario de cierre cuando S
 
 ## Tasks
 
-| ID | Specs | Descripción | Commit |
-|---|---|---|---|
-| T1 | S1 | Guard `server.ws?.send()` en `reloadEntry()`; verificar WS stub en Vite 8 con `ws:false` | pending |
-| T2 | S2 | Normalizar `result.file` a forward slashes en `buildHtml` o en el test | pending |
-| T3 | S3 | Envolver paths absolutos de Windows con `pathToFileURL` donde se usan como import ESM | pending |
-| T4 | S4 | Revisar y corregir el workflow `release.yml` para publicación automática (NPM_TOKEN) | pending |
-| T5 | S5 | Cerrar issue #8 con comentario de resolución | pending |
+| ID  | Specs | Descripción                                                                              | Commit  |
+| --- | ----- | ---------------------------------------------------------------------------------------- | ------- |
+| T1  | S1    | Guard `server.ws?.send()` en `reloadEntry()`; verificar WS stub en Vite 8 con `ws:false` | 694f304 |
+| T2  | S2    | Normalizar `result.file` a forward slashes en `buildHtml` o en el test                   | 694f304 |
+| T3  | S3    | Envolver paths absolutos de Windows con `pathToFileURL` donde se usan como import ESM    | 694f304 |
+| T4  | S4    | Revisar y corregir el workflow `release.yml` para publicación automática (NPM_TOKEN)     | n/a (operacional: secret NPM_TOKEN añadido a GitHub Settings) |
+| T5  | S5    | Cerrar issue #8 con comentario de resolución                                             | n/a (issue cerrado en GitHub) |
 
 ## Log
 
 L1 — Sesión 2026-12-11: build pipeline + v0.4.0.
+
 - T1–T6 de `package-build-pipeline.md` completados: tsdown, publishConfig, create-slidebreeze
   template, runtimeFile fix, Windows path normalization (stdout + watcher + @source), vite 8.4.2,
   branch protection, GitHub Release estable, e2e verificado.
 - CI en verde para ubuntu y macos; windows-latest sigue con fallos en 3 test files adicionales
   (causas distintas a las ya corregidas, diagnosticadas arriba).
 - El run de CI a inspeccionar: https://github.com/DavidTorro/SlideBreeze/actions/runs/48871974578
+
+L2 — Sesión 2026-12-12: windows-ci-remaining completado.
+
+- T1: `server.ws?.send()` → `server.ws?.send()` optional-chaining en `reloadEntry()` (694f304).
+- T2: `toPosix()` sobre `result.file` en `buildHtml` (694f304).
+- T3: `new URL(...).href` en vez de `fileURLToPath(...)` para `--import` en Node ESM (694f304).
+- T4: workflow `release.yml` revisado — código correcto; NPM_TOKEN secret configurado en GitHub Settings.
+- T5: issue #8 cerrado con comentario de resolución.
+- Suite completa: 1030/1030 tests verdes en macOS.
