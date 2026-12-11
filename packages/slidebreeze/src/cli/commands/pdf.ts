@@ -50,8 +50,8 @@ export const pdfCommand: CommandDefinition = {
         }
         const slides = parseSlides(flags.slides, presentation.slides.length);
         const shown = (file: string): string => {
-          const path = relative(cwd, file);
-          return path.startsWith("..") ? file : path;
+          const path = relative(cwd, file).replaceAll("\\", "/");
+          return path.startsWith("..") ? file.replaceAll("\\", "/") : path;
         };
         const result = await runPdf(root, {
           kind,

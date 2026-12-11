@@ -47,7 +47,8 @@ describe("presentation stylesheet", () => {
   });
 
   it("reads classes from the code of every slide folder, never from its texts", () => {
-    expect(css()).toContain('@source "/deck/slides/01-intro/**/*.{tsx,ts,jsx,js}";');
+    // Match the suffix only: on Windows resolve() prepends the drive letter (C:/deck/...)
+    expect(css()).toMatch(/@source "[^"]*\/slides\/01-intro\/\*\*\/\*\.\{tsx,ts,jsx,js\}";/);
   });
 
   it("refuses a color that would break out of the stylesheet", () => {

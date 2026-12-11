@@ -253,8 +253,8 @@ function core(): Plugin {
     },
 
     configureServer(server) {
-      const manifestPath = resolve(config.root, "presentation.json");
-      const globalStylePath = resolve(config.root, GLOBAL_STYLE_FILE);
+      const manifestPath = toPosix(resolve(config.root, "presentation.json"));
+      const globalStylePath = toPosix(resolve(config.root, GLOBAL_STYLE_FILE));
       server.watcher.add([manifestPath, globalStylePath]);
       /** The entry is generated from presentation.json: drop the cached one and reload the page. */
       const reloadEntry = (): void => {
@@ -277,7 +277,7 @@ function core(): Plugin {
         } catch {
           return;
         }
-        const dir = dirs.find((dir) => file.startsWith(resolve(config.root, dir) + sep));
+        const dir = dirs.find((dir) => file.startsWith(toPosix(resolve(config.root, dir)) + "/"));
         if (dir === undefined) return;
         for (const name of SLIDE_FILES) {
           for (const module of server.moduleGraph.getModulesByFile(
@@ -288,7 +288,7 @@ function core(): Plugin {
         }
       };
       const onFileEvent = (event: "add" | "change" | "unlink", path: string): void => {
-        const file = resolve(path);
+        const file = toPosix(resolve(path));
         errors.reset();
         if (event !== "change") reloadSlideOf(file);
         if (file === manifestPath) {

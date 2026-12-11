@@ -22,8 +22,9 @@ export const buildCommand: CommandDefinition = {
           throw new CliError(formatBuildError(error, root));
         });
         const size = (Buffer.byteLength(html) / 1024).toFixed(1);
-        const shown = relative(cwd, file);
-        console.log(`slidebreeze: wrote ${shown.startsWith("..") ? file : shown} (${size} KB)`);
+        const shown = relative(cwd, file).replaceAll("\\", "/");
+        const absShown = file.replaceAll("\\", "/");
+        console.log(`slidebreeze: wrote ${shown.startsWith("..") ? absShown : shown} (${size} KB)`);
       });
   },
 };
