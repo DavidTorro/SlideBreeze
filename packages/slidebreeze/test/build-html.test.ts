@@ -1,13 +1,13 @@
 // @vitest-environment node
 import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type BuildResult, buildHtml } from "../src/build/build-html.ts";
 
 const root = fileURLToPath(new URL("./fixtures/deck", import.meta.url));
-const outDir = `${root}/output`;
+const outDir = join(root, "output");
 const slides = [{ id: "intro", dir: "slides/01-intro" }];
 let result: BuildResult;
 
@@ -22,7 +22,7 @@ afterAll(() => {
 
 describe("single HTML build", () => {
   it("writes output/<id>.html and nothing else", () => {
-    expect(result.file).toBe(`${outDir}/fixture.html`);
+    expect(result.file).toBe(resolve(outDir, "fixture.html"));
     expect(readdirSync(outDir)).toEqual(["fixture.html"]);
   });
 

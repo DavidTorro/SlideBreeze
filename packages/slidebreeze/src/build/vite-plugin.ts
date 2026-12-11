@@ -258,11 +258,10 @@ function core(): Plugin {
       server.watcher.add([manifestPath, globalStylePath]);
       /** The entry is generated from presentation.json: drop the cached one and reload the page. */
       const reloadEntry = (): void => {
-        const graph = server.moduleGraph;
-        for (const id of [ENTRY_ID, STYLES_ID]) {
-          const module = graph.getModuleById(id);
-          if (module) graph.invalidateModule(module);
-        }
+        // getModuleById on the Vite 8 compat shim only searches one environment
+        // and misses virtual modules on Windows; invalidateAll() correctly routes
+        // to every environment's moduleGraph.
+        server.moduleGraph.invalidateAll();
         server.ws?.send({ type: "full-reload" });
       };
       const errors = devErrorHandler(config.root, config.logger);

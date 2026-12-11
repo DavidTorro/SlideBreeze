@@ -10,7 +10,6 @@ import { loadPresentation } from "./project.ts";
 import { assetFile, nameAsset, sizeWarning } from "./size-report.ts";
 import { videoWarning } from "./video.ts";
 import slidebreeze, { ENTRY_URL } from "./vite-plugin.ts";
-import { toPosix } from "./yaml-module.ts";
 
 /** Where the build tells what it did (a font downloaded…) and warns, as it goes. */
 export interface BuildLog {
@@ -85,7 +84,7 @@ export async function buildHtml(root: string, options: BuildOptions = {}): Promi
   // The last word on the no-network guarantee: nothing is written if an address slipped through.
   checkNoRemoteAddresses(html, root, presentation);
 
-  const file = toPosix(resolve(root, "output", `${id}.html`));
+  const file = resolve(root, "output", `${id}.html`);
   mkdirSync(resolve(root, "output"), { recursive: true });
   writeFileSync(file, html);
 
