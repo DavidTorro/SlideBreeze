@@ -1,0 +1,10 @@
+# Default owner for everything — all PRs require review from @DavidTorro.
+# Add paths below to route specific areas to other maintainers when the team grows.
+* @DavidTorro
+
+# Runtime and public API changes are highest risk
+packages/slidebreeze/src/runtime/ @DavidTorro
+packages/slidebreeze/src/runtime/visuals/ @DavidTorro
+
+# Specification is a contract — always needs owner sign-off
+docs/spec/ @DavidTorro
