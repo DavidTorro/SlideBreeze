@@ -47,13 +47,13 @@ y vite 8.4.2 (ya resuelto). Cerrar el issue con un comentario de cierre cuando S
 
 ## Tasks
 
-| ID  | Specs | Descripción                                                                              | Commit  |
-| --- | ----- | ---------------------------------------------------------------------------------------- | ------- |
-| T1  | S1    | Guard `server.ws?.send()` en `reloadEntry()`; verificar WS stub en Vite 8 con `ws:false` | 694f304 |
-| T2  | S2    | Normalizar `result.file` a forward slashes en `buildHtml` o en el test                   | 694f304 |
-| T3  | S3    | Envolver paths absolutos de Windows con `pathToFileURL` donde se usan como import ESM    | 694f304 |
+| ID  | Specs | Descripción                                                                              | Commit                                                        |
+| --- | ----- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| T1  | S1    | Guard `server.ws?.send()` en `reloadEntry()`; verificar WS stub en Vite 8 con `ws:false` | 694f304                                                       |
+| T2  | S2    | Normalizar `result.file` a forward slashes en `buildHtml` o en el test                   | 694f304                                                       |
+| T3  | S3    | Envolver paths absolutos de Windows con `pathToFileURL` donde se usan como import ESM    | 694f304                                                       |
 | T4  | S4    | Revisar y corregir el workflow `release.yml` para publicación automática (NPM_TOKEN)     | n/a (operacional: secret NPM_TOKEN añadido a GitHub Settings) |
-| T5  | S5    | Cerrar issue #8 con comentario de resolución                                             | n/a (issue cerrado en GitHub) |
+| T5  | S5    | Cerrar issue #8 con comentario de resolución                                             | n/a (issue cerrado en GitHub)                                 |
 
 ## Log
 
