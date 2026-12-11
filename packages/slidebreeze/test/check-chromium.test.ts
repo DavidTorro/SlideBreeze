@@ -1,6 +1,5 @@
 // @vitest-environment node
 import { rmSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import type { Browser } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { launchChromium } from "../src/check/chromium.ts";
@@ -77,7 +76,7 @@ describe("Chromium the first time (spec §14.2)", () => {
 });
 
 /** Fails the process as soon as anything loads Playwright. */
-const NO_PLAYWRIGHT = fileURLToPath(new URL("./no-playwright.mjs", import.meta.url));
+const NO_PLAYWRIGHT = new URL("./no-playwright.mjs", import.meta.url).href;
 
 describe("dev and build never load Playwright", () => {
   let root: string;

@@ -263,7 +263,7 @@ function core(): Plugin {
           const module = graph.getModuleById(id);
           if (module) graph.invalidateModule(module);
         }
-        server.ws.send({ type: "full-reload" });
+        server.ws?.send({ type: "full-reload" });
       };
       const errors = devErrorHandler(config.root, config.logger);
       /**
