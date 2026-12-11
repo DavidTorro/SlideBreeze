@@ -258,15 +258,16 @@ function core(): Plugin {
       server.watcher.add([manifestPath, globalStylePath]);
       /** The entry is generated from presentation.json: drop the cached one and reload the page. */
       const reloadEntry = (): void => {
-        // Invalidate the virtual entry and styles modules so the next
+        // getModuleById fails for virtual (\0-prefixed) modules on Windows Vite 8;
+        // iterate urlToModuleMap directly and clear transformResult so the next
         // transformRequest re-runs the load hook with fresh presentation data.
-        // Invalidate both the per-environment graph (Vite 8) and the compat
-        // server.moduleGraph so the right cache is cleared on every platform.
-        for (const id of [ENTRY_ID, STYLES_ID]) {
-          const clientMod = server.environments?.client?.moduleGraph.getModuleById(id);
-          if (clientMod) server.environments!.client!.moduleGraph.invalidateModule(clientMod);
-          const legacyMod = server.moduleGraph.getModuleById(id);
-          if (legacyMod) server.moduleGraph.invalidateModule(legacyMod);
+        const clientGraph: unknown = server.environments?.client?.moduleGraph;
+        for (const [url, mod] of (clientGraph as Map<string, { transformResult: unknown }> | undefined)
+          ? (clientGraph as { urlToModuleMap: Map<string, { transformResult: unknown }> }).urlToModuleMap
+          : []) {
+          if (typeof url === "string" && url.includes("slidebreeze")) {
+            mod.transformResult = null;
+          }
         }
         server.ws?.send({ type: "full-reload" });
       };
