@@ -258,14 +258,24 @@ function core(): Plugin {
       server.watcher.add([manifestPath, globalStylePath]);
       /** The entry is generated from presentation.json: drop the cached one and reload the page. */
       const reloadEntry = (): void => {
-        // Setting transformResult=null through the compat server.moduleGraph wrapper
-        // does not propagate to the real EnvironmentModuleNode on Windows Vite 8.
-        // The client environment key may differ across platforms, so iterate all
-        // environments and call invalidateModule() on the EnvironmentModuleGraph
-        // that owns the module, so the cache is reliably zeroed on the real node.
+        // The compat server.moduleGraph wrapper's transformResult setter does not
+        // propagate to the real EnvironmentModuleNode on Windows Vite 8.
+        // Iterate every environment's real EnvironmentModuleGraph, clear the
+        // resolvedUrlCache (Vite caches URL→ID mappings there), and call
+        // invalidateModule on every slidebreeze entry in both urlToModuleMap and
+        // idToModuleMap so no stale transform result survives the reload.
         for (const env of Object.values(server.environments ?? {})) {
-          for (const [url, mod] of env.moduleGraph.urlToModuleMap) {
+          const graph = env.moduleGraph as unknown as {
+            urlToModuleMap: Map<string, import("vite").EnvironmentModuleNode>;
+            idToModuleMap: Map<string, import("vite").EnvironmentModuleNode>;
+            resolvedUrlCache?: Map<string, unknown>;
+          };
+          graph.resolvedUrlCache?.clear();
+          for (const [url, mod] of graph.urlToModuleMap) {
             if (url.includes("slidebreeze")) env.moduleGraph.invalidateModule(mod);
+          }
+          for (const [id, mod] of graph.idToModuleMap) {
+            if (id.includes("slidebreeze")) env.moduleGraph.invalidateModule(mod);
           }
         }
         server.ws?.send({ type: "full-reload" });
