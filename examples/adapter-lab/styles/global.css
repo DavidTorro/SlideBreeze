@@ -1,0 +1,89 @@
+/* Pieces shared by every slide of the Adapter Lab, through Tailwind (spec §12). */
+
+/* The page: 112 px margins, room at the bottom for the folio. */
+.lab-slide {
+  @apply relative flex h-full flex-col overflow-hidden px-[112px] pt-[88px] pb-[132px];
+}
+
+/* Small uppercase label above a title. */
+.kicker {
+  @apply text-[24px] leading-none font-bold tracking-[4px] uppercase;
+}
+
+/* Chapter marker: number and name of the idea. */
+.chip {
+  @apply text-[22px] leading-none font-semibold tracking-[2px] text-accent uppercase;
+}
+
+/* Big titles: tight, heavy, emphasis in the accent color instead of italics. */
+.display {
+  @apply font-heading leading-[1.02] font-bold tracking-[-0.045em];
+
+  & em {
+    @apply text-accent not-italic;
+  }
+}
+
+.on-navy .display em,
+.on-navy .chip {
+  @apply text-sky;
+}
+
+.lede {
+  @apply text-[34px] leading-[1.42];
+}
+
+/* Footer line with the deck name and the page number. */
+.folio {
+  @apply absolute right-[112px] bottom-[48px] left-[112px] flex justify-between border-t border-current pt-[20px] text-[20px] tracking-[2px] uppercase;
+}
+
+/* Formulas and code: tabular figures keep columns of numbers aligned. */
+.formula {
+  @apply font-semibold tracking-[-0.02em] tabular-nums;
+}
+
+/* ── <lab-scene>: the 3D scene and its still (components/lab-scene.ts) ───────────────────── */
+
+lab-scene {
+  @apply relative block;
+}
+
+lab-scene > canvas {
+  @apply block;
+}
+
+/* Keep the fallback laid out for step animations. Opacity also covers descendants whose
+ * inline step visibility is visible; visibility hides the fallback itself and its focus. */
+lab-scene[data-scene-state="ready"] > [data-scene-fallback] {
+  @apply pointer-events-none invisible absolute inset-0 opacity-0;
+}
+
+/* Controls only make sense on a live scene. */
+lab-scene:not([data-scene-state="ready"]) [data-scene-controls] {
+  @apply hidden;
+}
+
+[data-scene-command="toggle"] [data-when="rotating"],
+lab-scene[data-scene-playing="true"] [data-scene-command="toggle"] [data-when="paused"] {
+  @apply hidden;
+}
+
+lab-scene[data-scene-playing="true"] [data-scene-command="toggle"] [data-when="rotating"] {
+  @apply inline;
+}
+
+/* The public scene lifecycle marks copies as still and removes their drawing view. */
+
+/* Buttons over the scene: quiet, with a clear focus ring (spec §18). */
+.scene-button {
+  @apply cursor-pointer rounded-full border-2 border-accent bg-bg px-[22px] py-[10px] text-[20px] font-semibold text-accent;
+
+  &:hover {
+    @apply bg-frost;
+  }
+
+  &:focus-visible {
+    @apply outline-[6px] outline-offset-[4px] outline-text outline-solid;
+  }
+}

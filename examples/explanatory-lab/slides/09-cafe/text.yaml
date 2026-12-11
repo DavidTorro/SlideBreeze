@@ -1,0 +1,48 @@
+orders:
+  - - 2
+    - 1
+  - - 1
+    - 3
+recipes:
+  - - 3
+    - 1
+  - - 1
+    - 2
+rowHeaders:
+  - North
+  - South
+innerHeaders:
+  - Muffin
+  - Cookie
+columnHeaders:
+  - Flour
+  - Sugar
+leftName: Orders by product
+rightName: Recipe portions
+resultName: Ingredient demand
+selected: "Selected demand:"
+contributions: Product contributions
+pending: "?"
+shape: Shape
+codeLabel: Equivalent Python
+code:
+  - total = 0
+  - "for product in range(len(orders[cafe])):"
+  - "    total += orders[cafe][product] * recipes[product][ingredient]"
+  - demand[cafe][ingredient] = total
+source: Illustrative café plan · portions, not a real recipe
+total: "10"
+id: cafe
+heading: Same operation. Different meaning.
+lead: Café rows contain orders by product. Recipe rows contain ingredient portions per product.
+  Matching product labels connect the two tables.
+phaseWords:
+  - Choose North café and flour. Read the shared product labels before multiplying.
+  - Two muffins × three flour portions each = six flour portions.
+  - One cookie × one flour portion adds one. North needs seven flour portions in total.
+  - The same sum fills one demand cell. Flour and sugar have separate columns.
+notes: Transfer the row–column model without calling café demand a rank, model or training result.
+  Orders [[2,1],[1,3]] multiplied by recipes [[3,1],[1,2]] must produce [[7,4],[6,7]]. Units are
+  illustrative portions, not a real food recipe.
+kind: cafe
+number: "9"

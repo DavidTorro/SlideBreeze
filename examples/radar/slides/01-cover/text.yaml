@@ -1,0 +1,13 @@
+kicker: Radar / A local AI workflow
+title:
+  - One signal.
+  - Not *more noise.*
+lede: Read a few sources every morning. Keep only what changed. Turn it into one short email worth opening.
+meta: An illustrative walkthrough · original schematics · no private data
+markAlt: A radar sweep over faint dots; a single dot is highlighted as the one signal worth reading.
+folio:
+  left: Radar · A local AI workflow
+  right: "01 / 09"
+notes: |
+  This talk walks through Radar, a small workflow that reads a few sources each morning and writes one short email.
+  The promise is modest on purpose: one signal, not more noise. Everything shown is an illustrative example, not a real run.

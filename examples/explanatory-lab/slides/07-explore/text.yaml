@@ -1,0 +1,72 @@
+leftName: B · left factor
+rightName: A · right factor
+resultName: B × A · product
+selected: Selected output
+contributions: Contributions so far
+pending: "?"
+shape: Shape
+codeLabel: Equivalent Python
+code:
+  - total = 0
+  - "for k in range(r):"
+  - "    total += B[row][k] * A[k][column]"
+  - result[row][column] = total
+leftValues:
+  - - 1
+    - 0
+    - 1
+  - - 0
+    - 1
+    - -1
+  - - 1
+    - 1
+    - 0
+  - - -1
+    - 0
+    - 1
+rightValues:
+  - - 2
+    - 0
+    - -1
+    - 1
+  - - 0
+    - 1
+    - 1
+    - -2
+  - - 1
+    - -1
+    - 0
+    - 1
+baseValues:
+  - - 2
+    - 1
+    - 0
+    - -1
+  - - 0
+    - 2
+    - 1
+    - 0
+  - - 1
+    - 0
+    - 3
+    - 1
+  - - -1
+    - 1
+    - 0
+    - 2
+source: Illustrative arithmetic · no training, quality or speed claim
+total: "10"
+kind: explore
+heading: Change the selection. Follow the dependency.
+lead: Use the native controls. Both factors, the result, the contributions and equivalent code stay
+  linked.
+controlGroup: Explore the product
+widthLabel: Inner width r
+rowLabel: Output row
+columnLabel: Output column
+reset: Reset selection
+notes: "Arrow keys on a range change its value without navigating slides. Reset is a native button:
+  Space must not advance the deck. Try width one, two and three; try a zero and a negative result.
+  Initial selection is row three, column three, width two. Printing this browser page retains its
+  current state; CLI PDF starts from authored defaults."
+number: 7

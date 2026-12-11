@@ -86,15 +86,21 @@ de exportación (después de la v0.1), otros tamaños de página.
 
 ## Tasks
 
-- T1 — Comando `pdf`: build, Chromium por `file://` sin red, PDF vectorial en `output/pdf/`, errores de la página. (S1, S2, S8) — pending
-- T2 — `--slides` y su lectura de rangos y listas. (S5) — pending
-- T3 — `--steps`. (S3, S7) — pending
-- T4 — `--notes`: A4 vertical con la slide y las notas. (S4, S7) — pending
-- T5 — `--raster`: capturas a doble resolución juntadas con Chromium. (S6) — pending
-- T6 — Prueba del hito: `pnpm showcase:pdf` y la prueba de Playwright sobre la demo. (S9) — pending
-- T7 — Scripts, `docs/en` y `docs/es`, especificación, `AGENTS.md` de la plantilla y changeset. (S10) — pending
+- T1 — Comando `pdf`: build, Chromium por `file://` sin red, PDF vectorial en `output/pdf/`, errores de la página. (S1, S2, S8) — done (L4); commit `cf18910` (spec/state docs in final integration slice)
+- T2 — `--slides` y su lectura de rangos y listas. (S5) — done (L4); commit `cf18910` (spec/state docs in final integration slice)
+- T3 — `--steps`. (S3, S7) — done (L4); commit `cf18910` (spec/state docs in final integration slice)
+- T4 — `--notes`: A4 vertical con la slide y las notas. (S4, S7) — done (L4); commit `cf18910` (spec/state docs in final integration slice)
+- T5 — `--raster`: capturas a doble resolución juntadas con Chromium. (S6) — done (L4); commit `cf18910` (spec/state docs in final integration slice)
+- T6 — Prueba del hito: `pnpm showcase:pdf` y la prueba de Playwright sobre la demo. (S9) — done (L4; needs poppler, see L4); commit `cf18910` (spec/state docs in final integration slice)
+- T7 — Scripts, `docs/en` y `docs/es`, especificación, `AGENTS.md` de la plantilla y changeset. (S10) — implemented and functionally checked by parent; commit `cf18910` (spec/state docs in final integration slice); independent/native review closure pending
 
 ## Log
+
+- PDF unit is commit `cf18910` with public-command tests and bilingual docs; base `d8a6f0e`. Native assess: high, reviewDue true, high_risk (item 3); no new lineage started while print authority awaits routing. Independent original a11y/PDF verification has no verdict after rate_limit; no automatic retry. Construction is functionally checked, but review closure is blocked. Final source checks are 761 unit + 116 showcase browser tests, with 35 Radar/19 Lab tests checked separately; no skipped failure was counted as a pass.
+
+- Parent integration finished scripts, bilingual CLI/getting-started docs, spec §7.1/14/15/20/23, template AGENTS and its command tests, and root state documentation. Parent reproduced a top-level module exception causing `readDeck` to wait indefinitely (public CLI killed at 8 s, RED); `runPdf` now races page readiness against fatal page errors and closes the browser on rejection. New public CLI regression passed; focused CLI PDF suite 18/18. Full post-fix root preservation job-9 passed types, unit suite, 116 showcase browser tests, showcase/template checks, showcase/Radar/Lab PDFs and all example builds. No independent final verdict: verifier failed with rate_limit; native print lineage blocks later review routing. These are proof gaps, not code passes.
+
+- Execution resumed for «mira lo q tenemos hecho, por donde nos hemos quedado y todo y sigue hasta tener el MVP». Branch `feat/mvp-completion`. T1–T7 route: bounded PDF writer parallel with independent accessibility feature, after print implementation returned; parent integrates shared spec/template docs and records commits. Status: in_progress. Forecast >400 authored lines; behavior-specific local slices, ask-on-risk publication strategy. Runtime print bridge now exists; see `print-styles.md` L4 and `src/runtime/print.ts`. Engram mirror pending (runtime incompatible).
 
 - L1 — 2026-12-07 · «Sí, así» (el usuario aprueba, en la sesión de planificación, partir la fase 3 en
   cuatro features: `print-styles` y `a11y-performance` en paralelo → `pdf-export` → `cross-os-tests`).
@@ -113,3 +119,54 @@ de exportación (después de la v0.1), otros tamaños de página.
   de la CLI están en inglés), el usuario elige `-steps` y `-notes`: `<id>-steps.pdf` (S3) y
   `<id>-notes.pdf` (S4). T7 corrige §7.1 y §15 de la especificación.
 - L3 — 2026-12-07 · «Sí, apruebo». El usuario aprueba el documento con todas las propuestas de L1.
+
+- L4 — 2026-12-07 · PDF worker implementation (T1–T6, part of T7), uncommitted on
+  `feat/mvp-completion`.
+  - Design: `src/pdf/` (`options.ts` parsing and names, `run.ts`, `page.ts` browser-side code,
+    `pages.ts` page count) and `src/cli/commands/pdf.ts`. `runPdf` reuses `buildHtml` (same errors
+    via `formatBuildError`), `launchChromium` (new `command` option: "pdf needs Chromium…", "run
+    `slidebreeze pdf` again"; `check` keeps its words), `readDeck` and `slideFile` of `check`, and
+    the runtime bridge `window.__slidebreezePrint`. `PrintOptions` gained an internal `slides` list
+    (`--slides 1,3,5-7`); `from`/`to` unchanged. Options are checked before the build: nothing is
+    written on a bad option. The PDF is written to a `.partial` file and renamed, only when the page
+    reported no problem (exception, `console.error`, error box of a slide named by its `slide.tsx`,
+    a file that does not load, or any request other than the HTML file, data: or blob:).
+  - Notes (S4): `text.yaml` `notes` parsed with the runtime's `parseRichText` and built in the page
+    from text nodes, `<strong>` and `<em>` only (HTML in the YAML prints as text). Print CSS added
+    by `pdf` only: `@page` 210 × 297 mm, 12 mm margins, the slide page scaled (`scale`) to 186 mm
+    width, notes 12 pt `var(--font-body)`, black on white, `pre-line`. Raster (S6): each print page
+    screenshotted at deviceScaleFactor 2 (3840 × 2160 PNG) in print media and replaced in place by a
+    plain `<div data-slidebreeze-page><img></div>`, then printed by the same Chromium. With
+    `--notes --raster`, the slide is the image and the notes stay text (decision of this worker,
+    documented in `docs/*/cli.md`; parent/user may revisit).
+  - Runtime fix in `print.ts`: the accessibility status region (`role=status`, sibling after the
+    canvas) printed a sixth blank page with Ctrl+P from `#/3/1` (`print.spec.ts` S3/S5 failed);
+    `[data-slidebreeze-canvas]~*` is now hidden in print. The print CSS string was written tight to
+    pay for it: runtime of the performance fixture 32 402 bytes (was 32 510; budget 32 516).
+  - Tests: RED `pdf-units.test.ts` failed (missing `src/pdf/options.ts`), GREEN 14 + existing
+    print/chromium tests 36/36. `cli-pdf.test.ts` (17, written after the first implementation pass,
+    no separate RED run) drives the public command on copies of the showcase and of
+    `examples/showcase/tests/fixtures/pdf` in the OS temp folder. Test PDF reader
+    `packages/slidebreeze/test/pdf-reader.ts` (no dependency: Flate via `node:zlib`, ToUnicode,
+    annotations, image XObjects, FontName). `pdfjs-dist` still not installed.
+  - S9 Playwright `tests/pdf.spec.ts` 5/5, on temporary copies of the showcase and the fixture (the
+    PDF build rewrites `output/<id>.html`, which other tests read): `pnpm showcase:pdf <copy>` 5 pages 1440 × 810 pt, titles,
+    Fraunces-SemiBold/Inter-Regular/Inter-SemiBold embedded; each page drawn with poppler
+    `pdftoppm -r 96` against the `check` capture of that position: 0.055–0.155 % of pixels without a
+    match within 2 px (bottom 8 px with the progress bar left out; limit 0.2 %; control
+    `problem` final vs `problem@0` 2.137 %); `--steps` 13 pages 0.039–0.155 %; `--notes` 5 A4
+    pages with their notes; `--raster` 5 pages, no text, one 3840 × 2160 image each, 0.034–0.125 %;
+    fixture link `https://slidebreeze.com/docs`. The rasterizing needs poppler on the computer (fails
+    with a message without it); `pdfjs-dist` would remove that.
+  - Time and size (macOS, wall clock of the whole command incl. build): showcase.pdf 395.2 KB, 0.73 s;
+    showcase-steps.pdf 437.7 KB, 0.73 s; showcase-notes.pdf 385.8 KB, 0.73 s; showcase.pdf
+    `--raster` 4 983.1 KB, 3.05 s. Template `pnpm --filter slidebreeze-template-default pdf`: 1 page,
+    22.4 KB.
+  - Differential against `62d7813` (template copy): `build`, `check`, `check --json`, `build --help`
+    and `check --help` identical stdout, stderr and exit code (sizes normalized); `--help` only adds
+    `pdf`.
+  - Full `pnpm test:visual`: 116/116 twice after that change; one earlier run (pdf spec on the
+    repository showcase) had 10 navigation tests fail at 1.1 s each, which passed alone (17/17).
+  - Pending for the parent: getting-started «Share it», spec §7.1, §14, §15, §20, §23 (phase 3
+    milestone), `templates/default/AGENTS.md` and its tests, Engram mirror. `pnpm lint` reports only
+    `docs/spec/SlideBreeze.md` table formatting (parent's file).

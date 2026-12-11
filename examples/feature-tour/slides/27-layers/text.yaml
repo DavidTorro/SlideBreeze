@@ -1,0 +1,25 @@
+kind: "stage"
+heading: |-
+  Reveal a layer
+  when it becomes relevant.
+lead: "The camera and the detail layer share the same step cues."
+notes: "Step one reveals the authoring detail while focusing the source. Step two returns wide and removes the detail. Layer transforms, opacity and blur are driven by the same scene frame."
+stageMode: "layers"
+stageLabels:
+  - "Sources"
+  - "Build"
+  - "Offline HTML"
+  - "PDF"
+stageDescription: "The source pipeline reveals a detail layer for text.yaml and slide.tsx only while the source region is being inspected."
+cueLabels:
+  - "Reveal the authoring layer"
+  - "Hide detail and return wide"
+note: "The annotation keeps its readable size"
+detail: "text.yaml + slide.tsx"
+number: 27
+total: 36
+chapter: "Direct the attention"
+kicker: "05 / Direct the attention"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Directed scenes"
+tone: "night"

@@ -1,0 +1,23 @@
+{
+  "name": "explanatory-lab",
+  "private": true,
+  "description": "A matrix/rank/LoRA reference chapter and generic explanatory quality fixture.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "slidebreeze dev",
+    "build": "slidebreeze build",
+    "check": "slidebreeze check",
+    "pdf": "slidebreeze pdf",
+    "typecheck": "slidebreeze validate && tsc --noEmit",
+    "test:visual": "playwright test",
+    "outline": "slidebreeze outline --deck"
+  },
+  "dependencies": {
+    "slidebreeze": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.20.7"
+  }
+}

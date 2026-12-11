@@ -141,8 +141,8 @@ mi-presentacion/
     ├── mi-presentacion.html
     └── pdf/
         ├── mi-presentacion.pdf
-        ├── mi-presentacion-pasos.pdf
-        └── mi-presentacion-notas.pdf
+        ├── mi-presentacion-steps.pdf
+        └── mi-presentacion-notes.pdf
 ```
 
 - **`slide.tsx` y `text.yaml` siempre existen**; `style.css` e `images/` solo si hacen falta.
@@ -215,6 +215,14 @@ mi-presentacion/
 
 - Cada diapositiva tiene un **ID estable**.
 - Se pueden reordenar, cambiar y añadir diapositivas sin reescribir las restantes.
+
+### 7.4 Plan editorial opcional
+
+`outline.yaml`, en la raíz, describe público, propósito, duración en minutos, fuentes y capítulos
+con una intención y composición por slide. Es un artefacto de autoría: no cambia `presentation.json`
+ni `text.yaml`, no se incrusta y puede planear slides todavía inexistentes. Un `target` opcional
+expresa mínimo, máximo y razón del número elegido; no hay mínimo universal ni regla de una slide
+por minuto. El agente decide la profundidad leyendo las fuentes y nunca añade relleno.
 
 ## 8. Escribir una diapositiva
 
@@ -296,6 +304,86 @@ export default defineSlide<Text>(({ text }) => (
   que no existe, un `style.css` con errores) muestra en `dev` su error en lugar de la slide, con
   `archivo:línea:columna`, el trozo de código y la pista; las demás siguen funcionando (§14.3).
 - `notes` son las notas del ponente: no se pintan en la slide.
+
+### 8.4 Primitivas visuales opcionales
+
+`slidebreeze/visuals` es un subpath opcional: solo se incrusta si el deck lo importa. No añade
+Three.js ni coste al runtime predeterminado; todo su código vive en `runtime/visuals/`.
+
+- `Diagram` combina nodos HTML medibles y conectores SVG; `BarChart` ofrece barras y una tabla
+  semántica alternativa; `Matrix` es una tabla con encabezados opcionales. Etiquetas, datos y
+  descripciones vienen del autor/YAML. No incrustan HTML sin escapar. Los datos no se mutan; se
+  rechazan geometría no finita, IDs duplicados, enlaces inexistentes y matrices irregulares antes
+  de construir contenido parcial. Las barras admiten ceros y valores no negativos.
+- `Box`, `Point`, `scaleBox`, `regionOf`, `centerOf`, `edgePath` y `place` ayudan a componer gráficos
+  con geometría verificable. `VisualError` comunica entradas inválidas.
+- `sequence` calcula retrasos para animaciones de una misma entrada o paso, con `every` (separación
+  entre inicios) o `after` (distancia al final anterior, negativa para solapar), nunca ambos.
+  Conserva las tuplas y no crea relojes ni navegación propios. `zoomFrom` une dos cajas de igual
+  proporción mediante una animación personalizada y su origen de transformación; el contenido
+  ampliado se distribuye a su tamaño final para preservar la impresión.
+- `sceneElement` y `createScene` ofrecen un ciclo de escena con renderer proporcionado por el deck:
+  primer dibujo síncrono, estados `loading`/`ready`/`fallback`/`still`, pausa al ocultarse, movimiento
+  reducido, controles expresos, desconexión y liberación de recursos. Las copias para vista general
+  y PDF se detectan antes de crear GPU/renderer. El autor aporta una alternativa estática y una
+  descripción semántica. `sceneCommand` conecta controles y `animationProgress`/`revealProgress`
+  exponen progreso semántico sin duplicar la lógica interna en cada presentación.
+
+La firma y ejemplos están en `docs/en/visuals.md`, `docs/es/visuals.md` y sus guías de escenas.
+Radar usa geometría, secuencias y zoom públicos; Adapter Lab conserva su geometría Three.js local
+pero delega el ciclo de vida al framework. No hay un formato nuevo de slide ni cambios a `animate`.
+
+#### Producto y coordinación explicativa reutilizables
+
+`matrixProduct(left, right, row?, column?)` crea un modelo numérico separado e inmutable: valida matrices rectangulares finitas, dimensiones compatibles y coordenadas de base cero; conserva los factores, el producto, los términos y la suma seleccionada. No calcula rangos ni interpreta álgebra simbólica. `MatrixProduct` lo presenta con las tablas semánticas existentes, etiquetas del YAML, ejes opcionales con significado propio, selección y suma parcial explícitas. No contiene tipos de LoRA ni presupone que los factores ahorren memoria.
+
+`cueStage({ cues, views, onError? })` reutiliza `sceneElement`: una vista base y una por cue, cues estables fuera de las vistas cambiantes, solo la fase más reciente revelada visible. No añade reloj, navegación ni observadores independientes. Las copias estáticas resuelven sus propios cues. Los selectores deben sobrevivir a las copias sin IDs: usar atributos `data-*` o clases estables, no selectores dependientes de IDs. `CodePanel` muestra código literal escapado, con selección de líneas de base uno y caption del autor; no ejecuta ni depura ese código. Las fases y las líneas activas se reemplazan, no se acumulan.
+
+Guías: `docs/en/matrix-products.md`, `docs/es/matrix-products.md`, `docs/en/explanation-cues.md`, `docs/es/explanation-cues.md`. La referencia `examples/explanatory-lab/` utiliza las mismas APIs para matrices/LoRA y pedidos de cafeterías por recetas, sin otro controlador de dominio. El runtime predeterminado no importa estas utilidades.
+
+### 8.5 Escenas dirigidas y recursos bajo demanda
+
+`direct` compone poses de cámara/capas según cues de los pasos existentes; `directedStage` aplica
+transform/opacity/filter a un escenario DOM/SVG y proyecta anotaciones sin escalarlas. `cameraMatrix`
+y `project` permiten usar el mismo recorrido en un renderer propio. Las copias usan `still` para
+su pose estática; no crean renderer. La matriz se exporta como tipo `CameraMatrix`, sin colisionar
+con el componente `Matrix`.
+
+El ciclo opcional añade `suspended`: slides ocultas no crean renderer y liberan el suyo al salir;
+solo conservan su watcher de visibilidad. Al volver recrean el renderer para sus pasos actuales,
+en pausa. La pestaña en segundo plano pausa sin recrearlo; un fallo real mantiene fallback
+permanente. El primer dibujo visible sigue siendo previo a la pintura. Se evitan escrituras de
+estilo idénticas que realimentarían el observer. Guías: `docs/en/direction.md`, `docs/es/direction.md`.
+
+### 8.6 Continuidad visual opcional
+
+`continuityElement`/`createContinuity` conectan entidades con la misma clave `data-continuity`
+única por slide. En navegación adyacente, dos instantáneas inertes viajan entre sus cajas lógicas,
+con transform/opacity; avance y retroceso mantienen la relación. Saltos lejanos, movimiento
+reducido, elementos ocultos por pasos o animados por el runtime aterrizan sin vuelo conflictivo.
+La geometría se refresca tras cambios de contenido/estilo y carga de fuentes. Interrupción,
+impresión, vista general y desconexión cancelan las animaciones y liberan la capa. No se modifica
+el navegador ni se exige View Transitions. Opciones/claves inválidas fallan claramente; un fallo
+parcial de Web Animations limpia lo ya creado. Es continuidad de contenido autosuficiente, no
+morph arbitrario de mallas ni captura perfecta de cualquier selector CSS/SVG externo. Guías:
+`docs/en/continuity.md`, `docs/es/continuity.md`.
+
+### 8.7 Explicaciones interactivas opcionales
+
+`Interactive` crea un fieldset DOM nativo aceptado como hijo JSX, con parámetros numéricos,
+etiquetas visibles, valores formateados y explicación derivada por `compute`/`view` puros. Valida
+rango, paso y nombres antes de calcular; prepara la vista antes de confirmar el estado. Un fallo
+conserva el último valor/salida/revisión y se rechazan actualizaciones reentrantes. El `step`
+del parámetro es el intervalo HTML del range, no un `data-step` de navegación. Los mismos
+valores no recalculan. El teclado sigue siendo nativo sin activar el atajo de slides al pulsar
+Espacio en un botón. No hay reloj, red, almacenamiento ni registro global.
+
+`updateInteractive`, `resetInteractive`, `interactiveState` y `disposeInteractive` ofrecen control
+explícito. Las copias conservan atributos y explicación actuales pero no listeners/controlador:
+no reinician ni recalculan. CLI PDF exporta los valores iniciales de una página nueva; impresión
+del navegador copia los valores de esa página, sin recuperar sesiones anteriores. La topología
+de pasos/animaciones pertenece al contenedor estable, no a una vista de datos regenerada. Guías:
+`docs/en/interactive.md`, `docs/es/interactive.md`.
 
 ## 9. Lienzo y escalado
 
@@ -465,6 +553,11 @@ export default defineSlide<Text>(({ text }) => (
 - Solo se animan propiedades baratas (`transform`, `opacity`, `filter`), salvo la excepción de `draw`.
 - Las animaciones usan la Web Animations API; un navegador sin ella muestra el estado final.
 
+Las secuencias y el zoom de §8.4 generan valores normales de `CustomAnimation`: siguen el paso y
+la navegación existentes, incluido el estado final al retroceder, saltar o imprimir. Las escenas
+optativas no ejecutan fotogramas de slides ocultas ni pestañas en segundo plano y ofrecen pausa
+visible cuando el autor permite movimiento persistente.
+
 ## 12. Estilos
 
 - **Tema** en `presentation.json` (`theme.colors`, `theme.fonts`): se convierte en variables CSS y en clases de Tailwind. Cambiarlo en un sitio cambia todas las slides, también con `dev` abierto.
@@ -612,6 +705,13 @@ Reglas:
   - `literal-text` (aviso): texto escrito en el código en vez de en `text.yaml` (§16).
   - `missing-file` (error): una ruta de imagen del YAML que no existe (§8.3).
   - `count-number` (error): un valor de `count` que no se lee como número con el `lang` (§11.2).
+  - `img-alt` (error): un `<img>` sin atributo `alt`; `alt=""` identifica una imagen decorativa.
+  - `tabindex` (aviso): un `tabindex` literal mayor que 0, que desordena el recorrido del teclado.
+  - `graphic-alt` (aviso): un SVG/canvas o elemento explícitamente `role="img"` sin alternativa
+    textual demostrable estáticamente, o con nombre obviamente vacío. Respeta decoración/ocultación,
+    título/descripción SVG, contenido alternativo canvas y figuras nombradas; ante atributos
+    dinámicos o spreads desconocidos no adivina. No certifica el significado del texto ni IDs
+    externos y no considera gráfico a cualquier componente personalizado.
   - `css-scope`, `css-theme`, `css-syntax` (error): `html`, `body`, `:root`, `@theme` o CSS mal
     escrito en `style.css` o `styles/global.css` (§12), con los mensajes de `dev`.
   - `vw-vh` (error): unidades de la ventana (`vw`, `vh`, `dvh`, `svw`…) o clases que las usan
@@ -655,6 +755,7 @@ Reglas:
   | `presentation-error` | error         | Toda la presentación muestra un error; no se comprueba nada más.                                                                               |
   | `console-error`      | error         | `console.error` en la página.                                                                                                                  |
   | `uncaught-error`     | error         | Una excepción sin capturar.                                                                                                                    |
+  | `slide-title`        | aviso         | En el último paso no hay un encabezado `h1`–`h6` visible o accesible para lectores de pantalla. No se repite sobre una caja de error.          |
   | `console-warning`    | aviso         | `console.warn` en la página.                                                                                                                   |
   | `remote-resource`    | aviso         | Un recurso de internet, bloqueado; el build lo descargará (§13).                                                                               |
   - Solo se mide el texto que ya se ve: un paso aún oculto o un texto sin opacidad se ignoran, y
@@ -720,18 +821,47 @@ Reglas:
   (`node <repositorio>/packages/create-slidebreeze/src/bin.ts <nombre>`), y el proyecto depende del
   `slidebreeze` local con `link:`; publicado, depende del `slidebreeze` de la misma versión.
 
+### 14.6 `outline`
+
+`slidebreeze outline [directorio] [--json] [--deck]` revisa el plan opcional de §7.4, sin generar
+texto, red ni escrituras. Rechaza esquema/IDs inválidos y fuentes citadas inexistentes; avisa sobre
+fuentes obligatorias no usadas, recuento fuera del objetivo explícito y tres o más composiciones
+idénticas seguidas. No certifica hechos, cobertura semántica ni calidad visual. Sin `--deck` acepta
+slides por construir; con él compara IDs con `presentation.json`. Usa el informe de `validate`
+con resumen `plan`, errores exit1 y avisos exit0. La ausencia del archivo se explica como opcional.
+Formato y ejemplos: `docs/en/outline.md` y `docs/es/outline.md`.
+
 ## 15. Exportación PDF
 
-- `slidebreeze pdf` imprime el HTML con Chromium en un modo de impresión y genera `output/pdf/<nombre>.pdf`.
+- `slidebreeze pdf [carpeta]` construye el mismo HTML que `build`, escribe `output/<id>.html`,
+  lo abre por `file://` en Chromium sin interfaz y genera `output/pdf/<id>.pdf`, con el `id` de
+  `presentation.json`. Bloquea y comunica toda petición salvo el propio HTML y recursos `data:` o
+  `blob:`; una excepción, `console.error`, imagen fallida o caja de error impide escribir el PDF.
+  Termina indicando ruta, páginas, peso y tiempo; código 0 al tener éxito, 1 si falla.
 - **PDF vectorial por defecto:** texto seleccionable y buscable, nítido con zoom, ligero, enlaces que funcionan y fuentes incrustadas.
-- Cada slide en su **estado final**, en página 16:9 sin bandas.
+- Cada slide en su **estado final**, en página de 1920 × 1080 px de CSS (1440 × 810 puntos),
+  16:9 sin bandas, sin márgenes y sin escalar el lienzo. Los fondos y colores se imprimen tal como
+  se ven (`print-color-adjust: exact`).
 - Opciones:
-  - `--steps`: una página por paso → `<nombre>-pasos.pdf`.
-  - `--notes`: A4 vertical con la slide arriba y las notas debajo → `<nombre>-notas.pdf`.
-  - `--slides 1-5`: solo un rango.
-  - `--raster`: PDF a partir de capturas, como plan B para efectos que no se imprimen bien.
+  - `--steps`: una página por paso, desde el 0 al último de cada slide → `<id>-steps.pdf`.
+  - `--notes`: A4 vertical con la slide arriba y sus notas debajo → `<id>-notes.pdf`. La fuente
+    `body` del tema, negro sobre blanco, negrita, cursiva y saltos del YAML; sin notas, el espacio
+    queda vacío. Las notas largas continúan en la página siguiente sin repetir la slide.
+  - `--slides`: un número (`3`), rango (`2-4`) o lista (`1,3,5-7`), contados desde 1, en orden
+    de presentación y sin repetir slides. Funciona con pasos y notas, sin cambiar el nombre del
+    PDF. Un rango inverso o fuera de la presentación falla antes de escribir, indicando su tamaño.
+  - `--raster`: capturas de las slides a 3840 × 2160, impresas por el mismo Chromium, como plan B
+    para efectos que no se imprimen bien. Mantiene el nombre y tamaño del PDF; el texto de la slide
+    deja de ser seleccionable.
+- Una ejecución escribe un PDF. `--steps` y `--notes` juntos son un error que pide elegir uno.
 - Vídeo → imagen de portada o primer fotograma. `draw`, `count` y `grow` → estado final.
 - El HTML final incluye estilos de impresión: **Ctrl+P / Cmd+P** produce un PDF razonable sin herramientas (óptimo en Chrome y Edge).
+  Imprime todas las slides, también las nunca visitadas, sin barra de progreso, vista general ni
+  anillos de foco. Al cerrar el diálogo, se conservan la slide, el paso, la dirección y el estado
+  de la vista general, sin repetir animaciones.
+- El modo de impresión tiene una entrada interna para elegir slides y páginas por paso, compartida
+  por el comando `pdf`; no forma parte de la API de las slides. La comprobación manual de Firefox
+  y Safari sigue pendiente; no se presume equivalencia con Chromium.
 
 ## 16. Guía para agentes de IA
 
@@ -748,7 +878,9 @@ Cada proyecto creado con `pnpm create slidebreeze` incluye un `AGENTS.md` orient
 
 1. Leer `presentation.json`, el `AGENTS.md` y la referencia de API.
 2. Inspeccionar el contenido fuente relevante.
-3. Plantear una narrativa y una dirección visual.
+3. Planear capítulos e intención/composición de cada slide en `outline.yaml`, según fuentes,
+   público y duración; revisar con `outline`. Elegir después la dirección visual. Un objetivo de
+   30–50 slides solo corresponde cuando lo justifican el material o el encargo, nunca como relleno.
 4. Crear una composición distinta por diapositiva, evitando repetición mecánica.
 5. Poner todo el texto en `text.yaml`; nunca texto suelto en `slide.tsx`.
 6. Usar Tailwind y el tema; `style.css` solo si hace falta.
@@ -818,9 +950,15 @@ El framework debe facilitar:
 Mínimos para la v0.1:
 
 - Navegación por teclado.
-- Foco visible en controles interactivos.
-- Semántica HTML adecuada y un título por diapositiva.
-- Texto alternativo en imágenes informativas.
+- Foco visible en controles interactivos: anillo por defecto de 6 px del color `text` del tema con
+  `:focus-visible`. Los estilos de la slide pueden sustituirlo.
+- Tab recorre solo la slide actual. Si el foco está en la slide que sale, pasa al lienzo; el lienzo
+  acepta foco programático, pero no añade un paso al recorrido de Tab.
+- Cada slide es un grupo con nombre «3 / 5». Una región de estado cortés fuera del lienzo anuncia
+  número y primer encabezado al cambiar de slide, nunca al revelar pasos.
+- Semántica HTML adecuada y un título por diapositiva (`h1`–`h6`, visible o para lectores de pantalla).
+- Texto alternativo en imágenes informativas; `alt=""` solo en imágenes decorativas. Las reglas
+  `img-alt`, `tabindex` y `slide-title` vigilan estos mínimos (§14.1, §14.2).
 - Respeto de `prefers-reduced-motion`.
 - Contraste suficiente, vigilado por `check` (§14.2): WCAG AA, 4,5:1 para texto normal y 3:1 para
   texto grande. Por la escala ×2 del lienzo (§12), «grande» es a partir de 48 px, o de 37 px en
@@ -861,6 +999,19 @@ Mínimos para la v0.1:
 - Reproducción sin red del HTML final.
 - Movimiento reducido.
 - PDF con el número correcto de páginas.
+- Pruebas de los ejemplos de producto (`pnpm test:reference`): Radar recorre 24 posiciones y compara
+  PDFs; Adapter Lab recorre 25 posiciones, comprueba aritmética, WebGL real, pausa y liberación,
+  ausencia de WebGL y copias estáticas no vacías para vista general e impresión.
+- Las escenas 3D son componentes locales opcionales del deck, no una API nueva del framework.
+  Sus dependencias compatibles se incrustan sin CDN; ninguna entra en el runtime predeterminado.
+  Las alternativas semánticas y estáticas conservan el contenido y el paso actual sin abrir nuevos
+  contextos GPU. Los avisos de SwiftShader se comunican como avisos, no se ocultan.
+- Teclado, foco, nombres accesibles de las slides y anuncios sin repetición por paso.
+- Rendimiento del HTML por `file://`: primera slide y fuentes en menos de 1 s en la demo y un deck
+  de 50 slides; ningún fotograma de animación de más de 50 ms (Long Animation Frames de Chromium).
+- Presupuesto del código runtime: 32 516 bytes (27 097 bytes de base +20 %, redondeado hacia abajo),
+  medido con el fixture mínimo `performance/runtime`; no se relajan estos límites para CI sin
+  decisión del usuario.
 
 ### Integración continua
 
@@ -996,7 +1147,10 @@ pasa `validate` y `check` (`odd/tasks/create-slidebreeze.md`, L8). La siguiente 
 
 ### Fase 3 — PDF y pulido
 
-**Hito: PDF de la demo sin errores.**
+**Hito: PDF de la demo sin errores.** Comprobado en Chromium local: 5 páginas normales,
+13 por pasos y 5 A4 con notas. Impresión, accesibilidad y rendimiento tienen implementación y
+pruebas locales. La fase no está cerrada: impresión manual en Firefox/Safari, pruebas reales
+entre sistemas y revisiones pendientes siguen registradas en `odd/tasks/`.
 
 - `pdf` vectorial con `--steps`, `--notes`, `--raster` y `--slides`.
 - Impresión con Ctrl+P desde el HTML.
@@ -1032,6 +1186,10 @@ Una persona o un agente puede:
 6. Reproducir correctamente pasos, animaciones, navegación y vista general.
 7. Generar un único HTML que funciona sin conexión con doble clic.
 8. Exportar un PDF sin errores de contenido.
+9. Crear presentaciones con la calidad visual de las referencias aceptadas: narrativa editorial
+   con diagramas y zoom (`examples/radar/`) y explicación técnica con escenas 3D, matrices, código
+   y gráficos (`examples/adapter-lab/`). Son pruebas de producto completas, no solo una demo de
+   presets; el alcance aprobado está en `odd/tasks/reference-quality-mvp.md`.
 
 ## 25. Identidad y comunicación
 

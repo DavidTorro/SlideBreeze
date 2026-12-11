@@ -1,0 +1,23 @@
+kind: "comparison"
+heading: |-
+  Two artifacts.
+  Different interaction contracts.
+lead: "The PDF is not a browser with the controls removed."
+notes: "HTML retains navigation and interaction. PDF is static and can include selected slides, steps or notes according to export options. Live current-state browser print and fresh-page CLI PDF are intentionally different."
+leftTitle: "Offline HTML"
+rightTitle: "PDF"
+left:
+  - "Interactive explanations and navigation"
+  - "Reduced-motion and keyboard behavior"
+  - "One self-contained file"
+right:
+  - "Static selected states"
+  - "Selectable vector text where supported"
+  - "Explicit raster mode for whole-slide capture"
+number: 33
+total: 36
+chapter: "Keep the promise"
+kicker: "06 / Keep the promise"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Specification · Command reference · Parameter-driven views"
+tone: "paper"

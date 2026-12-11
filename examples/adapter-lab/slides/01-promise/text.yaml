@@ -1,0 +1,23 @@
+kicker: The Adapter Lab · low-rank adapters, explained
+chip: 01 — The promise
+title: Teach a big model *a small new habit.*
+lede: Keep the weights you already have. Train a compact, low-rank update beside them.
+formula: W′ = W + B·A
+scene:
+  caption: "Live 3D scene: frozen layers W (grey) and the trainable adapter B·A (cobalt)."
+  description: >-
+    Three pale grey slabs are stacked like floors of a building; each carries a grid of weights.
+    They are the frozen weight matrices W. Above the stack hangs a thin cobalt sheet, ΔW, framed
+    by two narrow cobalt bars: B along the rows and A along the columns. Their product is the
+    small update that is added to W.
+  replay: Replay
+  rotate: Rotate
+  pause: Pause rotation
+folio:
+  deck: SlideBreeze · The Adapter Lab
+  page: 01 / 08
+notes: |
+  The promise in one line: you do not retrain the big model. You keep it frozen and learn a
+  small update next to it.
+  The scene is live: grey layers are the frozen weights W, the cobalt pieces are the adapter.
+  Rotate turns the stack; the same button pauses it.

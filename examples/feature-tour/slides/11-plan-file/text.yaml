@@ -1,0 +1,25 @@
+kind: "code"
+heading: |-
+  The plan can exist
+  before the slides.
+lead: "outline.yaml is optional and is never shipped in the final HTML."
+notes: "Read the example as a real format. Planned ids do not need built slides until outline --deck is requested. The count target must include its rationale."
+code: |-
+  audience: Engineers evaluating SlideBreeze
+  purpose: Explain the framework and its tradeoffs
+  duration: 45
+  chapters:
+    - id: editorial
+      title: Build the argument
+      slides:
+        - id: audience
+          intent: Start from the audience decision
+          composition: list
+          sources: [outline]
+number: 11
+total: 36
+chapter: "Build the argument"
+kicker: "02 / Build the argument"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Editorial planning"
+tone: "paper"

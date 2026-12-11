@@ -1,0 +1,69 @@
+leftName: B · left factor
+rightName: A · right factor
+resultName: B × A · product
+selected: Selected output
+contributions: Contributions so far
+pending: "?"
+shape: Shape
+codeLabel: Equivalent Python
+code:
+  - total = 0
+  - "for k in range(r):"
+  - "    total += B[row][k] * A[k][column]"
+  - result[row][column] = total
+leftValues:
+  - - 1
+    - 0
+    - 1
+  - - 0
+    - 1
+    - -1
+  - - 1
+    - 1
+    - 0
+  - - -1
+    - 0
+    - 1
+rightValues:
+  - - 2
+    - 0
+    - -1
+    - 1
+  - - 0
+    - 1
+    - 1
+    - -2
+  - - 1
+    - -1
+    - 0
+    - 1
+baseValues:
+  - - 2
+    - 1
+    - 0
+    - -1
+  - - 0
+    - 2
+    - 1
+    - 0
+  - - 1
+    - 0
+    - 3
+    - 1
+  - - -1
+    - 1
+    - 0
+    - 2
+source: Illustrative arithmetic · no training, quality or speed claim
+total: "10"
+kind: rank-one
+heading: One column times one row.
+lead: With inner width one, every output row is a multiple of the same row of A.
+phaseWords:
+  - Choose output [3,3]. Its row and column identify the required entries.
+  - "One pair contributes: 1 × −1 = −1."
+  - The single contribution is the output. Other rows reuse the same direction.
+notes: Advance through stable slide cues. The factor width is one; B has four rows and one column, A
+  one row and four columns. A zero B entry produces a zero row. Negative B entries reverse the row
+  sign. This is a concrete outer product, not automatic low-rank factorization.
+number: 2

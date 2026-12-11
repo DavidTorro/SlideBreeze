@@ -1,0 +1,72 @@
+leftName: B · left factor
+rightName: A · right factor
+resultName: B × A · product
+selected: Selected output
+contributions: Contributions so far
+pending: "?"
+shape: Shape
+codeLabel: Equivalent Python
+code:
+  - total = 0
+  - "for k in range(r):"
+  - "    total += B[row][k] * A[k][column]"
+  - result[row][column] = total
+leftValues:
+  - - 1
+    - 0
+    - 1
+  - - 0
+    - 1
+    - -1
+  - - 1
+    - 1
+    - 0
+  - - -1
+    - 0
+    - 1
+rightValues:
+  - - 2
+    - 0
+    - -1
+    - 1
+  - - 0
+    - 1
+    - 1
+    - -2
+  - - 1
+    - -1
+    - 0
+    - 1
+baseValues:
+  - - 2
+    - 1
+    - 0
+    - -1
+  - - 0
+    - 2
+    - 1
+    - 0
+  - - 1
+    - 0
+    - 3
+    - 1
+  - - -1
+    - 1
+    - 0
+    - 2
+source: Illustrative arithmetic · no training, quality or speed claim
+total: "10"
+kind: cancellation
+heading: Two contributions can cancel.
+lead: Increasing inner width adds a second column–row contribution. Track the running sum, not just
+  its size.
+phaseWords:
+  - Choose the row and column before doing arithmetic.
+  - "First contribution: 1 × −1. The running sum is −1."
+  - "Second contribution: 1 × 1. The running sum returns to zero."
+  - Each selected pair contributes once. Their sum is the value of this output cell.
+notes: The full product uses two inner terms. At each step, the active pair and equivalent code
+  range replace previous focus rather than accumulating. Going back must restore the same running
+  sum and focus; a direct jump resolves a coherent final state. A zero result is meaningful and
+  remains visibly present.
+number: 3

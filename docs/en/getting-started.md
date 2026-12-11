@@ -40,7 +40,7 @@ my-talk/
 ├── assets/fonts/         the theme fonts with their licenses, so it works offline
 ├── AGENTS.md             how to make the deck, for your AI agent (CLAUDE.md imports it)
 ├── README.md
-├── package.json          scripts: dev, build, validate, check, typecheck
+├── package.json          scripts: dev, build, validate, check, pdf, typecheck
 ├── tsconfig.json
 └── .gitignore            node_modules/, output/, .slidebreeze/
 ```
@@ -89,3 +89,20 @@ pnpm build
 
 It writes `output/my-talk.html`: one file with the slides, styles, fonts and images inside. It opens
 with a double click and works offline.
+
+For a vector PDF with embedded fonts, selectable text and links:
+
+```bash
+pnpm pdf          # output/pdf/my-talk.pdf
+pnpm pdf --steps  # one page per step: my-talk-steps.pdf
+pnpm pdf --notes  # A4 slide and speaker notes: my-talk-notes.pdf
+```
+
+You can select slides with `--slides 1,3,5-7` or use `--raster` when an effect does not print well.
+See the [PDF options and errors](cli.md#slidebreeze-pdf-folder).
+
+Without the CLI, open the HTML file and print it (Ctrl+P, or Cmd+P on a Mac), choosing **Save as PDF**.
+Each slide goes on its own 16:9 page of 1920 × 1080 px, in its final state: every step revealed and
+every animation finished, without the progress bar or the overview. Videos print as their poster,
+or else their first frame. Closing the print dialog leaves the presentation where it was. It looks
+best in Chrome and Edge.

@@ -15,6 +15,7 @@ slides/01-intro/
   images/                optional: the slide's images
 styles/global.css        optional: pieces shared by every slide
 assets/fonts/            theme fonts (downloaded automatically) and their licenses
+outline.yaml             optional: the editorial plan, reviewed by `outline`
 output/<id>.html         what `pnpm build` writes: the file to share (never edit it)
 .slidebreeze/check/      screenshots `check` takes (never edit them)
 ```
@@ -26,25 +27,20 @@ The order of the deck is the order of `slides` in `presentation.json`, not the f
 1. **Every word lives in `text.yaml`**, never in `slide.tsx`: titles, labels, `alt`, `aria-label`,
    even a lone `→` or `%`. `validate` warns about text written in the code (`literal-text`).
 2. **`class`, not `className`.** There is no React: JSX becomes DOM once, so no hooks or state.
-3. **Fixed 1920×1080 canvas, scaled to fit any screen. Design like a 960 px web page:** every
-   Tailwind size measures double: text, spacing and sizes alike (`text-base` is 32 px, `p-4` 32 px,
-   `size-16` 128 px, `w-96` 768 px, `text-8xl` 192 px). Plain pixels are kept (`w-[700px]` is
-   700 px). No `vw`/`vh`/`h-screen`, no `sm:`…`2xl:` or `dark:`.
-4. **Use the theme.** Colors and fonts of `presentation.json` become classes: `bg-bg`, `text-text`,
-   `text-accent`, `border-muted`, `fill-accent`, `stroke-accent`, `font-heading`, `font-body`. Add
-   colors there (`"surface": "#…"`) instead of repeating hex values in slides. In CSS:
-   `var(--color-accent)`, `var(--font-heading)`.
-5. **Tailwind first.** `style.css` only for what classes cannot do well; it applies to its slide
-   only. `styles/global.css` (with `@apply`) for pieces every slide shares. Neither may touch
-   `html`, `body`, `:root` or use `@theme`.
+3. **Fixed 1920×1080 canvas, scaled to fit. Design like a 960 px web page:** Tailwind sizes measure
+   double (`text-base` 32 px, `p-4` 32 px, `size-16` 128 px, `text-8xl` 192 px); plain pixels do
+   not (`w-[700px]` is 700 px). No `vw`/`vh`/`h-screen`, no `sm:`…`2xl:` or `dark:`.
+4. **Use the theme.** Colors and fonts of `presentation.json` become classes (`bg-bg`, `text-text`,
+   `text-accent`, `border-muted`, `fill-accent`, `stroke-accent`, `font-heading`, `font-body`; in
+   CSS `var(--color-accent)`). Add colors there (`"surface": "#…"`) instead of repeating hex values.
+5. **Tailwind first.** `style.css` (its slide only) for what classes cannot do well, and
+   `styles/global.css` (with `@apply`) for shared pieces; never `html`, `body`, `:root` or `@theme`.
 6. **Icons from `slidebreeze/icons`**: Lucide names in PascalCase.
-7. **Local images.** Put them in the slide's `images/` folder, their path in `text.yaml`
-   (`photo: images/team.jpg`, from the slide folder; `.png`, `.jpg`, `.webp`, `.avif`, `.gif`,
-   `.svg`) and use it as `<img src={text.photo} alt={text.photoAlt} />`. Only images you may use
-   (yours, drawn by you as SVG, or with a compatible license).
-8. **Fonts:** write a Google Fonts family name in `theme.fonts` (`"heading": "Fraunces"`); the
-   first `dev`, `check` or `build` downloads it into `assets/fonts/` (this needs internet once).
-   Weights 400, 600, 700 and italic 400. Inter is built in.
+7. **Local images** (`.png`, `.jpg`, `.webp`, `.avif`, `.gif`, `.svg`) go in the slide's
+   `images/`, their path from the slide folder in `text.yaml` (`photo: images/team.jpg`), used as
+   `<img src={text.photo} alt={text.photoAlt} />`. Only images you may use (yours or licensed).
+8. **Fonts:** a Google Fonts family in `theme.fonts` (`"heading": "Fraunces"`) is downloaded into
+   `assets/fonts/` by the first `dev`/`check`/`build` (400, 600, 700, italic 400). Inter is built in.
 9. **No new dependencies.** Charts and diagrams are SVG or plain elements.
 
 ## Writing a slide
@@ -81,18 +77,15 @@ export default defineSlide<Text>(({ text }) => (
 ));
 ```
 
-- **`text`** is the slide's `text.yaml`: strings, lists (`.map`), nested groups (`text.chart.title`)
-  and numbers (`ms: 500`, handy to compute sizes). `defineSlide<Text>` gives autocompletion and
-  `validate` reports keys that do not exist. `**bold**` and `*italic*` work in texts; inside
-  attributes (`alt={text.photoAlt}`) the value is used plain. Text is never read as HTML.
+- **`text`** is the slide's `text.yaml`: strings, lists (`.map`), groups (`text.chart.title`) and
+  numbers (`ms: 500`); `defineSlide<Text>` autocompletes and `validate` reports missing keys.
+  `**bold**`/`*italic*` work in texts; attributes (`alt={…}`) stay plain. Never read as HTML.
 - YAML: quote a text that contains `: ` or starts with a symbol (`legend: "dotted: linear"`).
 - Plain JavaScript works: fragments (`<>…</>`), helper components and computed values such as
   `{i + 1}` or ``style={{ width: `${pct}%` }}``. Only words need to come from `text.yaml`.
-- The root element fills the canvas: start with `<section class="h-full …">`.
-- Without classes, `h1` is 96 px, `h2` 72 px, `h3` 48 px and text 32 px.
-- **`step={n}`** (a whole number above 0): the element appears when "next" reveals step `n`.
-  Without `step` it is there when the slide enters. Same number, same moment. Hidden steps keep
-  their space, so nothing moves when they appear.
+- Start with `<section class="h-full …">`. Unstyled `h1` is 96 px, `h2` 72, `h3` 48, text 32.
+- **`step={n}`** (whole number above 0) shows the element when "next" reveals step `n`; without
+  it, it is there when the slide enters. Same number, same moment; hidden steps keep their space.
 - **`animate`** says how an element appears; `step` says when. A step without `animate` fades in.
 - **`stagger={ms}`** delays each direct child that appears at the same time by `ms` more than the
   previous one. With `animate` on the same element, the animation plays on each whole child: with
@@ -172,11 +165,10 @@ title: Slower, softer entrance
 ```
 
 - `id` names the output file (`output/my-talk.html`); slide ids are stable names for each slide.
-  Ids use letters, digits, `-` and `_`.
-- `lang`: the language of the deck (`en`, `es-ES`…). `progress`: a thin bar at the bottom.
+  Ids use letters, digits, `-` and `_`. Unknown keys are errors; `$schema` gives autocompletion.
+- `lang`: the deck's language (`en`, `es-ES`…). `progress`: a thin bar at the bottom. `section`
+  groups consecutive slides in the overview (key H).
 - Transitions, for the whole deck or one slide: `none`, `fade` (default), `slide`, `zoom`.
-- `section` groups consecutive slides in the overview (key H).
-- An unknown key is an error; the `$schema` line gives autocompletion in the editor.
 
 ## Commands
 
@@ -188,12 +180,18 @@ title: Slower, softer entrance
 | `pnpm slidebreeze validate`                     | Reviews every file without a browser, in under a second      |
 | `pnpm slidebreeze check`                        | Screenshots every slide at every step and measures problems  |
 | `pnpm slidebreeze build`                        | Writes `output/<id>.html`, one self-contained file           |
+| `pnpm slidebreeze pdf`                          | Builds HTML and writes `output/pdf/<id>.pdf`                 |
+| `pnpm slidebreeze outline`                      | Reviews the plan in `outline.yaml`; `--deck` compares slides |
 
-`validate` and `check` take `--slide <id>` (only that slide) and `--json` (one JSON object
-`{ ok, errors, warnings, issues }`, plus `screenshots` in `check`). Each issue has `severity`,
-`rule`, `file`, `line`, `key` (of `text.yaml`), `slide`, `step`, `message` and `hint`. Errors exit
-with code 1; warnings alone with 0. The first `check` downloads Chromium (about 150 MB) once.
-`pnpm typecheck` runs `validate` and then TypeScript.
+`validate`, `check` and `outline` take `--json` (`{ ok, errors, warnings, issues }`, plus
+`screenshots` or `plan`); `validate` and `check` take `--slide <id>`. An issue has `severity`,
+`rule`, `file`, `line`, `key`, `slide`, `step`, `message` and `hint` (the usual fix). Errors exit
+with 1, warnings alone with 0. The first `check` downloads Chromium (about 150 MB).
+
+`pdf` (same Chromium) supports `--steps` (one page per step, `<id>-steps.pdf`), `--notes` (A4
+slide and speaker notes, `<id>-notes.pdf`; never with `--steps`), `--slides 1,3,5-7` (from 1) and
+`--raster` (double-resolution images for effects that do not print well). Ctrl+P / Cmd+P prints
+every slide in its final state from the offline HTML; closing print keeps the current slide.
 
 ## The loop: write → validate → check → fix
 
@@ -204,31 +202,46 @@ After each change, until both are clean:
    sees once the animations end, and saves `.slidebreeze/check/<slide>@<step>.png`.
 3. **Open the screenshots and look at them**: the report finds broken things, only your eyes find
    ugly ones (crowded corners, empty halves, weak hierarchy, the same layout twice).
-4. Fix, and run both again. After editing one slide, `--slide <id>` is faster.
-
-| `check` rule                       | Usual fix                                                        |
-| ---------------------------------- | ---------------------------------------------------------------- |
-| `text-overflow`, `text-off-canvas` | Shorter text in `text.yaml`, a smaller font or more room         |
-| `contrast`                         | Darker text or lighter background (4.5:1, 3:1 from 48 px)        |
-| `image-not-loaded`                 | Wrong path in `text.yaml` (it starts at the slide folder)        |
-| `slide-error`                      | The slide shows an error instead of its design: read the message |
-| `presentation-error`               | `presentation.json`, the theme or `styles/global.css` is broken  |
-| `console-error`, `uncaught-error`  | The slide's code fails while drawing                             |
+4. Fix, and run both again. After editing one slide, `--slide <id>` is faster. `check` reports
+   `text-overflow`, `contrast` (4.5:1; 3:1 from 48 px), `image-not-loaded`, `slide-title`, errors.
 
 Finish with `pnpm slidebreeze build` and say where `output/<id>.html` is: it opens with a double
 click. Keys: → and ← move, F full screen, H overview.
 
+Optional `slidebreeze/visuals`: Diagram/BarChart/Matrix, matrixProduct/MatrixProduct, CodePanel/cueStage, sequence/zoomFrom, sceneElement, continuityElement, Interactive, directedStage.
+Guides: docs/en/{visuals,matrix-products,explanation-cues,scenes,continuity,interactive,direction,graphics-validation}.md; examples: explanatory-lab/feature-tour/Radar/Lab.
+One model for linked views; cueStage cues outside replacements with stable data-* selectors, not stripped IDs. Code focus is authored, not execution; provide text/static fallbacks.
+
 ## How to work
 
-1. Read `presentation.json`, this file and the sources the person gave you.
-2. Plan the story first (one idea per slide, about one slide per minute), then a visual direction:
-   palette, fonts, the rhythm of dense and quiet slides. Put the palette and fonts in the theme.
-3. Give each slide its own composition (cover, split, big number, chart, diagram, quote, closing)
-   while keeping them consistent: same margins, type scale and colors.
-4. Animate where it helps understanding: steps to pace an argument, `draw`, `count` and `grow` for
-   data. Keep it sober.
-5. Run the loop and look at every screenshot before you say you are done.
-6. Asked to change one slide: touch only that slide's folder (and its entry in `presentation.json`
-   if needed), keep the theme and the other slides, and check it with `check --slide <id>`.
-7. Never present as available something this version does not have: there is no PDF export and no
-   speaker view yet. If asked for one, say so.
+1. Read `presentation.json`, this file and every source the person gave you. Ask about the
+   audience, the purpose and the duration when they are missing.
+2. Write `outline.yaml` first (below), with one purpose per slide and a count justified by sources,
+   audience and time—not a fixed minimum or slides-per-minute rule. Never add filler.
+3. Run `pnpm slidebreeze outline`; fix errors, weigh warnings and check facts against the sources.
+4. Choose theme, visual rhythm and planned compositions; create the outline's ids (`add slide <id>`).
+   Keep margins and type consistent; use steps/animations to explain, not decorate.
+5. Run the loop, look at every screenshot, then `outline --deck` to confirm every planned slide.
+6. Asked to change one slide: touch only its folder (and its `presentation.json` entry if needed),
+   keep the theme and the other slides, and check it with `check --slide <id>`.
+7. Never present as available what this version lacks: there is no speaker view yet.
+8. Give every slide a heading (`h1`–`h6`; `check` warns: `slide-title`) and every image `alt`
+   (`alt=""` only when decorative; `img-alt`). Keep normal Tab order: no positive `tabindex`.
+
+```yaml
+audience: Product team, no finance background
+purpose: Approve the Q3 budget
+duration: 20 # minutes
+sources: [{ id: budget, title: Q3 budget sheet, ref: sources/q3.md, required: true }]
+chapters:
+  - id: why
+    title: Why now
+    slides:
+      - { id: cost, intent: Cost doubled in a year, composition: big-number, sources: [budget] }
+```
+
+`outline.yaml` is optional and never reaches the HTML. Add `target: { min, max, reason }` only
+for a count that was asked for or is justified; cite every `required: true` source. Compositions:
+`cover`, `section`, `statement`, `big-number`, `list`, `split`, `comparison`, `matrix`, `chart`,
+`diagram`, `timeline`, `process`, `table`, `code`, `quote`, `image`, `scene`, `interactive`, `demo`,
+`summary`, `closing`.

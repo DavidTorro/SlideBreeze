@@ -1,0 +1,25 @@
+kind: "stage"
+heading: |-
+  A pose is a function
+  of the revealed steps.
+lead: "Back, jumps and reduced motion land on coherent authored states."
+notes: "This repeats the map to test a different relationship: state determinism. Visit the final step, go backwards, or jump back to this slide. The pose follows visible cues, not elapsed wall time."
+stageMode: "layers"
+stageLabels:
+  - "Sources"
+  - "Build"
+  - "Offline HTML"
+  - "PDF"
+stageDescription: "The same map makes deterministic step-directed camera and layer states inspectable in forward, back and jump navigation."
+cueLabels:
+  - "Focus the source state"
+  - "Restore the wide state"
+note: "Same steps. Same pose."
+detail: "Deterministic detail"
+number: 29
+total: 36
+chapter: "Direct the attention"
+kicker: "05 / Direct the attention"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Directed scenes · Scene lifecycle"
+tone: "night"

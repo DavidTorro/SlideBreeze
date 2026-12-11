@@ -58,6 +58,7 @@ export const FRAMEWORK_ALIASES = [
   },
   { find: /^slidebreeze\/internal$/, replacement: runtimeFile("runtime/internal.ts") },
   { find: /^slidebreeze\/icons$/, replacement: runtimeFile("runtime/icons.ts") },
+  { find: /^slidebreeze\/visuals$/, replacement: runtimeFile("runtime/visuals/index.ts") },
 ];
 
 /** The generated entry module: builds the stage and mounts the slide. Also the build input. */

@@ -1,0 +1,23 @@
+kind: "comparison"
+heading: |-
+  A jump is not
+  a long flight.
+lead: "Predictability matters more than showing motion everywhere."
+notes: "Adjacent forward/back movement may animate matching entities. A nonadjacent jump, reduced motion or a conflict with step animation lands directly. These are deliberate fallbacks."
+leftTitle: "Adjacent relationship"
+rightTitle: "Direct landing"
+left:
+  - "Move between logical canvas boxes"
+  - "Keep both snapshots inert"
+  - "Cancel on interruption"
+right:
+  - "Nonadjacent jump"
+  - "Reduced-motion preference"
+  - "Overview, print or conflicting animation"
+number: 17
+total: 36
+chapter: "Keep the context"
+kicker: "03 / Keep the context"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Shared entities"
+tone: "night"

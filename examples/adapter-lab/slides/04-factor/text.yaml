@@ -1,0 +1,28 @@
+kicker: The Adapter Lab · why it is small
+chip: 04 — Rank factorization
+title: A rank-1 update is *an outer product.*
+lede: B has one column and A has one row. Each cell of ΔW is one number of B times one of A.
+callout:
+  middle: numbers describe
+  end: .
+  general: "With rank r, a d × k update needs r · (d + k) numbers instead of d · k."
+factors:
+  label: "B, the column 1, 2, 0, 1, times A, the row 2, 1, 0, 3, fills the four-by-four update ΔW: each cell is its row's number of B times its column's number of A."
+  aName: A · r × k
+  bName: B · d × r
+  deltaName: ΔW = B·A
+  deltaShape: d × k
+  caption: "A toy rank-1 example: d = k = 4, r = 1. The highlighted cell is 2 × 3 = 6."
+  b: [1, 2, 0, 1]
+  a: [2, 1, 0, 3]
+  focus:
+    row: 1
+    column: 3
+folio:
+  deck: SlideBreeze · The Adapter Lab
+  page: 04 / 08
+notes: |
+  Why the update is cheap: it is stored as two thin factors.
+  Click: B down the side, A along the top.
+  Click: every cell of ΔW is the product of its row and column. A zero in B empties a whole row.
+  Click: one cell traced back, 2 times 3 is 6. Eight stored numbers describe sixteen.

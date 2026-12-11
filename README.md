@@ -4,14 +4,15 @@
 
 [Leer en español](README.es.md)
 
-> **Status: pre-alpha.** SlideBreeze is at the specification stage. There is no installable package
-> yet. Follow the [roadmap](docs/spec/SlideBreeze.md#23-hoja-de-ruta) to see what comes next.
+> **Status: development preview.** The framework and example decks run from this repository;
+> packages are not published yet. Start with the [local setup](docs/en/getting-started.md).
+> Cross-platform verification and release work remain on the [roadmap](docs/spec/SlideBreeze.md#23-hoja-de-ruta).
 
 SlideBreeze is an open-source framework that lets AI coding agents such as Claude Code and Codex
 create expressive, animated presentations. The agent designs every slide; SlideBreeze provides the
 engine, the conventions and the tools to preview, check, build and export.
 
-## How it will work
+## How it works
 
 Each slide is a folder: the design in `slide.tsx`, the content in `text.yaml`.
 
@@ -38,11 +39,17 @@ export default defineSlide(({ text }) => (
 ```
 
 ```bash
-pnpm create slidebreeze my-talk   # new project
-slidebreeze dev                   # live preview
-slidebreeze check                 # screenshots + visual checks the agent can read
-slidebreeze build                 # one self-contained HTML file
-slidebreeze pdf                   # PDF export
+# From a repository clone (before the first public release):
+pnpm install
+pnpm --filter feature-tour dev   # 36-slide source-backed tour of the framework
+pnpm --filter radar dev          # editorial workflow, highlights and zoom
+pnpm --filter adapter-lab dev    # real 3D, matrices, code and charts
+
+# Inside a presentation project:
+pnpm slidebreeze dev            # live preview
+pnpm slidebreeze check          # screenshots + visual checks the agent can read
+pnpm slidebreeze build          # one self-contained HTML file
+pnpm slidebreeze pdf            # PDF export
 ```
 
 ## Highlights
@@ -54,6 +61,27 @@ slidebreeze pdf                   # PDF export
 - **Agents check their own work.** `check` renders every slide, takes screenshots and reports
   overflowing text, low contrast and broken images.
 - **PDF export.** Vector PDF, optionally one page per step or with speaker notes.
+- **Reusable visuals, opt-in.** `slidebreeze/visuals` supplies accessible diagrams, charts, matrices,
+  coordinated sequences, contextual zoom and a renderer-independent scene lifecycle; unused decks
+  keep their original runtime size. See the [API guide](docs/en/visuals.md).
+- **Explanation before decoration.** Optional [editorial plans](docs/en/outline.md),
+  [shared entities](docs/en/continuity.md), [native parameter controls](docs/en/interactive.md)
+  and [directed cameras/layers](docs/en/direction.md) make the relationship observable.
+
+## See the product
+
+- **[Feature tour](examples/feature-tour/README.md):** 36 source-backed slides with an editorial
+  plan, real shared-entity continuity, parameter-driven explanations and step-directed scenes.
+
+- **[Radar](examples/radar/README.md):** a nine-slide editorial workflow story with original
+  diagrams, staged highlights and a contextual zoom.
+- **[Adapter Lab](examples/adapter-lab/README.md):** an eight-slide explainer with optional
+  Three.js scenes, matrix arithmetic, code and charts. Static equivalents work in overview and PDF.
+- **[Showcase](examples/showcase/):** the small framework regression fixture, kept separate from
+  the richer product examples.
+
+Each example builds one offline HTML file and a PDF. The [visual storytelling guide](docs/en/visual-storytelling.md)
+explains how an agent can reuse these recipes without making every deck look alike.
 
 ## Documentation
 

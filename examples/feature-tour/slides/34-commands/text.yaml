@@ -1,0 +1,19 @@
+kind: "code"
+heading: |-
+  Review the source.
+  Inspect the render.
+lead: "Use the tool that can actually observe the property in question."
+notes: "The commands are project-local pnpm usage. A successful build alone does not establish contrast, clipping or factual quality. Inspect the screenshots written by check."
+code: |-
+  pnpm slidebreeze outline --deck
+  pnpm slidebreeze validate
+  pnpm slidebreeze check
+  pnpm slidebreeze build
+  pnpm slidebreeze pdf
+number: 34
+total: 36
+chapter: "Keep the promise"
+kicker: "06 / Keep the promise"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Command reference · Editorial planning"
+tone: "night"

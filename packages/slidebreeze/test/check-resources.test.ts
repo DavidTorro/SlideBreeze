@@ -20,6 +20,7 @@ describe("check: images, errors and remote resources (spec §14.2)", () => {
 
 export default defineSlide(({ text }) => (
   <section class="p-20">
+    <h1>Resource fixture</h1>
     <img src={text.photo} alt="" class="size-40" />
     <div class="hero size-40" />
   </section>
@@ -31,10 +32,13 @@ export default defineSlide(({ text }) => (
         },
       },
       slide("missing", "  <h1>{text.nope}</h1>", "title: Here\n"),
-      slide("remote", '  <img src="https://example.com/photo.png" alt="" class="size-40" />'),
+      slide(
+        "remote",
+        '  <section><h1>Remote image</h1><img src="https://example.com/photo.png" alt="" class="size-40" /></section>',
+      ),
       slide(
         "throws",
-        `  <img src="${GIF}" alt="" onLoad={() => setTimeout(() => { throw new Error("boom"); })} />`,
+        `  <section><h1>Throwing image</h1><img src="${GIF}" alt="" onLoad={() => setTimeout(() => { throw new Error("boom"); })} /></section>`,
       ),
     ]);
     ({ issues } = await runCheck(root));

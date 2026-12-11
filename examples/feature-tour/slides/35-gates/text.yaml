@@ -1,0 +1,19 @@
+kind: "list"
+heading: |-
+  A green report
+  is evidence, not omniscience.
+lead: "Keep known gaps separate from the behavior actually exercised."
+notes: "The repository still tracks native-review and manual browser/platform gates separately. Do not present this deck as proof of Windows/Linux or Safari/Firefox printing when those have not been run."
+items:
+  - "Verify every rendered step and inspect the captures."
+  - "Test keyboard, back, jumps and reduced motion."
+  - "Build and open the HTML with the network blocked."
+  - "Check PDF text, state selection and page count."
+  - "Record unrun manual or platform checks explicitly."
+number: 35
+total: 36
+chapter: "Keep the promise"
+kicker: "06 / Keep the promise"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Command reference · Specification"
+tone: "night"

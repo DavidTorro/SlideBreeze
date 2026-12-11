@@ -1,0 +1,29 @@
+kicker: 03 — The workflow
+title: The whole loop fits *on one page.*
+graphAlt: "Workflow, left to right: a morning schedule starts two fetches, release notes and a project README; both are merged, compared with yesterday, summarised by a local model and sent as one email draft."
+illustrative: Illustrative workflow · an original schematic, not a screenshot
+nodes:
+  - label: Schedule
+    detail: Every morning
+  - label: Source A
+    detail: Release notes
+  - label: Source B
+    detail: Project README
+  - label: Merge
+    detail: One document
+  - label: Changes
+    detail: Only what is new
+  - label: Local model
+    detail: Writes a summary
+  - label: Email
+    detail: One short draft
+zones:
+  - Collect
+  - Reduce
+  - Write
+folio:
+  left: Radar · A local AI workflow
+  right: "03 / 09"
+notes: |
+  This is the whole workflow on one page: a schedule, two sources, a merge, a comparison, a local model and an email.
+  Click: follow one item along the magenta path. Click: three zones, collect, reduce and write.

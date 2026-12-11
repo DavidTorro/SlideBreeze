@@ -1,0 +1,71 @@
+leftName: B · left factor
+rightName: A · right factor
+resultName: B × A · product
+selected: Selected output
+contributions: Contributions so far
+pending: "?"
+shape: Shape
+codeLabel: Equivalent Python
+code:
+  - total = 0
+  - "for k in range(r):"
+  - "    total += B[row][k] * A[k][column]"
+  - result[row][column] = total
+leftValues:
+  - - 1
+    - 0
+    - 1
+  - - 0
+    - 1
+    - -1
+  - - 1
+    - 1
+    - 0
+  - - -1
+    - 0
+    - 1
+rightValues:
+  - - 2
+    - 0
+    - -1
+    - 1
+  - - 0
+    - 1
+    - 1
+    - -2
+  - - 1
+    - -1
+    - 0
+    - 1
+baseValues:
+  - - 2
+    - 1
+    - 0
+    - -1
+  - - 0
+    - 2
+    - 1
+    - 0
+  - - 1
+    - 0
+    - 3
+    - 1
+  - - -1
+    - 1
+    - 0
+    - 2
+source: Illustrative arithmetic · no training, quality or speed claim
+total: "10"
+kind: limits
+heading: What this example proves—and what it does not.
+lead: A useful visual explanation makes its mathematical and empirical boundaries explicit.
+items:
+  - Each output cell is a row–column sum; the selected contributions must add up.
+  - Inner width bounds rank; the actual rank can be lower.
+  - LoRA factors describe an update; W and W′ are not the same stored object.
+  - Toy parameter counts do not measure model quality, device memory or speed.
+  - Equivalent code is authored explanation, not a live Python execution trace.
+notes: Close by asking the learner to explain one selected result and one limitation. Geometry tests
+  and screenshots cannot establish comprehension by themselves. This chapter is a benchmark for
+  explanatory quality and reusable authoring, not a release certification.
+number: 8

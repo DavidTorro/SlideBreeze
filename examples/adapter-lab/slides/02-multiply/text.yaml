@@ -1,0 +1,33 @@
+kicker: The Adapter Lab · what a layer does
+chip: 02 — The operation
+title: Every layer is *a matrix multiplication.*
+lede: Each output adds up one row of weights, each weight times one input.
+scale:
+  size: 4096
+  lead: A real 4096 × 4096 layer holds
+  tail: weights. Full fine-tuning updates every one of them.
+matrix:
+  label: "The weight matrix W, three rows by four columns, times the input column x gives the output column y: 8, 5 and 11."
+  wName: W · 3 × 4
+  xName: x
+  yName: y
+  firstOutput: y₁
+  caption: A toy layer with small whole numbers, so every product can be checked by hand.
+  weights:
+    - [2, 0, 1, 3]
+    - [1, 1, 0, 2]
+    - [0, 2, 1, 4]
+  input: [1, 2, 3, 1]
+symbols:
+  product: ×
+  times: ·
+  plus: +
+  equals: "="
+folio:
+  deck: SlideBreeze · The Adapter Lab
+  page: 02 / 08
+notes: |
+  Before adapters, the operation they change. A layer multiplies its input by a weight matrix.
+  Click: the first output is the first row of W times the input, 2·1 + 0·2 + 1·3 + 3·1 = 8.
+  Click: the other two rows give 5 and 11.
+  Click: at real sizes that matrix has almost seventeen million numbers.

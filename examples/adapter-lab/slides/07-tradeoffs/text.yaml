@@ -1,0 +1,33 @@
+kicker: The Adapter Lab · a fair comparison
+chip: 07 — Choosing a rank
+title: Trade-offs. *Not a scoreboard.*
+lede: Doubling the rank doubles the adapter. What it buys has to be measured on your task.
+sizes:
+  d: 4096
+  k: 4096
+chart:
+  ranks: [1, 2, 4, 8, 16, 32, 64]
+  yTicks: [0, 1, 2, 3]
+  highlight: 8
+  percent: " %"
+  rankPrefix: "r = "
+  separator: " · "
+  xTitle: Adapter rank r
+  yTitle: Size as a share of the full update
+  caption: "Exact arithmetic for one 4096 × 4096 matrix: r · (d + k) ÷ (d · k). No training, quality or speed results are shown."
+  tableCaption: Adapter size as a share of a full 4096 × 4096 update, by rank
+sides:
+  - name: Lower rank
+    detail: Smaller files and less memory, but less room to change the model's behaviour.
+  - name: Higher rank
+    detail: More capacity, more to store and train, and closer to a full fine-tune.
+verdict: Which rank is enough is an empirical question. Evaluate before you choose.
+folio:
+  deck: SlideBreeze · The Adapter Lab
+  page: 07 / 08
+notes: |
+  How big should the adapter be? The size side is pure arithmetic.
+  Click: the curve. Each doubling of the rank doubles the size; rank 64 is still about 3 percent.
+  Click: rank 8, our example, at 0.39 percent.
+  Click: the other side of the trade-off is quality, and this deck does not pretend to know it.
+  Measure on your own task.

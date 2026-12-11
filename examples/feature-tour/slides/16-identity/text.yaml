@@ -1,0 +1,26 @@
+kind: "split"
+heading: |-
+  Identity is authored,
+  not guessed.
+lead: "A stable key connects two self-contained views."
+notes: "The key is unique within each slide. Reusing the same key across adjacent slides permits continuity. It does not infer a relation from text similarity."
+leftTitle: "One entity"
+rightTitle: "Two authored views"
+left:
+  - "Use the same data-continuity key."
+  - "Keep the copied visual self-contained."
+  - "Do not share live input or canvas state."
+code: |-
+  <article data-continuity="artifact">
+    {text.artifact}
+  </article>
+
+  // The next slide owns its own content.
+  // The key preserves the relationship.
+number: 16
+total: 36
+chapter: "Keep the context"
+kicker: "03 / Keep the context"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Shared entities"
+tone: "paper"

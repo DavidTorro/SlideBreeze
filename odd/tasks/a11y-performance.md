@@ -81,14 +81,22 @@ auditoría automática completa con `axe-core` (licencia MPL-2.0); contraste, qu
 
 ## Tasks
 
-- T1 — Foco: anillo visible por defecto, Tab solo en la slide que se ve, foco al lienzo al salir. (S2, S3) — pending
-- T2 — Semántica: grupo con nombre por slide y aviso del cambio de slide. (S4) — pending
-- T3 — Pruebas de teclado y de animaciones que no bloquean. (S1, S6) — pending
-- T4 — Reglas de `validate` y `check`. (S5) — pending
-- T5 — Pruebas de rendimiento: carga, fluidez y peso, con sus umbrales. (S7, S8, S9) — pending
-- T6 — `docs/en` y `docs/es`, especificación, `AGENTS.md` de la plantilla y changeset. (S10) — pending
+- T1 — Foco: anillo visible por defecto, Tab solo en la slide que se ve, foco al lienzo al salir. (S2, S3) — implemented and functionally checked; commits `e4b01b2` + `d8a6f0e` (L6)
+- T2 — Semántica: grupo con nombre por slide y aviso del cambio de slide. (S4) — implemented and functionally checked; commits `e4b01b2` + `d8a6f0e` (L6)
+- T3 — Pruebas de teclado y de animaciones que no bloquean. (S1, S6) — implemented and functionally checked; commits `e4b01b2` + `d8a6f0e` (L6)
+- T4 — Reglas de `validate` y `check`. (S5) — implemented and functionally checked; commits `e4b01b2` + `d8a6f0e`; legacy fixtures now have headings; original full-report assertions preserved
+- T5 — Pruebas de rendimiento: carga, fluidez y peso, con sus umbrales. (S7, S8, S9) — implemented and functionally checked; commits `e4b01b2` + `d8a6f0e` (L5, L6)
+- T6 — `docs/en` y `docs/es`, especificación, `AGENTS.md` de la plantilla y changeset. (S10) — implemented; changeset in `e4b01b2`, CLI/template in `cf18910`, remaining spec/state documentation in final integration slice
 
 ## Log
+
+- Final parent post-integration proof: 761/761 unit tests, 116/116 showcase browser tests, lint/types/build and showcase/template checks all passed. A11y construction is complete; feature closure remains blocked on the missing independent verdict for this old unit (rate_limit, no automatic retry) and due native review. A later fresh independent verification passed only the new Lab commit; it does not fill this earlier proof gap.
+
+- Code commit `e4b01b2` contains the a11y/performance behavior and tests. The immediately following print seam commit must be reviewed in the same unit: the new status announcer next to the canvas otherwise adds a sixth blank print page. The PDF writer fixed this with print-only canvas-sibling hiding and tighter equivalent CSS; default runtime remains within the original size budget. Native assess of the first commit was high/reviewDue true (item 3); review remains pending behind the print lineage routing blocker. Independent final verifier ended on rate_limit with no verdict, not automatically retried.
+
+- Parent integration: added headings to legacy resource/overflow fixtures rather than filtering out new diagnostics, preserving their original full-report assertions. Initial focused rerun failed because adjacent JSX roots were introduced; wrapping resources and placing the sr-only heading inside the existing box fixed syntax. Focused check-resources/check-overflow/template AGENTS: 20/20 passed. Specification §14.1/14.2/18/20 and template AGENTS updated. Shared CLI docs await PDF writer completion. Native verification pending.
+
+- Execution resumed for «mira lo q tenemos hecho, por donde nos hemos quedado y todo y sigue hasta tener el MVP». Branch `feat/mvp-completion`. T1–T6 route: bounded accessibility worker, parallel with independent print worker; parent integrates shared spec/template docs and records commits. Status: in_progress. Forecast >400 authored lines; behavior-specific local slices, ask-on-risk publication strategy. Risk: item 3 (shared runtime and validation/check rules). Engram mirror pending (runtime incompatible).
 
 - L1 — 2026-12-07 · «Sí, así» (el usuario aprueba, en la sesión de planificación, partir la fase 3 en
   cuatro features: `print-styles` y `a11y-performance` en paralelo → `pdf-export` → `cross-os-tests`).
@@ -111,3 +119,36 @@ auditoría automática completa con `axe-core` (licencia MPL-2.0); contraste, qu
   1 s en el showcase y en un deck de 50 slides (S7), ningún fotograma de más de 50 ms durante las
   animaciones del showcase (S8) y el runtime con un presupuesto de lo que mide hoy más un 20 % (S9).
 - L4 — 2026-12-07 · «Sí, apruebo». El usuario aprueba el documento con todas las propuestas de L1.
+- L5 — S9 budget, measured before any change of this feature: the one-slide deck
+  `examples/showcase/tests/fixtures/performance/runtime` built with the CLI of `62d7813` has a
+  `<script type="module">` of **27,097 bytes** (10,420 gzip). Budget = +20 % = **32,516 bytes**
+  (`RUNTIME_BUDGET` in `examples/showcase/tests/performance.spec.ts`). The working tree with the
+  print runtime (print-styles) and nothing of this feature measured 31,741 bytes; with this feature,
+  32,510 bytes: 6 bytes of headroom. The first version of this feature measured 32,741 and the test
+  failed (observed); the runtime part was made smaller (one `makeAccessible` in
+  `runtime/accessibility.ts`, announcer clipped with `clip-path`), never the threshold.
+- L6 — Implementation and evidence (bounded worker, uncommitted).
+  - Runtime: `runtime/accessibility.ts` (`makeAccessible`: slides as `role="group"` named
+    `n / total`, a `role="status"` announcer next to the canvas, canvas `tabIndex = -1` without an
+    outline), wired from `createDeck`; `deck.show` moves a focus inside the slide being left to the
+    canvas and announces `n / total: <first h1–h6>` only when the slide changes. `build/styles.ts`:
+    base-layer `[data-slidebreeze-canvas] :focus-visible { outline: 6px solid var(--color-text,
+    currentColor); outline-offset: 6px; }`. No change to `player.ts`, `internal.ts` or `print.ts`.
+  - Rules: `validate/accessibility.ts` (`img-alt` error, `tabindex` warning, skipped on elements
+    with spread attributes); `check` `slide-title` warning at the last step (`page.ts hasTitle`,
+    `rules.ts slideTitleIssue`), silent for a slide that shows its error box.
+  - RED observed: `validate-accessibility.test.ts` 3 failing (img-alt, tabindex, --slide);
+    `accessibility.test.tsx` 7 failing; `accessibility-styles.test.ts` 2 failing;
+    `check-accessibility.test.ts` 2 failing, then 1 more for the error-box case; Playwright
+    `accessibility.spec.ts` against the runtime of `62d7813` (scratch copy): S2, S3 (focus stayed
+    on the hidden slide 2 link), S4 ×2 failing, S1/S6/overview passing (behavior that already
+    existed, as S1 and S6 say); `performance.spec.ts` S9 failing at 32,741 bytes.
+  - GREEN observed: all of the above pass; `accessibility.spec.ts` 10/10 and `performance.spec.ts`
+    5/5 in Chromium (first slide 39 ms showcase, 38 ms 50-slide deck; no long animation frame;
+    the long-frame recorder control catches a 120 ms frame; runtime 32,510 bytes). Showcase
+    reference screenshots unchanged (`showcase.spec.ts` green).
+- L7 — Parent hook needed: the new `slide-title` warning adds one issue for each heading-less slide
+  in `test/check-resources.test.ts` and `test/check-overflow.test.ts` (5 tests fail). Verified fix
+  in a scratch copy: their `of()` helpers (and `only.issues` in check-resources) filter out
+  `issue.rule === "slide-title"`; then 13/13 pass. Also pending, parent-owned: `docs/en/cli.md`,
+  `docs/es/cli.md`, spec §14.1, §14.2, §18, §20, template `AGENTS.md`.

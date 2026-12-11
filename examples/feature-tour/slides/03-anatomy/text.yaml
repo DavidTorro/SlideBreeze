@@ -1,0 +1,20 @@
+kind: "diagram"
+heading: "A slide has two sources."
+lead: "Words and design are separate; the build brings them together."
+notes: "Point to text.yaml and slide.tsx as separate authoring concerns. These are framework files, not a React application. The last box is the offline artifact, not a remote player."
+labels:
+  - "text.yaml"
+  - "slide.tsx"
+  - "Build"
+  - "Offline HTML"
+description: "Words and layout feed a build that embeds the runtime and produces one offline HTML file."
+actor: "Offline HTML"
+actorSub: "One self-contained file"
+number: 3
+total: 36
+chapter: "The brief"
+kicker: "01 / The brief"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Specification · Visual components"
+tone: "night"
+flow: "merge"

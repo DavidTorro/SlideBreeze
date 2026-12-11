@@ -1,0 +1,17 @@
+kind: "chapter"
+heading: |-
+  Direct attention
+  without losing the map.
+lead: "04 / Camera, layers and annotations"
+notes: "Introduce a stage that is driven by the existing slide steps. There is no second navigator or autoplay clock. The following examples use the actual directedStage API."
+items:
+  - "Camera: where to look"
+  - "Layers: what becomes relevant"
+  - "Annotations: why it matters"
+number: 25
+total: 36
+chapter: "Direct the attention"
+kicker: "05 / Direct the attention"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Directed scenes · Scene lifecycle"
+tone: "night"

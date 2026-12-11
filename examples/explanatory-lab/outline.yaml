@@ -1,0 +1,80 @@
+audience: Programmers without advanced linear-algebra prerequisites
+purpose: Explain matrix construction and low-rank updates, then prove reusable explanatory authoring
+  in another domain
+duration: 25
+sources:
+  - id: matrix-api
+    title: Public Matrix and interaction contracts
+    ref: ../../docs/en/visuals.md
+    required: true
+  - id: spec
+    title: Slide and optional visual contracts
+    ref: ../../docs/spec/SlideBreeze.md
+    required: true
+chapters:
+  - id: matrix-construction
+    title: Make the multiplication visible
+    slides:
+      - id: product
+        intent: A product is a set of small sums.
+        composition: diagram
+        sources:
+          - matrix-api
+          - spec
+      - id: rank-one
+        intent: One column times one row.
+        composition: scene
+        sources:
+          - matrix-api
+          - spec
+      - id: cancellation
+        intent: Two contributions can cancel.
+        composition: scene
+        sources:
+          - matrix-api
+          - spec
+      - id: capacity
+        intent: Width is capacity, not a savings guarantee.
+        composition: comparison
+        sources:
+          - matrix-api
+          - spec
+      - id: lora-update
+        intent: Add a change. Keep W frozen.
+        composition: diagram
+        sources:
+          - matrix-api
+          - spec
+      - id: zero-update
+        intent: A zero factor means a zero update.
+        composition: diagram
+        sources:
+          - matrix-api
+          - spec
+      - id: explore
+        intent: Change the selection. Follow the dependency.
+        composition: interactive
+        sources:
+          - matrix-api
+          - spec
+      - id: limits
+        intent: What this example proves—and what it does not.
+        composition: summary
+        sources:
+          - matrix-api
+          - spec
+  - id: cafe-transfer
+    title: Transfer the operation to café demand
+    slides:
+      - id: cafe
+        intent: Same operation. Different meaning.
+        composition: scene
+        sources:
+          - matrix-api
+          - spec
+      - id: cafe-explore
+        intent: Change the café. Change the ingredient.
+        composition: interactive
+        sources:
+          - matrix-api
+          - spec

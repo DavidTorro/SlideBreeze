@@ -1,0 +1,29 @@
+kicker: The Adapter Lab · change the small part
+chip: 03 — Frozen and trainable
+title: Keep W frozen. *Learn ΔW beside it.*
+frozen:
+  name: W · pretrained weights
+  detail: Frozen. Training never changes a single one of them.
+adapter:
+  name: B · A · the adapter
+  detail: Two thin trainable matrices. Their product ΔW has exactly the shape of W.
+formula: h = W x + B A x
+formulaNote: The adapted layer adds the small path to the original one.
+scene:
+  caption: "Illustrative geometry: sizes are not to scale. No benchmark is implied."
+  description: >-
+    Three pale grey slabs, the frozen weight matrices W, are stacked with a grid of weights on
+    each. After the first click a cobalt adapter arrives above them: a narrow bar B along the
+    rows, a narrow bar A along the columns and, between them, a translucent cobalt sheet ΔW with
+    the same footprint as each layer.
+  replay: Replay
+  rotate: Rotate
+  pause: Pause rotation
+folio:
+  deck: SlideBreeze · The Adapter Lab
+  page: 03 / 08
+notes: |
+  The core move. W stays exactly as it was: no gradients flow into it.
+  Click: the adapter arrives. B and A are thin; their product ΔW has the shape of W.
+  Click: the layer now computes W x plus B A x. Remove the adapter and you get the original model
+  back.

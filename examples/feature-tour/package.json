@@ -1,0 +1,23 @@
+{
+  "name": "feature-tour",
+  "private": true,
+  "description": "A source-backed 36-slide product tour and WOW capability fixture.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "slidebreeze dev",
+    "build": "slidebreeze build",
+    "check": "slidebreeze check",
+    "pdf": "slidebreeze pdf",
+    "typecheck": "slidebreeze validate && tsc --noEmit",
+    "test:visual": "playwright test",
+    "outline": "slidebreeze outline --deck"
+  },
+  "dependencies": {
+    "slidebreeze": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.20.7"
+  }
+}

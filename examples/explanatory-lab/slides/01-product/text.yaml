@@ -1,0 +1,65 @@
+leftName: B · left factor
+rightName: A · right factor
+resultName: B × A · product
+selected: Selected output
+contributions: Contributions so far
+pending: "?"
+shape: Shape
+codeLabel: Equivalent Python
+code:
+  - total = 0
+  - "for k in range(r):"
+  - "    total += B[row][k] * A[k][column]"
+  - result[row][column] = total
+leftValues:
+  - - 1
+    - 0
+    - 1
+  - - 0
+    - 1
+    - -1
+  - - 1
+    - 1
+    - 0
+  - - -1
+    - 0
+    - 1
+rightValues:
+  - - 2
+    - 0
+    - -1
+    - 1
+  - - 0
+    - 1
+    - 1
+    - -2
+  - - 1
+    - -1
+    - 0
+    - 1
+baseValues:
+  - - 2
+    - 1
+    - 0
+    - -1
+  - - 0
+    - 2
+    - 1
+    - 0
+  - - 1
+    - 0
+    - 3
+    - 1
+  - - -1
+    - 1
+    - 0
+    - 2
+source: Illustrative arithmetic · no training, quality or speed claim
+total: "10"
+kind: product
+heading: A product is a set of small sums.
+lead: A row of B meets a column of A. The highlighted entries explain one output, not a rescaled picture.
+notes: "Read the selected output [3,3] as two contributions: 1 times −1 plus 1 times 1. The zero is
+  cancellation, not missing data. Row and column coordinates shown to people start at one. Matrices
+  and code derive from the same arithmetic; the Python is explanatory, not executed here."
+number: 1

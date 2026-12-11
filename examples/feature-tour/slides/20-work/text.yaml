@@ -1,0 +1,29 @@
+kind: "interactive"
+heading: |-
+  Two rules.
+  One common scale.
+lead: "Illustrative operation counts: linear n versus pairwise n²."
+notes: "Move the Items slider with arrow keys. The linear count and pairwise count update together. The maximum stays 576, so bar lengths are comparable across changes. This is arithmetic, not a runtime benchmark."
+scenario: "work"
+group: "Explore the work"
+control: "Items"
+initial: 8
+minimum: 1
+maximum: 24
+increment: 1
+reset: "Reset values"
+chart: "Illustrative operation counts"
+category: "Rule"
+valueHeader: "Operations"
+labels:
+  - "Linear · n"
+  - "Pairwise · n²"
+formula: "n compared with n × n"
+caution: "Same scale · 0–576 operations · Not a runtime benchmark"
+number: 20
+total: 36
+chapter: "Change the explanation"
+kicker: "04 / Change the explanation"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Parameter-driven views · Visual components"
+tone: "night"

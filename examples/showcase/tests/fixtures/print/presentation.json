@@ -1,0 +1,7 @@
+{
+  "id": "print",
+  "title": "Print fixture",
+  "lang": "en",
+  "theme": { "colors": { "bg": "#FFFFFF", "text": "#111111" } },
+  "slides": [{ "id": "videos", "dir": "slides/01-videos" }]
+}

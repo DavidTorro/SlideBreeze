@@ -5,6 +5,7 @@ import { bindKeyboard, type KeyAction, toggleFullscreen } from "./keyboard.ts";
 import { createNavigator, type Navigator } from "./navigator.ts";
 import { createOverview } from "./overview.ts";
 import { bindPointer } from "./pointer.ts";
+import { bindPrint, createPrintMode, type PrintMode } from "./print.ts";
 import { createProgressBar } from "./progress.ts";
 import { collectSteps } from "./steps.ts";
 import type { Transition } from "./transitions.ts";
@@ -21,6 +22,8 @@ export interface PlayerOptions {
 export interface Player {
   readonly navigator: Navigator;
   readonly animations: Animations;
+  /** Print mode (spec §15): followed on Ctrl+P and offered to `slidebreeze pdf`. */
+  readonly print: PrintMode;
   /** Renders one slide again with new code, text or a load error and reads its steps again. */
   update(index: number, source: Partial<Pick<SlideSource, "module" | "text" | "error">>): void;
   /** Removes every listener the player added. */
@@ -29,7 +32,8 @@ export interface Player {
 
 /**
  * Plays a mounted deck: steps, keyboard, clicks and swipes, the position in the address, the
- * overview and the optional progress bar (spec §10). Adds no visible control over the slides.
+ * overview, the optional progress bar (spec §10) and printing (§15). Adds no visible control over
+ * the slides.
  */
 export function startPlayer(deck: Deck, options: PlayerOptions = {}): Player {
   const canvas = deck.slides[0]?.parentElement;
@@ -44,6 +48,7 @@ export function startPlayer(deck: Deck, options: PlayerOptions = {}): Player {
     ...(options.transitions ? { transitions: options.transitions } : {}),
   });
   const overview = createOverview(deck, navigator, animations.finish);
+  const print = createPrintMode(deck, animations.finish);
 
   const onKey = (action: KeyAction): boolean => {
     switch (action) {
@@ -80,6 +85,7 @@ export function startPlayer(deck: Deck, options: PlayerOptions = {}): Player {
       (action) => navigator[action](),
       () => overview.isOpen,
     ),
+    bindPrint(win, print),
     () => overview.close(),
     () => animations.destroy(),
   ];
@@ -90,6 +96,7 @@ export function startPlayer(deck: Deck, options: PlayerOptions = {}): Player {
   return {
     navigator,
     animations,
+    print,
     update(index, source) {
       deck.update(index, source);
       navigator.refresh(index);

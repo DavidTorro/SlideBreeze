@@ -28,6 +28,18 @@ pnpm build       # build all packages
 pnpm changeset   # record a user-visible change
 ```
 
+## Browser and PDF checks
+
+`pnpm test:visual`, `pnpm showcase:check`, `pnpm template:check` and `pnpm showcase:pdf` exercise
+Chromium and the final offline HTML. The first check/PDF run installs Chromium into Playwright's
+shared cache. PDF page-image comparisons additionally require Poppler's `pdftoppm` on PATH;
+the test fails explicitly when it is missing. This is a test-only prerequisite, not a requirement
+for creating presentations or running `slidebreeze pdf`.
+
+Visual references currently cover macOS. Real Windows/Linux runs and their reviewed reference
+images remain pending until the GitHub repository and Actions are available; see
+`odd/tasks/cross-os-tests.md`. Do not widen image or performance tolerances to bypass failures.
+
 ## How we work
 
 We follow **ODD (Organic Driven Development)**: the amount of process grows with the risk of the

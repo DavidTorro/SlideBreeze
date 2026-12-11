@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "chosen": "01-editorial-continuity.html",
+  "handoffs": {
+    "01-editorial-continuity.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-08T22:06:34.252Z",
+      "startedAt": "2026-12-08T22:06:39.322Z",
+      "implementedAt": "2026-12-08T22:58:30.620Z",
+      "feature": "odd/tasks/wow-capabilities.md",
+      "note": "Implementado enexamples/feature-tour:36slides/6capítulos, APIsreales,10pruebasde navegador/PDF,54estados sinerrores revisadosvisualmente. El cierrede revisiónindependiente/nativa ylosgatesmanuales siguenpendientes.",
+      "previewUrl": "http://127.0.0.1:5186/feature-tour.html"
+    }
+  }
+}

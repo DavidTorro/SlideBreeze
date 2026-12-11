@@ -1,0 +1,29 @@
+kind: "interactive"
+heading: |-
+  A smaller factorization
+  changes the count.
+lead: "Toy matrix: 128 × 96. Dense mn versus rank-r factors r(m+n)."
+notes: "This derives parameter counts, not accuracy or speed. The dense count stays 12,288 while the factor count changes with rank. It is not a claim that every matrix is accurately represented at a chosen rank."
+scenario: "rank"
+group: "Explore factor storage"
+control: "Rank"
+initial: 4
+minimum: 1
+maximum: 16
+increment: 1
+reset: "Reset values"
+chart: "Toy matrix parameter counts"
+category: "Representation"
+valueHeader: "Parameters"
+labels:
+  - "Dense · mn"
+  - "Factors · r(m+n)"
+formula: "128 × 96 compared with r × (128 + 96)"
+caution: "Fixed dimensions · Parameter counts only · No accuracy or latency claim"
+number: 21
+total: 36
+chapter: "Change the explanation"
+kicker: "04 / Change the explanation"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Parameter-driven views"
+tone: "night"

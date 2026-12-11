@@ -1,0 +1,382 @@
+@import "tailwindcss";
+.benchmark {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+.benchmark > header {
+  position: absolute;
+  left: 100px;
+  top: 64px;
+  width: 1720px;
+}
+.benchmark h2 {
+  font-size: 66px;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 750;
+  margin: 0;
+  text-wrap: balance;
+}
+.benchmark > header > p {
+  font-size: 28px;
+  line-height: 1.4;
+  margin: 20px 0 0;
+  max-width: 1640px;
+}
+.benchmark-content {
+  position: absolute;
+  left: 100px;
+  top: 300px;
+  width: 1720px;
+  height: 680px;
+}
+.benchmark > footer {
+  position: absolute;
+  left: 100px;
+  right: 100px;
+  top: 1010px;
+  border-top: 1px solid currentColor;
+  padding-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 20px;
+  line-height: 1.3;
+}
+:is(.matrix-equation, .sb-matrix-product__equation) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  min-height: 320px;
+}
+:is(.matrix, .sb-matrix-product__matrix) {
+  margin: 0;
+  text-align: center;
+}
+:is(.matrix, .sb-matrix-product__matrix) figcaption {
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.2;
+  min-height: 68px;
+  margin-bottom: 8px;
+}
+:is(.matrix-shape, .sb-matrix-product__shape) {
+  display: block;
+  font-size: 22px;
+  font-weight: 400;
+  margin-top: 8px;
+}
+:is(.matrix, .sb-matrix-product__matrix) table {
+  margin-inline: auto;
+  border-collapse: separate;
+  border-spacing: 4px;
+  border-inline: 2px solid currentColor;
+}
+:is(.matrix, .sb-matrix-product__matrix) tbody td {
+  box-sizing: border-box;
+  min-width: 64px;
+  height: 56px;
+  padding: 4px;
+  font-size: 34px;
+  text-align: center;
+  line-height: 1.1;
+  border: 2px solid transparent;
+}
+:is(.matrix, .sb-matrix-product__matrix) th {
+  min-width: 26px;
+  height: 26px;
+  padding: 2px;
+  font-size: 20px;
+  font-weight: 450;
+  text-align: center;
+  line-height: 1.1;
+}
+:is(.matrix, .sb-matrix-product__matrix) td:is(.active-row, .sb-matrix-product__active-row) {
+  background: var(--color-positive);
+}
+:is(.matrix, .sb-matrix-product__matrix) td:is(.active-column, .sb-matrix-product__active-column) {
+  background: var(--color-warm);
+}
+:is(.matrix, .sb-matrix-product__matrix) td:is(.active-result, .sb-matrix-product__active-result) {
+  background: var(--color-text);
+  color: var(--color-bg);
+  outline: 3px solid var(--color-text);
+  outline-offset: 1px;
+}
+:is(.matrix, .sb-matrix-product__matrix) td:is(.active-factor, .sb-matrix-product__active-factor) {
+  border-color: var(--color-text);
+}
+:is(.operator, .sb-matrix-product__operator) {
+  font-size: 50px;
+  line-height: 1;
+}
+:is(.selection, .sb-matrix-product__selection) {
+  font-size: 22px;
+  line-height: 1.3;
+  text-align: center;
+  margin: 10px 0 0;
+}
+:is(.trace-terms, .sb-matrix-product__terms) {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  min-height: 46px;
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+:is(.trace-terms, .sb-matrix-product__terms) li {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  font-size: 24px;
+  line-height: 1.3;
+}
+:is(.trace-terms, .sb-matrix-product__terms) li[data-active-term] {
+  background: var(--color-positive);
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+:is(.trace-terms, .sb-matrix-product__terms) strong {
+  font-weight: 700;
+}
+:is(.trace-total, .sb-matrix-product__total) {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  min-height: 42px;
+  font-size: 32px;
+  line-height: 1.3;
+  margin: 10px 0 0;
+}
+:is(.trace-total, .sb-matrix-product__total) output {
+  font-weight: 750;
+}
+.code-view {
+  margin: 16px 0 0;
+}
+.code-view figcaption {
+  font-size: 20px;
+  line-height: 1.3;
+  margin: 0 0 6px;
+}
+.code-view ol {
+  margin: 0;
+  padding: 8px 12px;
+  list-style: none;
+  background: var(--color-surface);
+  color: var(--color-bg);
+}
+.code-view li {
+  display: flex;
+  gap: 18px;
+  font-size: 22px;
+  line-height: 1.25;
+  min-height: 28px;
+  padding: 0 8px;
+}
+.code-number {
+  min-width: 20px;
+  font-family: var(--font-body);
+}
+.code-view code {
+  white-space: pre-wrap;
+  font-family: ui-monospace, monospace;
+  font-variant-ligatures: none;
+}
+.code-view li:is(.code-active, .sb-code-panel__active) {
+  background: var(--color-positive);
+  color: var(--color-text);
+}
+.benchmark-stage {
+  display: block;
+  position: relative;
+}
+.benchmark-stage :is([data-bench-phase], [data-cafe-view]) {
+  display: grid;
+  grid-template-columns: 1fr 480px;
+  column-gap: 40px;
+}
+.benchmark-stage :is([data-bench-phase], [data-cafe-view])[hidden] {
+  display: none;
+}
+.benchmark-stage .product-view {
+  grid-column: 1 / -1;
+}
+.benchmark-stage .code-view {
+  grid-column: 1;
+}
+.phase-explanation {
+  grid-column: 2;
+  font-size: 24px;
+  line-height: 1.4;
+  margin: 16px 0 0;
+  align-self: center;
+}
+.benchmark-cues {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+.benchmark-cues > span {
+  display: inline-block;
+  width: 1px;
+  height: 1px;
+}
+.benchmark-interactive {
+  position: relative;
+  width: 1720px;
+  height: 680px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.benchmark-interactive legend {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 300px;
+  font-size: 26px;
+  font-weight: 650;
+}
+.benchmark-interactive [data-interactive-controls] {
+  position: absolute;
+  left: 0;
+  top: 50px;
+  width: 300px;
+  display: grid;
+  gap: 12px;
+}
+.benchmark-interactive [data-interactive-control] {
+  display: grid;
+  grid-template-columns: 1fr 50px;
+  align-items: center;
+  font-size: 24px;
+  line-height: 1.3;
+}
+.benchmark-interactive [data-interactive-control] > span {
+  grid-column: 1;
+  grid-row: 1;
+}
+.benchmark-interactive input {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+  height: 120px;
+  min-height: 64px;
+  accent-color: var(--color-text);
+  cursor: pointer;
+  margin: 4px 0 0;
+}
+.benchmark-interactive [data-interactive-control] > output {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: right;
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 700;
+}
+.benchmark-interactive [data-interactive-view] {
+  margin-left: 356px;
+  width: 1364px;
+}
+.benchmark-interactive button {
+  position: absolute;
+  left: 0;
+  top: 560px;
+  min-height: 120px;
+  padding: 12px 20px;
+  font: inherit;
+  font-size: 24px;
+  border: 2px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.benchmark-interactive :focus-visible {
+  outline: 4px solid currentColor;
+  outline-offset: 6px;
+}
+.capacity {
+  display: grid;
+  grid-template-columns: 440px 440px 1fr;
+  gap: 60px;
+  align-items: start;
+}
+.capacity h3 {
+  font-size: 30px;
+  line-height: 1.2;
+  margin: 0 0 22px;
+}
+.capacity :is(.matrix, .sb-matrix-product__matrix) figcaption {
+  display: none;
+}
+.capacity-description {
+  font-size: 28px;
+  line-height: 1.4;
+  margin: 24px 0 0;
+}
+.capacity aside p:first-child {
+  margin-top: 0;
+}
+.capacity strong {
+  font-size: 44px;
+  font-weight: 750;
+}
+.update-explanation {
+  font-size: 28px;
+  line-height: 1.4;
+  margin: 24px 0;
+  max-width: 1500px;
+}
+.limits {
+  margin: 0;
+  padding-left: 44px;
+  display: grid;
+  gap: 28px;
+  font-size: 30px;
+  line-height: 1.4;
+}
+@supports not (accent-color: #14141f) {
+  .benchmark-interactive input[type="range"] {
+    appearance: none;
+    background: transparent;
+  }
+  .benchmark-interactive input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+    background: currentColor;
+  }
+  .benchmark-interactive input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    margin-top: -9px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .benchmark-interactive input[type="range"]::-moz-range-track {
+    height: 6px;
+    background: currentColor;
+  }
+  .benchmark-interactive input[type="range"]::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+
+/* Native ordered markers are the authored code line numbers. */
+.code-view li.sb-code-panel__line {
+  display: list-item;
+  list-style: decimal inside;
+}

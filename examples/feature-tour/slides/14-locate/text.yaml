@@ -1,0 +1,20 @@
+kind: "diagram"
+heading: "First, locate the artifact."
+lead: "The output belongs to a pipeline; it is not an unrelated picture."
+notes: "The output card has the same continuity key as the previous and next view. Advance and go back to see actual intermediate geometry rather than two independent entrances."
+labels:
+  - "Words"
+  - "Layout"
+  - "Build"
+  - "Offline HTML"
+description: "The source pipeline ends in the same offline artifact that the next slide examines."
+actor: "Offline HTML"
+actorSub: "The same entity, within the pipeline."
+number: 14
+total: 36
+chapter: "Keep the context"
+kicker: "03 / Keep the context"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Shared entities · Specification"
+tone: "night"
+flow: "merge"

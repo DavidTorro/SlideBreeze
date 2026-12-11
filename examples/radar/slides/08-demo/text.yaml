@@ -1,0 +1,15 @@
+kicker: 08 — Live demo
+title: Now, the *live demo.*
+watchTitle: What to watch
+watch:
+  - The schedule starts the run.
+  - Both sources merge into one document.
+  - The local model writes the draft.
+  - One short email arrives.
+closing: Everything in this deck is illustrative. Run it with your own sources, and read the result before you act on it.
+folio:
+  left: Radar · A local AI workflow
+  right: "09 / 09"
+notes: |
+  Hand over to the live demo. Click: four things to watch, in order: the schedule, the merged document, the local draft and the email.
+  Remind the audience that the live run may differ from these illustrative slides.

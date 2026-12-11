@@ -1,0 +1,25 @@
+kicker: 04 — Zoom in
+title: "Zoom in: where the *context* is built."
+graphAlt: The same workflow; the merge, changes and local model steps are framed while the rest steps back.
+focus: Focus
+nodes:
+  - label: Schedule
+    detail: Every morning
+  - label: Source A
+    detail: Release notes
+  - label: Source B
+    detail: Project README
+  - label: Merge
+    detail: One document
+  - label: Changes
+    detail: Only what is new
+  - label: Local model
+    detail: Writes a summary
+  - label: Email
+    detail: One short draft
+folio:
+  left: Radar · A local AI workflow
+  right: "04 / 09"
+notes: |
+  Same graph as before. Click: three steps matter most for privacy and quality, so everything around them steps back.
+  The next slide zooms into the frame.

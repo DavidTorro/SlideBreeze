@@ -1,0 +1,11 @@
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+export const DECK = fileURLToPath(new URL("..", import.meta.url));
+export const CLI = fileURLToPath(
+  new URL("../../../packages/slidebreeze/src/cli/bin.ts", import.meta.url),
+);
+
+export default function buildDeck(): void {
+  execFileSync(process.execPath, [CLI, "build", DECK], { stdio: "inherit" });
+}

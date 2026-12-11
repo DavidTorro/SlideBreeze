@@ -10,6 +10,8 @@ export interface ChromiumOptions {
   readonly install?: () => Promise<void>;
   /** Where the notice about the download goes; stderr by default, so `--json` stays clean. */
   readonly log?: (line: string) => void;
+  /** The command that needs the browser, named in the notice and the retry hint; `check` by default. */
+  readonly command?: string;
 }
 
 /** What Playwright says when the browser of its version is not in its cache. */
@@ -37,26 +39,27 @@ function installChromium(): Promise<void> {
 /**
  * Starts the headless Chromium that `check` drives (spec §14.2). The first time it is needed it is
  * not there: it is downloaded once (~150 MB), with a notice before and the progress during. Only
- * `check` (and, in phase 3, `pdf`) loads this module, so `dev` and `build` never load Playwright.
+ * `check` and `pdf` load this module, so `dev` and `build` never load Playwright.
  */
 export async function launchChromium(options: ChromiumOptions = {}): Promise<Browser> {
   const launch = options.launch ?? (() => chromium.launch({ headless: true }));
   const log = options.log ?? ((line: string) => process.stderr.write(`${line}\n`));
+  const command = options.command ?? "check";
   try {
     return await launch();
   } catch (error) {
     if (!isMissing(error)) throw error;
   }
   log(
-    "slidebreeze: check needs Chromium (~150 MB), which is not on this computer yet. Downloading it " +
-      "once into Playwright's cache, shared by every project…",
+    `slidebreeze: ${command} needs Chromium (~150 MB), which is not on this computer yet. ` +
+      "Downloading it once into Playwright's cache, shared by every project…",
   );
   try {
     await (options.install ?? installChromium)();
   } catch (error) {
     throw new Error(
       `Could not download Chromium: ${(error as Error).message}.\n` +
-        "Check the internet connection and run `slidebreeze check` again: it starts the download again. " +
+        `Check the internet connection and run \`slidebreeze ${command}\` again: it starts the download again. ` +
         "dev and build do not need Chromium.",
     );
   }

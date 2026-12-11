@@ -4,15 +4,16 @@
 
 [Read in English](README.md)
 
-> **Estado: pre-alfa.** SlideBreeze está en fase de especificación. Todavía no hay un paquete que
-> instalar. Consulta la [hoja de ruta](docs/spec/SlideBreeze.md#23-hoja-de-ruta) para ver qué viene.
+> **Estado: versión de desarrollo.** El framework y los ejemplos se ejecutan desde este
+> repositorio; los paquetes todavía no están publicados. Empieza por la [instalación local](docs/es/getting-started.md).
+> Las pruebas entre sistemas y la publicación siguen en la [hoja de ruta](docs/spec/SlideBreeze.md#23-hoja-de-ruta).
 
 SlideBreeze es un framework open source que permite a agentes de programación como Claude Code y
 Codex crear presentaciones expresivas y animadas. El agente diseña cada diapositiva; SlideBreeze
 aporta el motor, las convenciones y las herramientas para previsualizar, comprobar, construir y
 exportar.
 
-## Cómo funcionará
+## Cómo funciona
 
 Cada diapositiva es una carpeta: el diseño en `slide.tsx` y el contenido en `text.yaml`.
 
@@ -39,11 +40,17 @@ export default defineSlide(({ text }) => (
 ```
 
 ```bash
-pnpm create slidebreeze mi-charla   # proyecto nuevo
-slidebreeze dev                     # vista previa en vivo
-slidebreeze check                   # capturas y comprobaciones visuales que la IA puede leer
-slidebreeze build                   # un único archivo HTML autocontenido
-slidebreeze pdf                     # exportación a PDF
+# Desde un clon del repositorio (antes de la primera publicación):
+pnpm install
+pnpm --filter feature-tour dev   # 36 slides sobre el framework, basadas en fuentes
+pnpm --filter radar dev          # workflow editorial, resaltados y zoom
+pnpm --filter adapter-lab dev    # 3D real, matrices, código y gráficos
+
+# Dentro de un proyecto de presentación:
+pnpm slidebreeze dev            # vista previa en vivo
+pnpm slidebreeze check          # capturas y comprobaciones visuales para la IA
+pnpm slidebreeze build          # un único archivo HTML autocontenido
+pnpm slidebreeze pdf            # exportación a PDF
 ```
 
 ## Lo más destacado
@@ -56,6 +63,27 @@ slidebreeze pdf                     # exportación a PDF
 - **La IA comprueba su propio trabajo.** `check` pinta cada slide, hace capturas y avisa de textos
   que se salen, poco contraste e imágenes rotas.
 - **Exportación a PDF.** PDF vectorial, con opción de una página por paso o con notas del ponente.
+- **Visuales reutilizables y opcionales.** `slidebreeze/visuals` aporta diagramas, gráficos y matrices
+  accesibles, secuencias coordinadas, zoom contextual y un ciclo de escenas independiente del
+  renderer. Los decks que no lo importan conservan el peso del runtime. Consulta la [API](docs/es/visuals.md).
+- **Explicar antes que decorar.** [Planes editoriales](docs/es/outline.md),
+  [entidades compartidas](docs/es/continuity.md), [controles nativos](docs/es/interactive.md) y
+  [cámara/capas dirigidas](docs/es/direction.md) hacen observable la relación.
+
+## Ver el producto
+
+- **[Feature tour](examples/feature-tour/README.md):** 36 slides basadas en fuentes, con plan
+  editorial, continuidad real de entidades, explicaciones con parámetros y escenas por pasos.
+
+- **[Radar](examples/radar/README.md):** nueve slides con narrativa editorial, diagramas originales,
+  resaltados progresivos y un zoom contextual.
+- **[Adapter Lab](examples/adapter-lab/README.md):** ocho slides con escenas opcionales de Three.js,
+  aritmética de matrices, código y gráficos. La vista general y el PDF tienen alternativas estáticas.
+- **[Showcase](examples/showcase/):** el fixture pequeño de regresión del framework, separado de los
+  ejemplos de producto más ricos.
+
+Cada ejemplo genera un HTML offline y un PDF. La [guía de narrativa visual](docs/es/visual-storytelling.md)
+explica cómo un agente puede reutilizar las técnicas sin dar el mismo aspecto a todas las presentaciones.
 
 ## Documentación
 

@@ -1,0 +1,261 @@
+audience: "Engineers evaluating SlideBreeze"
+purpose: "Explain the framework, demonstrate four optional capabilities and make their limits inspectable"
+duration: 45
+target:
+  min: 36
+  max: 36
+  reason: "Six distinct engineering questions, each with a demonstration and its tradeoffs; this is a justified example, not a universal minimum"
+sources:
+  - id: "spec"
+    title: "Specification"
+    ref: "../../docs/spec/SlideBreeze.md"
+    required: true
+  - id: "cli"
+    title: "Command reference"
+    ref: "../../docs/en/cli.md"
+    required: true
+  - id: "outline"
+    title: "Editorial planning"
+    ref: "../../docs/en/outline.md"
+    required: true
+  - id: "continuity"
+    title: "Shared entities"
+    ref: "../../docs/en/continuity.md"
+    required: true
+  - id: "interactive"
+    title: "Parameter-driven views"
+    ref: "../../docs/en/interactive.md"
+    required: true
+  - id: "direction"
+    title: "Directed scenes"
+    ref: "../../docs/en/direction.md"
+    required: true
+  - id: "scenes"
+    title: "Scene lifecycle"
+    ref: "../../docs/en/scenes.md"
+    required: true
+  - id: "visuals"
+    title: "Visual components"
+    ref: "../../docs/en/visuals.md"
+    required: true
+chapters:
+  - id: "brief"
+    title: "The brief"
+    slides:
+      - id: "promise"
+        intent: "An idea. Made visible."
+        composition: "cover"
+        sources:
+          - "spec"
+      - id: "problem"
+        intent: "Movement is not the explanation."
+        composition: "statement"
+        sources:
+          - "spec"
+          - "continuity"
+          - "interactive"
+          - "direction"
+      - id: "anatomy"
+        intent: "A slide has two sources."
+        composition: "diagram"
+        sources:
+          - "spec"
+          - "visuals"
+      - id: "separation"
+        intent: "Edit the words. Keep the design."
+        composition: "split"
+        sources:
+          - "spec"
+      - id: "length"
+        intent: "The story chooses the length."
+        composition: "big-number"
+        sources:
+          - "outline"
+      - id: "workflow"
+        intent: "Plan. Build. Inspect."
+        composition: "timeline"
+        sources:
+          - "cli"
+          - "outline"
+  - id: "editorial"
+    title: "Build the argument"
+    slides:
+      - id: "editorial"
+        intent: "Build an argument, not a slide count."
+        composition: "section"
+        sources:
+          - "outline"
+      - id: "audience"
+        intent: "Start with the decision."
+        composition: "list"
+        sources:
+          - "outline"
+      - id: "count"
+        intent: "Depth without padding."
+        composition: "comparison"
+        sources:
+          - "outline"
+      - id: "traceability"
+        intent: "A plan is a chain of responsibility."
+        composition: "process"
+        sources:
+          - "outline"
+      - id: "plan-file"
+        intent: "The plan can exist before the slides."
+        composition: "code"
+        sources:
+          - "outline"
+      - id: "planning-limits"
+        intent: "Structure is checkable. Truth still needs a reader."
+        composition: "summary"
+        sources:
+          - "outline"
+          - "cli"
+  - id: "continuity-chapter"
+    title: "Keep the context"
+    slides:
+      - id: "continuity"
+        intent: "Keep the object. Change the view."
+        composition: "section"
+        sources:
+          - "continuity"
+      - id: "locate"
+        intent: "First, locate the artifact."
+        composition: "diagram"
+        sources:
+          - "continuity"
+          - "spec"
+      - id: "inspect"
+        intent: "Then, inspect the inside."
+        composition: "demo"
+        sources:
+          - "continuity"
+          - "spec"
+      - id: "identity"
+        intent: "Identity is authored, not guessed."
+        composition: "split"
+        sources:
+          - "continuity"
+      - id: "landing"
+        intent: "A jump is not a long flight."
+        composition: "comparison"
+        sources:
+          - "continuity"
+      - id: "continuity-limits"
+        intent: "A clear contract beats a magic promise."
+        composition: "summary"
+        sources:
+          - "continuity"
+  - id: "interactive-chapter"
+    title: "Change the explanation"
+    slides:
+      - id: "interactivity"
+        intent: "Change one input. Explain the consequence."
+        composition: "section"
+        sources:
+          - "interactive"
+      - id: "work"
+        intent: "Two rules. One common scale."
+        composition: "interactive"
+        sources:
+          - "interactive"
+          - "visuals"
+      - id: "rank"
+        intent: "A smaller factorization changes the count."
+        composition: "interactive"
+        sources:
+          - "interactive"
+      - id: "not-benchmark"
+        intent: "Arithmetic is not a benchmark."
+        composition: "comparison"
+        sources:
+          - "interactive"
+      - id: "storage"
+        intent: "Bits become bytes. The assumption stays visible."
+        composition: "interactive"
+        sources:
+          - "interactive"
+      - id: "state-export"
+        intent: "A snapshot is a state, not a replay."
+        composition: "summary"
+        sources:
+          - "interactive"
+  - id: "direction-chapter"
+    title: "Direct the attention"
+    slides:
+      - id: "direction"
+        intent: "Direct attention without losing the map."
+        composition: "section"
+        sources:
+          - "direction"
+          - "scenes"
+      - id: "camera"
+        intent: "Wide view. Then the source boundary."
+        composition: "scene"
+        sources:
+          - "direction"
+          - "spec"
+      - id: "layers"
+        intent: "Reveal a layer when it becomes relevant."
+        composition: "scene"
+        sources:
+          - "direction"
+      - id: "annotations"
+        intent: "Move the anchor. Keep the words readable."
+        composition: "split"
+        sources:
+          - "direction"
+      - id: "replay"
+        intent: "A pose is a function of the revealed steps."
+        composition: "scene"
+        sources:
+          - "direction"
+          - "scenes"
+      - id: "resources"
+        intent: "Thirty-six slides need not mean thirty-six renderers."
+        composition: "summary"
+        sources:
+          - "scenes"
+          - "direction"
+  - id: "engineering"
+    title: "Keep the promise"
+    slides:
+      - id: "engineering"
+        intent: "Keep the promise when the show ends."
+        composition: "section"
+        sources:
+          - "spec"
+          - "cli"
+      - id: "offline"
+        intent: "Inline the dependencies. Remove the runtime requests."
+        composition: "diagram"
+        sources:
+          - "spec"
+      - id: "media"
+        intent: "Two artifacts. Different interaction contracts."
+        composition: "comparison"
+        sources:
+          - "spec"
+          - "cli"
+          - "interactive"
+      - id: "commands"
+        intent: "Review the source. Inspect the render."
+        composition: "code"
+        sources:
+          - "cli"
+          - "outline"
+      - id: "gates"
+        intent: "A green report is evidence, not omniscience."
+        composition: "list"
+        sources:
+          - "cli"
+          - "spec"
+      - id: "next"
+        intent: "Bring a real brief. Make the idea visible."
+        composition: "closing"
+        sources:
+          - "spec"
+          - "outline"
+          - "continuity"
+          - "interactive"
+          - "direction"

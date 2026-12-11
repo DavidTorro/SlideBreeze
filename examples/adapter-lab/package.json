@@ -1,0 +1,25 @@
+{
+  "name": "adapter-lab",
+  "description": "Spatial technical-explainer product-quality proof.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "slidebreeze dev",
+    "build": "slidebreeze build",
+    "validate": "slidebreeze validate",
+    "check": "slidebreeze check",
+    "pdf": "slidebreeze pdf",
+    "typecheck": "slidebreeze validate && tsc --noEmit",
+    "test:visual": "playwright test"
+  },
+  "dependencies": {
+    "slidebreeze": "workspace:*",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.20.7",
+    "@types/three": "^0.187.0"
+  }
+}

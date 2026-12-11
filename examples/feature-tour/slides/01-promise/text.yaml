@@ -1,0 +1,20 @@
+kind: "cover"
+heading: |-
+  An idea.
+  Made visible.
+lead: "Source-led stories. Explorable explanations. Portable artifacts."
+notes: "Introduce this as a source-backed tour of the framework, not a claim that the entire MVP has passed every release gate. The same deck demonstrates its optional capabilities."
+actor: "One offline story"
+actorSub: "HTML carries its own runtime, styles, fonts and images."
+actorDetails:
+  - "Content"
+  - "Layout"
+  - "Runtime"
+  - "Assets"
+number: 1
+total: 36
+chapter: "The brief"
+kicker: "01 / The brief"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Specification"
+tone: "night"

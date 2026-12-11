@@ -7,6 +7,7 @@ import type { Issue } from "../cli/report.ts";
 import type { Presentation } from "../schema/presentation.ts";
 import {
   goToPosition,
+  hasTitle,
   hideText,
   type PageDeck,
   readDeck,
@@ -21,7 +22,7 @@ import {
   type ResourceContext,
   slideErrorIssue,
 } from "./resources.ts";
-import { contrastIssue, overflowIssue, type TextPlace } from "./rules.ts";
+import { contrastIssue, overflowIssue, slideTitleIssue, type TextPlace } from "./rules.ts";
 import { fileInStack, projectFile, slideFile, slideOfFile } from "./sources.ts";
 import { createKeyFinder } from "./yaml-keys.ts";
 
@@ -196,6 +197,11 @@ export async function runCheck(root: string, options: CheckOptions = {}): Promis
         step: position.step,
         findKey,
       };
+      // A title is looked for once the slide is complete, at its last step (spec §18).
+      const last = position.step === deck.slides[position.index]?.steps;
+      if (last && !(await page.evaluate(hasTitle, position.index))) {
+        issues.add(slideTitleIssue(place));
+      }
       const texts = await page.evaluate(readTexts, position.index);
       for (const text of texts) {
         const overflow = overflowIssue(text, place);

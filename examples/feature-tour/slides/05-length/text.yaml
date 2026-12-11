@@ -1,0 +1,19 @@
+kind: "big"
+heading: |-
+  The story chooses
+  the length.
+lead: "Not a universal minimum. Not one slide per minute."
+notes: "Thirty-six is justified here by six different engineering questions, each with a concrete demonstration and tradeoff. A shorter update should not be expanded to this count."
+figure: "36"
+figureLabel: "slides · six questions · one framework"
+items:
+  - "What is being built?"
+  - "Why this narrative?"
+  - "How do the new capabilities work?"
+number: 5
+total: 36
+chapter: "The brief"
+kicker: "01 / The brief"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Editorial planning"
+tone: "paper"

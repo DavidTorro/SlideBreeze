@@ -1,0 +1,18 @@
+kind: "summary"
+heading: |-
+  A clear contract
+  beats a magic promise.
+lead: "This is shared-content continuity, not arbitrary shape morphing."
+notes: "Explain limits openly. Whole self-contained HTML/SVG visuals work best. Ancestor-specific selectors, SVG fragment ids, live controls and canvases are not a portable snapshot guarantee."
+items:
+  - "Logical geometry follows canvas scaling."
+  - "Copies are hidden from assistive technology."
+  - "Interruption removes overlays and restores originals."
+  - "Self-contained styling is part of the authored contract."
+number: 18
+total: 36
+chapter: "Keep the context"
+kicker: "03 / Keep the context"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Shared entities"
+tone: "night"

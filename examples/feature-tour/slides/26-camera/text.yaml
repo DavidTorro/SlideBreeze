@@ -1,0 +1,25 @@
+kind: "stage"
+heading: |-
+  Wide view.
+  Then the source boundary.
+lead: "Advance a step to inspect a region; advance again to recover the map."
+notes: "Step one centres the source box and zooms. Step two returns to the whole pipeline. Go backwards to recover the exact earlier pose. The geometry is explanatory, not a screen recording."
+stageMode: "camera"
+stageLabels:
+  - "Sources"
+  - "Build"
+  - "Offline HTML"
+  - "PDF"
+stageDescription: "A source-to-build pipeline with two output artifacts. The camera inspects the source boundary and returns to the full map."
+cueLabels:
+  - "Inspect the source boundary"
+  - "Return to the whole pipeline"
+note: "Source-owned words and layout"
+detail: "Authoring detail"
+number: 26
+total: 36
+chapter: "Direct the attention"
+kicker: "05 / Direct the attention"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Directed scenes · Specification"
+tone: "night"

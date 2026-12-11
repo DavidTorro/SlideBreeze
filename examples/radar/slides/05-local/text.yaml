@@ -1,0 +1,23 @@
+kicker: 05 — Local inference
+title: The model runs *on your machine.*
+lede: The summary is written by a model on your own computer, from a short document you can read yourself.
+boundary: Inside your computer
+steps:
+  - label: Context
+    detail: The merged changes, as plain text
+  - label: Local model
+    detail: Served by a local runner, for example Ollama
+  - label: Draft
+    detail: A subject line and a few bullets
+outsideTitle: Kept out of the prompt
+outside:
+  - Your inbox
+  - Workspace files
+  - Passwords, tokens
+network: The network is used to fetch the public sources and to send the email. The summary itself is generated locally.
+folio:
+  left: Radar · A local AI workflow
+  right: "06 / 09"
+notes: |
+  The model runs locally: the prompt and the summary are produced on your own computer.
+  Click: inside the boundary, context, model, draft. Click: what never goes into the prompt. Mention the network is still used to fetch and to send.

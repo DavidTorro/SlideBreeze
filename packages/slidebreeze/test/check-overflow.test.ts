@@ -30,6 +30,7 @@ describe("check: text that does not fit (spec §14.2, §17)", () => {
       slide(
         "fixed",
         `  <div class="m-20 h-[60px] w-[600px]">
+    <h1 class="sr-only">Fixed height</h1>
     <p class="text-[32px]">{text.body}</p>
   </div>`,
         `body: ${LONG}. ${LONG}.\n`,

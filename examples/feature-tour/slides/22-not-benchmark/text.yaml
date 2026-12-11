@@ -1,0 +1,23 @@
+kind: "comparison"
+heading: |-
+  Arithmetic is not
+  a benchmark.
+lead: "An honest explanation separates the model from a measurement."
+notes: "Do not infer model quality or throughput from a count of parameters. Actual speed depends on shapes, implementation, memory movement and hardware; this deck does not measure them."
+leftTitle: "This demo computes"
+rightTitle: "This demo does not establish"
+left:
+  - "A stated mathematical relationship"
+  - "A count at the selected input"
+  - "A deterministic reset state"
+right:
+  - "Prediction accuracy"
+  - "Device latency or throughput"
+  - "A universal optimal parameter"
+number: 22
+total: 36
+chapter: "Change the explanation"
+kicker: "04 / Change the explanation"
+footer: "SLIDEBREEZE / FEATURE TOUR"
+source: "Parameter-driven views"
+tone: "paper"

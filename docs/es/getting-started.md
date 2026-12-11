@@ -40,7 +40,7 @@ mi-charla/
 ├── assets/fonts/         las fuentes del tema con sus licencias, para que funcione sin conexión
 ├── AGENTS.md             cómo hacer la presentación, para tu agente de IA (CLAUDE.md lo importa)
 ├── README.md
-├── package.json          scripts: dev, build, validate, check, typecheck
+├── package.json          scripts: dev, build, validate, check, pdf, typecheck
 ├── tsconfig.json
 └── .gitignore            node_modules/, output/, .slidebreeze/
 ```
@@ -90,3 +90,20 @@ pnpm build
 
 Escribe `output/mi-charla.html`: un único archivo con las slides, los estilos, las fuentes y las
 imágenes dentro. Se abre con doble clic y funciona sin conexión.
+
+Para un PDF vectorial con fuentes incrustadas, texto seleccionable y enlaces:
+
+```bash
+pnpm pdf          # output/pdf/mi-charla.pdf
+pnpm pdf --steps  # una página por paso: mi-charla-steps.pdf
+pnpm pdf --notes  # A4 con la slide y sus notas: mi-charla-notes.pdf
+```
+
+Puedes elegir slides con `--slides 1,3,5-7` o usar `--raster` si un efecto no se imprime bien.
+Consulta las [opciones y errores de PDF](cli.md#slidebreeze-pdf-carpeta).
+
+Sin la CLI, abre el HTML e imprímelo (Ctrl+P, o Cmd+P en Mac) eligiendo **Guardar como
+PDF**. Cada slide va en su propia página 16:9 de 1920 × 1080 px, en su estado final: todos los pasos
+revelados y todas las animaciones terminadas, sin la barra de progreso ni la vista general. Los
+vídeos se imprimen como su portada o, si no tienen, como su primer fotograma. Al cerrar el diálogo de
+impresión, la presentación sigue donde estaba. Se ve mejor en Chrome y Edge.

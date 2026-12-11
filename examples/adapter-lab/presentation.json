@@ -1,0 +1,36 @@
+{
+  "$schema": "./node_modules/slidebreeze/schema/presentation.schema.json",
+  "id": "adapter-lab",
+  "title": "The Adapter Lab: low-rank adapters, explained",
+  "lang": "en",
+  "theme": {
+    "colors": {
+      "bg": "#F5F7FB",
+      "text": "#15151D",
+      "accent": "#234ED1",
+      "muted": "#4E5563",
+      "line": "#C9D3E6",
+      "frost": "#E6ECF7",
+      "navy": "#111B30",
+      "panel": "#1B2941",
+      "rule": "#53627A",
+      "cloud": "#F1F5FF",
+      "haze": "#B4C6EC",
+      "sky": "#87A9FF",
+      "mint": "#A7E9CA"
+    },
+    "fonts": { "heading": "Inter", "body": "Inter" }
+  },
+  "transition": "fade",
+  "progress": true,
+  "slides": [
+    { "id": "promise", "dir": "slides/01-promise", "section": "The idea" },
+    { "id": "multiply", "dir": "slides/02-multiply", "section": "The idea" },
+    { "id": "frozen", "dir": "slides/03-frozen", "section": "The idea" },
+    { "id": "factor", "dir": "slides/04-factor", "section": "The mechanics" },
+    { "id": "count", "dir": "slides/05-count", "section": "The mechanics" },
+    { "id": "code", "dir": "slides/06-code", "section": "The mechanics" },
+    { "id": "tradeoffs", "dir": "slides/07-tradeoffs", "section": "The judgement" },
+    { "id": "closing", "dir": "slides/08-closing", "section": "The judgement" }
+  ]
+}

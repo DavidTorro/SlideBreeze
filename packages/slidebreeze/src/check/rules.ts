@@ -84,3 +84,19 @@ export function contrastIssue(
       : "Darken or lighten the area behind the text (an overlay or a solid panel), or change the text color.",
   };
 }
+
+/**
+ * A slide without a title (spec §18): no heading at its last step that people can see or screen
+ * readers can read. Only a warning: a slide may be a full-bleed image or a quote on purpose.
+ */
+export function slideTitleIssue(place: Pick<TextPlace, "design" | "slide" | "step">): Issue {
+  return {
+    severity: "warning",
+    rule: "slide-title",
+    file: place.design,
+    slide: place.slide,
+    step: place.step,
+    message: `Slide "${place.slide}" has no heading (h1–h6) that people can see or screen readers can read.`,
+    hint: 'Give the slide a title in an <h1>–<h6>, with its text in text.yaml; if the design shows none, add one with class="sr-only" (spec §18).',
+  };
+}

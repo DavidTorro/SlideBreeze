@@ -70,14 +70,22 @@ Fuera de alcance: el comando `slidebreeze pdf` y sus opciones `--steps`, `--note
 
 ## Tasks
 
-- T1 — Página 16:9 por slide, lienzo a página completa, sin bandas, fondos exactos; lector de PDF para las pruebas. (S1, S8) — pending
-- T2 — Estado final de todas las slides al imprimir, incluidos `draw`, `count` y `grow`. (S2) — pending
-- T3 — Fuera barra de progreso, vista general y foco; vuelta a la misma posición tras imprimir. (S3, S5) — pending
-- T4 — Vídeo como portada o primer fotograma. (S4) — pending
-- T5 — Entrada para `pdf`: rango de slides y una página por paso. (S7) — pending
-- T6 — Prueba a mano en Firefox y Safari, especificación, `docs/en` y `docs/es`, `AGENTS.md` de la plantilla y changeset. (S6, S9) — pending
+- T1 — Página 16:9 por slide, lienzo a página completa, sin bandas, fondos exactos; lector de PDF para las pruebas. (S1, S8) — done (L4; `pdfjs-dist` not installed, see L4); commits `7f662fa`, `329620e` (later a11y print seam `d8a6f0e`)
+- T2 — Estado final de todas las slides al imprimir, incluidos `draw`, `count` y `grow`. (S2) — done (L4); commits `7f662fa`, `329620e` (later a11y print seam `d8a6f0e`)
+- T3 — Fuera barra de progreso, vista general y foco; vuelta a la misma posición tras imprimir. (S3, S5) — done (L4); commits `7f662fa`, `329620e` (later a11y print seam `d8a6f0e`)
+- T4 — Vídeo como portada o primer fotograma. (S4) — done (L4; Ctrl+P limit on playing videos noted there); commits `7f662fa`, `329620e` (later a11y print seam `d8a6f0e`)
+- T5 — Entrada para `pdf`: rango de slides y una página por paso. (S7) — done (contract in L4); commits `7f662fa`, `329620e` (later a11y print seam `d8a6f0e`)
+- T6 — Prueba a mano en Firefox y Safari, especificación, `docs/en` y `docs/es`, `AGENTS.md` de la plantilla y changeset. (S6, S9) — blocked: documentation and template integration implemented (`cf18910`); Firefox/Safari manual check not run, waits on human/manual browser evidence.
 
 ## Log
+
+- Print source/test slice is `7f662fa` + focus regression correction `329620e`; independent print recheck passed 10/10 at 5 workers in each of two runs. Overlay seam `d8a6f0e` belongs to the a11y unit. Spec/template/PDF integration is now implemented and full root preservation passed. Native `review-4dc7916e8802410d` remains reviewing with zero reviewer runs because review-resilience routing is missing; no approval/acknowledgement exists. S6 manual browsers remain unverified.
+
+- Independent verification of `7f662fa` (scratch archive) found no functional print blocker, but S3 focus assertion was flaky: emulating print media hides/blurs overview controls. Correction batch: retain CSS assertions, refocus after emulated media, then assert focus preservation after an actual `page.pdf()`. Committed HTML measured 154 160 B (base 149 244 B, +4 916 B / 3.3%), superseding L4 size after internal slide-list support. Verifier: 707 unit tests passed; print/navigation/offline/showcase/animations 62/62; one full visual run had flaky S3, next 94/94 (fonts skipped due scratch port config). Safari/Firefox manual gap remains; template integration is now in worktree for subsequent commit.
+
+- Parent integration: specification §15 updated for exact page size/colors/print lifecycle; manual Firefox/Safari evidence remains pending. Print was implemented first (the planned first parallel dispatch was not actually concurrent); a11y and PDF were then dispatched together on disjoint surfaces. This routing deviation is recorded rather than claimed as parallel execution. Native assess with Risk item 3 reported high/unassessable because intended untracked files need declaration; no authority created or consent inferred.
+
+- Execution resumed for «mira lo q tenemos hecho, por donde nos hemos quedado y todo y sigue hasta tener el MVP». Branch `feat/mvp-completion`. T1–T6 route: bounded print worker, parallel with independent accessibility worker; parent integrates shared spec/template docs and records commits. Status: in_progress. Forecast >400 authored lines; behavior-specific local slices, ask-on-risk publication strategy. Engram mirror pending (runtime incompatible). Manual Safari/Firefox evidence must remain pending if unavailable.
 
 - L1 — 2026-12-07 · «Sí, así» (el usuario aprueba, en la sesión de planificación, partir la fase 3 en
   cuatro features: `print-styles` y `a11y-performance` en paralelo → `pdf-export` → `cross-os-tests`).
@@ -95,3 +103,55 @@ Fuera de alcance: el comando `slidebreeze pdf` y sus opciones `--steps`, `--note
   de PowerPoint, con el lienzo escalado) y una de 1920 × 1080 px, el usuario elige la segunda: el
   lienzo entra en la página 1:1, sin escalar (S1). `pdf-export` usa el mismo tamaño.
 - L3 — 2026-12-07 · «Sí, apruebo». El usuario aprueba el documento con todas las propuestas de L1.
+- L4 — 2026-12-07 · Print worker implementation (T1–T5, docs part of T6), uncommitted on
+  `feat/mvp-completion` from `62d7813`.
+  - Design: `src/runtime/print.ts`. Pages are still copies of the slides built with the overview's
+    `finalState()` after `animations.finish()`, steps set with `collectSteps`/`applySteps`, in a
+    `[data-slidebreeze-print]` layer inside the canvas (so canvas-scoped and slide-scoped CSS still
+    apply). The real slides, navigator, address and overview are never touched (S5). The runtime adds
+    one `<style data-slidebreeze-print-style>`: `@page { size: 1920px 1080px; margin: 0; }`,
+    `print-color-adjust: exact`, and `@media print` rules with `!important` that beat the inline
+    fixed/scale/overflow styles of the stage and canvas and hide everything else on the canvas
+    (overview, progress bar). Without the layer (a browser that prints without `beforeprint`) the
+    slides themselves print one per page with every step revealed. `startPlayer` binds it
+    (`player.print`).
+  - L1 risk resolved: Playwright Chromium `page.pdf()` fires `beforeprint` (and the
+    `matchMedia("print")` change) before laying out the pages, and `afterprint` after; DOM changes made
+    in `beforeprint` are printed. Ctrl+P and `page.pdf()` therefore use the same path.
+  - Internal contract for `pdf-export` (S7): `window.__slidebreezePrint` (constant `PRINT_BRIDGE` and
+    types `PrintBridge`, `PrintOptions`, `PrintPage` from `slidebreeze/internal`).
+    `enter({ from?, to?, steps? })` → `Promise<{ slide, id, step }[]>`: slides counted from 1, both
+    ends included (defaults 1 and last); `steps: true` gives one page per step, 0 to the last, else
+    one page per slide with every step. It lays out the pages at once, replacing earlier ones, and
+    resolves when fonts, images and video stills are ready. A range outside the deck rejects with
+    `RangeError("There is no slide range <from>-<to>: the presentation has slides 1 to <n>.")` and
+    changes nothing. Pages stay until `exit()`; the browser's `beforeprint`/`afterprint` leave them
+    alone. Ctrl+P (not entered from outside) always prints every slide in its final state. Print
+    with `page.pdf({ preferCSSPageSize: true })`: 1440 × 810 pt pages.
+  - Video (S4): poster → `<img>` with the poster; else the first frame drawn to a PNG data URL, read
+    at once when the video is at 0 with data, or from a silent copy (`loadeddata`, 5 s limit). Controls,
+    autoplay and loop dropped; layout attributes and computed `object-fit` kept. Limit: with Ctrl+P on
+    a video that is already playing, the print may show its current frame, because the first frame
+    arrives after the browser lays out the pages; `enter()` waits for it.
+  - Not covered: a `<canvas>` drawn by script prints blank (the copies have no bitmap), as in the
+    overview thumbnails.
+  - RED: `pnpm exec vitest run packages/slidebreeze/test/print.test.ts` failed (`print.ts` missing).
+    GREEN: 14/14 unit tests; `pnpm exec playwright test tests/print.spec.ts` (showcase config) 10/10:
+    5 pages of 1440 × 810 pt; every printed page within 0.1 % of pixels of its slide on screen in its
+    final state, never visited; `data` from `#/1/0` with count, grow and draw at their end; printing
+    during the opening entrance prints it finished; with the overview open and the progress bar on the
+    PDF is byte-identical (dates removed) and the overview stays open and focused; `#/3/1` after
+    printing with step 1 shown, step 2 hidden and no animation; slides 2–3 per step = 7 pages matching
+    `#/2/0`…`#/3/2`; poster blue and first frame red on a playing clip
+    (`examples/showcase/tests/fixtures/print/`); no request offline while printing.
+  - Rasterized PDF (S1 "pasada a imagen"): `pdfjs-dist` is approved but not installed, so the
+    automated comparison uses the printed page elements in print media. Manual check once with
+    poppler `pdftoppm` (not a project dependency) on `page.pdf()` without `printBackground`: 5 pages,
+    1440 × 810 pt, 0.33–0.67 % pixels differ from the screen captures (fuzz 3 %), backgrounds printed.
+  - S8: the showcase HTML grows from 149 244 to 153 887 bytes (+4 643 B, +3.1 %); the template's from
+    398.2 KB to 402.7 KB. No new dependency. Differential against `62d7813`: `build`, `validate` and
+    `check` of the showcase and the template give the same exit codes, stderr and stdout except the
+    size line; `check` still "No problems found". Full showcase Playwright suite 96/96 (reference
+    screenshots unchanged).
+  - S6 pending: Firefox and Safari not tested by hand in this session. Pending for the parent: spec §15
+    (page size, backgrounds, return after printing) and `templates/default/AGENTS.md` (Ctrl+P exists).
