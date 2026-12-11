@@ -19,7 +19,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@22.20.7)(happy-dom@21.0.4)(vite@8.4.1(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
 
   examples/adapter-lab:
     dependencies:
@@ -34,8 +34,8 @@ importers:
         specifier: ^1.65.2
         version: 1.65.2
       '@types/node':
-        specifier: ^22.20.7
-        version: 22.20.7
+        specifier: ^26.6.11
+        version: 26.6.11
       '@types/three':
         specifier: ^0.187.0
         version: 0.187.0
@@ -50,8 +50,8 @@ importers:
         specifier: ^1.65.2
         version: 1.65.2
       '@types/node':
-        specifier: ^22.20.7
-        version: 22.20.7
+        specifier: ^26.6.11
+        version: 26.6.11
 
   examples/feature-tour:
     dependencies:
@@ -63,8 +63,8 @@ importers:
         specifier: ^1.65.2
         version: 1.65.2
       '@types/node':
-        specifier: ^22.20.7
-        version: 22.20.7
+        specifier: ^26.6.11
+        version: 26.6.11
 
   examples/radar:
     dependencies:
@@ -76,8 +76,8 @@ importers:
         specifier: ^1.65.2
         version: 1.65.2
       '@types/node':
-        specifier: ^22.20.7
-        version: 22.20.7
+        specifier: ^26.6.11
+        version: 26.6.11
 
   examples/showcase:
     dependencies:
@@ -89,20 +89,20 @@ importers:
         specifier: ^1.65.2
         version: 1.65.2
       '@types/node':
-        specifier: ^22.20.7
-        version: 22.20.7
+        specifier: ^26.6.11
+        version: 26.6.11
 
   packages/create-slidebreeze:
     devDependencies:
       '@types/node':
-        specifier: ^22.20.7
-        version: 22.20.7
+        specifier: ^26.6.11
+        version: 26.6.11
 
   packages/slidebreeze:
     dependencies:
       '@tailwindcss/vite':
         specifier: ^4.3.5
-        version: 4.3.5(vite@8.4.1(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.3.5(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
       cac:
         specifier: ^7.1.1
         version: 7.1.1
@@ -126,7 +126,7 @@ importers:
         version: 7.2.1
       sharp:
         specifier: ^0.35.6
-        version: 0.35.6(@types/node@22.20.7)
+        version: 0.35.6(@types/node@26.6.11)
       subset-font:
         specifier: ^2.10.0
         version: 2.10.0
@@ -135,7 +135,7 @@ importers:
         version: 4.3.5
       vite:
         specifier: ^8.4.1
-        version: 8.4.1(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1)
+        version: 8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
@@ -144,8 +144,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@types/node':
-        specifier: ^22.20.7
-        version: 22.20.7
+        specifier: ^26.6.11
+        version: 26.6.11
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -687,8 +687,8 @@ packages:
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
 
-  '@types/node@22.20.7':
-    resolution: {integrity: sha512-F/Mcc4pD3YwXQCG50hb8BjB5RmrOere6hge7n2XHf0V8tpkZOVEjwYv9Ql7n0MpMn8Bv7+q12P9w6UHsBm0Sfw==}
+  '@types/node@26.6.11':
+    resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
 
   '@types/stats.js@0.17.4':
     resolution: {integrity: sha512-jIBvWWShCvlBqBNIZt0KAshWpvSjhkwkEu4ZUcASoAvhmrgAUI2t1dXrjSL4xXVLB4FznPrIsX3nKXFl/Dt4vA==}
@@ -1135,8 +1135,8 @@ packages:
     engines: {node: '>=16.20.0'}
     hasBin: true
 
-  undici-types@6.21.0:
-    resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
+  undici-types@8.9.0:
+    resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
@@ -1696,12 +1696,12 @@ snapshots:
       '@tailwindcss/oxide-win32-arm64-msvc': 4.3.5
       '@tailwindcss/oxide-win32-x64-msvc': 4.3.5
 
-  '@tailwindcss/vite@4.3.5(vite@8.4.1(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1))':
+  '@tailwindcss/vite@4.3.5(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@tailwindcss/node': 4.3.5
       '@tailwindcss/oxide': 4.3.5
       tailwindcss: 4.3.5
-      vite: 8.4.1(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)
 
   '@tweenjs/tween.js@23.1.3': {}
 
@@ -1714,9 +1714,9 @@ snapshots:
 
   '@types/estree@1.0.11': {}
 
-  '@types/node@22.20.7':
+  '@types/node@26.6.11':
     dependencies:
-      undici-types: 6.21.0
+      undici-types: 8.9.0
 
   '@types/stats.js@0.17.4': {}
 
@@ -1735,7 +1735,7 @@ snapshots:
 
   '@types/ws@8.18.2':
     dependencies:
-      '@types/node': 22.20.7
+      '@types/node': 26.6.11
 
   '@typescript/typescript-aix-ppc64@7.0.2':
     optional: true
@@ -1797,14 +1797,14 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
-  '@vitest/mocker@5.1.2(vite@8.4.1(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1))':
+  '@vitest/mocker@5.1.2(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.4.1(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)
 
   '@vitest/spy@5.1.2': {}
 
@@ -1814,7 +1814,7 @@ snapshots:
 
   buffer-image-size@0.6.4:
     dependencies:
-      '@types/node': 22.20.7
+      '@types/node': 26.6.11
 
   cac@7.1.1: {}
 
@@ -1865,7 +1865,7 @@ snapshots:
 
   happy-dom@21.0.4:
     dependencies:
-      '@types/node': 22.20.7
+      '@types/node': 26.6.11
       '@types/whatwg-mimetype': 3.0.2
       '@types/ws': 8.18.2
       buffer-image-size: 0.6.4
@@ -2009,7 +2009,7 @@ snapshots:
 
   semver@7.8.6: {}
 
-  sharp@0.35.6(@types/node@22.20.7):
+  sharp@0.35.6(@types/node@26.6.11):
     dependencies:
       '@img/colour': 1.1.0
       detect-libc: 2.1.2
@@ -2040,7 +2040,7 @@ snapshots:
       '@img/sharp-win32-arm64': 0.35.6
       '@img/sharp-win32-ia32': 0.35.6
       '@img/sharp-win32-x64': 0.35.6
-      '@types/node': 22.20.7
+      '@types/node': 26.6.11
 
   shell-quote@1.12.0: {}
 
@@ -2097,11 +2097,11 @@ snapshots:
       '@typescript/typescript-win32-arm64': 7.0.2
       '@typescript/typescript-win32-x64': 7.0.2
 
-  undici-types@6.21.0: {}
+  undici-types@8.9.0: {}
 
   util-deprecate@1.0.2: {}
 
-  vite@8.4.1(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1):
+  vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -2109,16 +2109,16 @@ snapshots:
       rolldown: 1.3.4
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 22.20.7
+      '@types/node': 26.6.11
       fsevents: 2.3.3
       jiti: 2.7.0
       napi-windows-process-start-time: 0.1.0
       yaml: 2.9.1
 
-  vitest@5.1.2(@types/node@22.20.7)(happy-dom@21.0.4)(vite@8.4.1(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1)):
+  vitest@5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.1(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1))
+      '@vitest/mocker': 5.1.2(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -2129,10 +2129,10 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.4.0
       tinyglobby: 0.2.17
-      vite: 8.4.1(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)
       why-is-node-running: 3.2.1
     optionalDependencies:
-      '@types/node': 22.20.7
+      '@types/node': 26.6.11
       happy-dom: 21.0.4
     transitivePeerDependencies:
       - msw
