@@ -4,9 +4,9 @@
 
 [Leer en español](README.es.md)
 
-> **Status: development preview.** The framework and example decks run from this repository;
-> packages are not published yet. Start with the [local setup](docs/en/getting-started.md).
-> Cross-platform verification and release work remain on the [roadmap](docs/spec/SlideBreeze.md#23-hoja-de-ruta).
+> **Status: early release.** `slidebreeze` and `create-slidebreeze` are published on the public
+> registry (0.4.0). Use Node.js 22.18+ and pnpm; start with the [getting started guide](docs/en/getting-started.md).
+> Remaining cross-platform verification is tracked on the [roadmap](docs/spec/SlideBreeze.md#23-hoja-de-ruta).
 
 SlideBreeze is an open-source framework that lets AI coding agents such as Claude Code and Codex
 create expressive, animated presentations. The agent designs every slide; SlideBreeze provides the
@@ -51,7 +51,13 @@ export default defineSlide(({ text }) => (
 ```
 
 ```bash
-# From a repository clone (before the first public release):
+# Create a presentation from the published packages:
+pnpm create slidebreeze my-talk
+cd my-talk
+pnpm install
+pnpm dev
+
+# Explore examples from a repository clone:
 pnpm install
 pnpm --filter feature-tour dev   # 36-slide source-backed tour of the framework
 pnpm --filter radar dev          # editorial workflow, highlights and zoom

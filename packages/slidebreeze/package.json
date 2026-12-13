@@ -86,5 +86,14 @@
     "@types/node": "^26.6.11",
     "happy-dom": "^21.0.4",
     "tsdown": "^0.23.10"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DavidTorro/SlideBreeze.git",
+    "directory": "packages/slidebreeze"
+  },
+  "homepage": "https://github.com/DavidTorro/SlideBreeze#readme",
+  "engines": {
+    "node": ">=22.18"
   }
 }
