@@ -1,7 +1,7 @@
 # Safari print fit
 
 Fix the clipped native Safari print output supplied by the user, preserving the existing Chromium PDF export.
-Branch: `fix/safari-print-fit`; delivery: focused fix (<400 authored lines forecast); checks: pnpm, browser regression tests and native WebKit print evidence.
+Branch: `main`; delivered via PR #12. Checks: pnpm, browser regression tests and native WebKit print evidence.
 
 ## Specs
 
@@ -13,7 +13,7 @@ Branch: `fix/safari-print-fit`; delivery: focused fix (<400 authored lines forec
 
 - T1 | S1-S2 | bounded worker | done | Reproduce supplied Safari clipping; implement paper-fitting print layout and regression tests, preserve default PDF geometry | commit: `c45e6aa`.
 - T2 | S1-S3 | parent + native print probe + independent source/artifact verifier | done | Full local checks, native WebKit reproduction, paint comparison and independent verdict | commit: `c45e6aa`.
-- T3 | S3 | parent | in_progress | Commit, verify CI, merge into main, confirm CI/Release and clean Git state; leave package publication separate | commit: pending.
+- T3 | S3 | parent | done | Commit, verify CI, merge into main, confirm CI/Release and clean Git state; leave package publication separate | squash merge: `c590648`.
 
 ## Log
 
@@ -27,4 +27,5 @@ Branch: `fix/safari-print-fit`; delivery: focused fix (<400 authored lines forec
 - L9: Fixed-layout sheets replace WebKit layout zoom. Same native harness generates five A4 pages without the original right-edge losses or the first candidate's reflow. All five formerly missing phrases now exist; parent reviewed native pages2/4 in detail and all five as a contact sheet. Artifacts `/tmp/slidebreeze-native-after-fixed.pdf` and `/tmp/slidebreeze-safari-print-review/native-fixed-*.png`. Existing native CSS-blur painting on closing slide is unchanged from both supplied and baseline PDFs, not claimed fixed by this clipping change.
 - L10: Full parent visuals initially caught the hard runtime budget at33186/32516 bytes (121 passed/1 failed); no threshold changed. Worker factored repeated selectors/declarations and exact error construction:32481 bytes,35 bytes headroom. Generated PRINT_CSS remains byte-for-byte identical to native-verified1876-character CSS. Final worker proof:16 print unit,14 print-browser,1044 full unit,122 full browser; lint/typecheck and budget pass. Parent differential on8 default/steps/selection/error planner cases against a51123d compares exact exit/stdout/stderr, all identical. Committed tests do not read Git history.
 - L11: Independent verifier on committed c45e6aa finds S1/S2 met and no concrete code blockers. Isolated native PDF copies: both five841.89×595.276pt pages, all five lost phrases absent before/present after (10/10 assertions), native rasters2/4 visibly complete, input hashes unchanged. Source-only snapshot685 regular files/4.9MB; one corrected preparation after TMPDIR-boundary error, no dependency copies/installs/network. S3 delivery remains parent-owned. This is a new unit, not recertification of old cleanup/a11y work. Parent final spot-check16 print tests, runtime budget, build and both checks all exit0. Generated proof PDF retained in ignored `examples/showcase/output/pdf/showcase-safari-print.pdf`.
+- L12: PR #12 final head7ccf87c passed all three platforms and merged as c590648d5eea9eff71e6e4ddca015d7b01a31e05. Native main CI49153004418 and Release49153004404 both pass. Main fetched/fast-forward checked clean and synchronized; local correction branch removed only after exact merged-tree equality. Version PR remains separate; no packages published. Documentation-only closure follows, with the same workflow checks observed afterward. Prior unrelated verification gaps are not recertified by this unit.
 - L5: Modern Web Guidance print searches returned no specific print guide; retrieved/read `fluid-scaling`, using print-parent container units ("resolve based on the nearest ancestor with a defined container-type"). Preserved runtime budget, default PDF page dimensions and Chromium behavior; no weakened tests or browser sniffing.
