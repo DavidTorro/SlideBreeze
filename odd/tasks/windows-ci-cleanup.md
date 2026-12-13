@@ -9,9 +9,9 @@ Branch: `fix/windows-ci-reload`; delivery: single focused fix (<400 authored lin
 
 ## Tasks
 
-- T1 | S1 | inline parent | done | Fix virtual-module invalidation with focused RED/GREEN tests, bilingual docs and changeset | commit: pending.
-- T2 | S1 | parent + independent verifier | in_progress | Run lint, typecheck, complete tests/build and visual checks; verify the risky shared invalidation path | commit: pending.
-- T3 | S1 | inline parent | pending | Commit focused work, publish branch for CI, observe all three platforms, and confirm clean Git state | commit: pending.
+- T1 | S1 | inline parent | done | Fix virtual-module invalidation with focused RED/GREEN tests, bilingual docs and changeset | commit: `093665a`.
+- T2 | S1 | parent + independent verifier | blocked | Local checks pass; independent proof blocked on verifier isolation capability | commit: `093665a`.
+- T3 | S1 | inline parent | in_progress | Commit focused work, publish branch for CI, observe all three platforms, and confirm clean Git state | commit: pending.
 
 ## Log
 
@@ -19,4 +19,5 @@ Branch: `fix/windows-ci-reload`; delivery: single focused fix (<400 authored lin
 - L2: Baseline HEAD `1381ae2`; latest CI run `48893440126`: Ubuntu/macOS pass, Windows has three stale-transform failures in `dev-errors.test.ts`. Existing local modification removes broad invalidation without installing the promised hotUpdate hook; preserve its intent by replacing unsupported cache manipulation with public Vite APIs. No release-policy changes or history rewrites in scope.
 - L3: Local reproduction against the initial working tree: `pnpm exec vitest run packages/slidebreeze/test/dev-errors.test.ts`, exit 1, 4 failed / 5 passed. Log `/tmp/slidebreeze-ci-red.log`. Risk: item 3 (shared virtual-module invalidation), item 4 (watcher/transform overlap). Independent verifier required.
 - L5: Focused GREEN: 2 files / 19 tests pass. Public per-environment invalidation replaces broad private cache manipulation; test watcher emits deterministic events, stylesheet lookup uses normalized paths, global CSS covers add/change/unlink, and HTTP checks three consecutive saves. An initially overbroad negative CSS assertion also matched Tailwind reset CSS; narrowed it to the old `.badge` declaration and reran successfully.
+- L6: Local checks: lint corrected by formatting this task document and rerun successfully; typecheck exit 0; full Vitest 97 files / 1031 tests exit 0; build exit 0; showcase check (13 screenshots) and template check (3 screenshots), both no problems / exit 0. Independent verifier ran zero tests: first setup required a committed input; corrected attempt at `093665a` still cannot isolate 422 MB dependencies within its 256 MiB package limit, and installs/symlinks are forbidden. Preparation budget exhausted; no reproduced code defect, independent proof remains unavailable. Continue remote CI without claiming complete independent verification.
 - L4: Engram mirror pending: installed Engram rejects runtime contract (`engram.pi-http-runtime/v1` expected). Local document is canonical; do not retry failed memory writes blindly.
