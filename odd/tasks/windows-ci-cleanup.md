@@ -1,7 +1,7 @@
 # Windows CI cleanup
 
 Restore dev reload correctness and obtain a green cross-platform CI run without suppressing tests.
-Current branch: `fix/release-formatter`; original `fix/windows-ci-reload` merged via PR #9. Delivery: focused work units; runner: pnpm/Vitest and GitHub Actions.
+Current branch: `main`; fixes integrated via PR #9 and PR #10. Delivery: focused work units; runner: pnpm/Vitest and GitHub Actions.
 
 ## Specs
 
@@ -15,8 +15,8 @@ Current branch: `fix/release-formatter`; original `fix/windows-ci-reload` merged
 - T2 | S1 | parent + independent verifier | blocked | Local checks pass; independent proof blocked on verifier isolation capability | commit: `093665a`.
 - T3 | S1 | inline parent | done | Prepare Chromium before parallel CI tests, publish focused work, observe all three platforms, and confirm clean Git state | commit: `b0ee1a2`.
 
-- T4 | S2 | bounded worker | done | Make the Changesets Biome executable fix reproducible in clean installs; isolated formatter verification and repository checks | commit: pending.
-- T5 | S2 | parent | in_progress | Merge the release-tooling correction after checks, sync clean main, verify CI/Release, and hand over the preview | commit: pending.
+- T4 | S2 | bounded worker | done | Make the Changesets Biome executable fix reproducible in clean installs; isolated formatter verification and repository checks | commits: `6d3c60c`, squash merge `b453d32`.
+- T5 | S2 | parent | done | Merge the release-tooling correction after checks, sync clean main, verify CI/Release, and hand over the preview | commit: `b453d32`.
 
 ## Log
 
@@ -36,4 +36,5 @@ Current branch: `fix/release-formatter`; original `fix/windows-ci-reload` merged
 - L15: T4 worker proved pristine official adapter RED (child exit1, command exit254, no stdout, missing-command stderr, input unchanged); version-specific pnpm patch changes only adapter executable to `biome`. Fresh-store frozen install verifies patched artifact; focused3 and full1042 tests pass, lint/typecheck pass. Isolated version-packages succeeds without touching workspace versions/changelogs. Local stale dependency cache required reinstall with side-effects cache disabled; final default-store frozen install succeeds. Native CI/Release still pending.
 - L16: Preview at localhost:5199/#/1 visually verified after direct hash reload (skips entrance animation in hidden WKWebView); handed browser back to user. Main CI49099416404 passed all three platforms. No runtime changes made for unproven WKWebView animation behavior.
 - L17: Parent spot-check: three release-formatter tests pass; build, lint and all1042 tests pass. Worker typecheck and fresh-install/version snapshot evidence retained. Publishing minimal tooling patch in a separate PR before integrating into main. No dependency versions or workspace package versions changed.
+- L18: PR #10 CI49100939600 passed all platforms and merged as `b453d325d3f3bc6cb2c7e1adae69fe817f2bfce2`. Native main CI49101595037 and Release49101595016 both pass. Actions permission for creating/approving PRs enabled (`can_approve_pull_request_reviews=true`), default workflow permission retained as read; readback confirmed. Risk item2 (repository automation permission) in addition to item5; independent-review limitation remains explicit under T2. Release opened Version Packages PR #11; it is deliberately not merged, and no package publication was performed. Both local correction branches removed after proving identical merged trees; other pre-existing branches/worktrees preserved. User requested closing demo: server job19 stopped, port5199 verified free, demo browser tab absent. Git main clean and synchronized before this documentation-only closure.
 - L4: Engram mirror pending: installed Engram rejects runtime contract (`engram.pi-http-runtime/v1` expected). Local document is canonical; do not retry failed memory writes blindly.
