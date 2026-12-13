@@ -9,9 +9,9 @@ Branch: `fix/windows-ci-reload`; delivery: single focused fix (<400 authored lin
 
 ## Tasks
 
-- T1 | S1 | parent + bounded worker | done | Fix virtual-module invalidation with focused RED/GREEN tests, bilingual docs and changeset | commit: `093665a`.
+- T1 | S1 | parent + bounded worker | done | Fix virtual-module invalidation and canonical watcher paths with focused RED/GREEN tests, bilingual docs and changeset | commits: `093665a`, `f2f050b`.
 - T2 | S1 | parent + independent verifier | blocked | Local checks pass; independent proof blocked on verifier isolation capability | commit: `093665a`.
-- T3 | S1 | inline parent | in_progress | Commit focused work, publish branch for CI, observe all three platforms, and confirm clean Git state | commit: pending.
+- T3 | S1 | inline parent | in_progress | Prepare Chromium before parallel CI tests, publish focused work, observe all three platforms, and confirm clean Git state | commit: pending.
 
 ## Log
 
@@ -23,4 +23,5 @@ Branch: `fix/windows-ci-reload`; delivery: single focused fix (<400 authored lin
 - L7: PR #9 native CI run `49096096160`: Ubuntu/macOS pass, Windows 5 failures / 1026 passes, all in dev-errors including new HTTP check. Reopen T1; public invalidation alone is insufficient on Windows. Raw failure log `/tmp/slidebreeze-ci-windows-2.log`. Need determine event/path matching before another cache change. No further independent verifier setup attempts are authorized by its exhausted preparation budget.
 - L8: Worker reproduced mismatched root aliases locally (junction/symlink root versus Vite native realpath): focused RED 2 failed /21 passed, GREEN 27 passed across three files. Fix canonicalizes incoming events and comparison paths with native realpath; removed files resolve through nearest surviving parent. Public cache invalidation retained. YAML types and stylesheet add/unlink preservation tests included. Native Windows exact-cause confirmation still pending.
 - L9: Parent spot-check and complete validation after canonicalization: focused 27 tests pass; full 98 files /1039 tests pass; lint, typecheck, build, showcase check and template check all exit 0. No checks skipped. Native cross-platform confirmation remains T3; independent proof remains blocked under T2.
+- L10: Native CI `49097092951` at `f2f050b`: Windows and Ubuntu pass all steps; macOS 1 failed /1038 passed. First showcase PDF browser launch returns `spawn Unknown system error -88` (Darwin EBADMACHO, malformed executable); later PDF tests on the same revision pass. Raw log `/tmp/slidebreeze-ci-macos.log`. Installed Playwright protects installers with a lock, but launch checks executable presence, not the extraction completion marker; launch-during-extraction is plausible, not proven. CI previously depended on lazy runtime acquisition from parallel test workers. Prepare Chromium explicitly before Test; no skips, assertion changes or retries. Risk: item 5 (CI environment); independent verifier remains unavailable under the existing exhausted setup boundary.
 - L4: Engram mirror pending: installed Engram rejects runtime contract (`engram.pi-http-runtime/v1` expected). Local document is canonical; do not retry failed memory writes blindly.
