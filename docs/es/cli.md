@@ -387,6 +387,12 @@ con todos los pasos revelados y las animaciones terminadas. El texto se puede se
 sigue nítido con zoom, los enlaces se pueden pulsar y las fuentes del tema van incrustadas. Un vídeo
 se imprime como su portada o, si no tiene, como su primer fotograma.
 
+También puedes imprimir el HTML con **Ctrl+P / Cmd+P**. Si el sistema de impresión sustituye
+el papel por uno más estrecho (por ejemplo A4 horizontal), la slide fija se reduce al ancho
+imprimible en vez de recortar su borde derecho, una slide completa por página. Esto no cambia
+el tamaño del PDF del comando por defecto (1440×810 puntos). La verificación nativa de impresión
+en Safari y Firefox sigue siendo independiente de las pruebas de Chromium.
+
 ```bash
 pnpm slidebreeze pdf
 pnpm slidebreeze pdf --steps --slides 2-4

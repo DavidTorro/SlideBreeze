@@ -382,6 +382,12 @@ every step revealed and every animation finished. Text can be selected and searc
 sharp when you zoom, links can be clicked and the theme fonts are embedded. A video prints as its
 poster, or else its first frame.
 
+You can also print the HTML with **Ctrl+P / Cmd+P**. If the print system substitutes narrower
+paper (for example A4 landscape), the fixed slide scales down to the printable width instead of
+clipping its right edge, one complete slide per page. This does not change the default CLI PDF
+size (1440×810 points). Native Safari and Firefox print verification remains separate from the
+Chromium checks.
+
 ```bash
 pnpm slidebreeze pdf
 pnpm slidebreeze pdf --steps --slides 2-4

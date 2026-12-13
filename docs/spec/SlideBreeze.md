@@ -857,7 +857,11 @@ Formato y ejemplos: `docs/en/outline.md` y `docs/es/outline.md`.
 - Vídeo → imagen de portada o primer fotograma. `draw`, `count` y `grow` → estado final.
 - El HTML final incluye estilos de impresión: **Ctrl+P / Cmd+P** produce un PDF razonable sin herramientas (óptimo en Chrome y Edge).
   Imprime todas las slides, también las nunca visitadas, sin barra de progreso, vista general ni
-  anillos de foco. Al cerrar el diálogo, se conservan la slide, el paso, la dirección y el estado
+  anillos de foco. Si el sistema sustituye el tamaño solicitado por papel más estrecho (p. ej.
+  A4 horizontal), el lienzo fijo se reduce uniformemente al ancho imprimible de su contenedor,
+  no al de la ventana, sin recortar el borde derecho y manteniendo una slide completa por página.
+  El PDF predeterminado del comando conserva 1440 × 810 puntos y escala 1:1.
+  Al cerrar el diálogo, se conservan la slide, el paso, la dirección y el estado
   de la vista general, sin repetir animaciones.
 - El modo de impresión tiene una entrada interna para elegir slides y páginas por paso, compartida
   por el comando `pdf`; no forma parte de la API de las slides. La comprobación manual de Firefox
