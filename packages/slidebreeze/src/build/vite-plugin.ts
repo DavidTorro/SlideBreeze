@@ -258,44 +258,13 @@ function core(): Plugin {
       server.watcher.add([manifestPath, globalStylePath]);
       /** The entry is generated from presentation.json: drop the cached one and reload the page. */
       const reloadEntry = (): void => {
-        // The compat server.moduleGraph wrapper's transformResult setter does not
-        // propagate to the real EnvironmentModuleNode on Windows Vite 8.
-        // Iterate every environment's real EnvironmentModuleGraph, clear the
-        // resolvedUrlCache (Vite caches URL→ID mappings there), and call
-        // invalidateModule on every slidebreeze entry in both urlToModuleMap and
-        // idToModuleMap so no stale transform result survives the reload.
-        for (const env of Object.values(server.environments ?? {})) {
-          const graph = env.moduleGraph as unknown as {
-            urlToModuleMap: Map<string, import("vite").EnvironmentModuleNode>;
-            idToModuleMap: Map<string, import("vite").EnvironmentModuleNode>;
-            resolvedUrlCache?: Map<string, unknown>;
-          };
-          graph.resolvedUrlCache?.clear();
-          for (const [url, mod] of graph.urlToModuleMap) {
-            if (url.includes("slidebreeze")) {
-              env.moduleGraph.invalidateModule(mod);
-              // Belt-and-suspenders: also zero fields directly in case the
-              // invalidateModule call doesn’t reach the real EnvironmentModuleNode.
-              const m = mod as unknown as Record<string, unknown>;
-              m["transformResult"] = null;
-              m["etag"] = undefined;
-            }
+        // These virtual modules inline the manifest and global CSS, so Vite cannot
+        // infer their file dependencies. Invalidate before telling the browser to reload.
+        for (const environment of Object.values(server.environments)) {
+          for (const id of [ENTRY_ID, STYLES_ID]) {
+            const module = environment.moduleGraph.getModuleById(id);
+            if (module) environment.moduleGraph.invalidateModule(module);
           }
-          for (const [id, mod] of graph.idToModuleMap) {
-            if (id.includes("slidebreeze")) {
-              env.moduleGraph.invalidateModule(mod);
-              const m = mod as unknown as Record<string, unknown>;
-              m["transformResult"] = null;
-              m["etag"] = undefined;
-            }
-          }
-        }
-        // Also clear any pending-transform deduplication map that Vite may keep
-        // per environment to avoid duplicate concurrent transforms.
-        const clientAny = server.environments?.client as unknown as Record<string, unknown>;
-        for (const url of [ENTRY_URL, STYLES_URL]) {
-          (clientAny?._pendingRequests as Map<string, unknown> | undefined)?.delete(url);
-          (clientAny?.pendingRequests as Map<string, unknown> | undefined)?.delete(url);
         }
         server.ws?.send({ type: "full-reload" });
       };
@@ -315,7 +284,7 @@ function core(): Plugin {
         if (dir === undefined) return;
         for (const name of SLIDE_FILES) {
           for (const module of server.moduleGraph.getModulesByFile(
-            resolve(config.root, dir, name),
+            toPosix(resolve(config.root, dir, name)),
           ) ?? []) {
             void server.reloadModule(module);
           }

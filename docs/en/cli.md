@@ -42,6 +42,8 @@ to install.
 ## `slidebreeze dev [folder]`
 
 Starts the preview and prints its address. Saving a file updates the page.
+Changes to `presentation.json` (including theme colors) and adding, editing or deleting
+`styles/global.css` regenerate the preview without restarting the server, on Windows, macOS and Linux.
 
 | Option          | Meaning                                                                          |
 | --------------- | -------------------------------------------------------------------------------- |
