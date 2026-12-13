@@ -44,6 +44,7 @@ Tailwind.
 Arranca la vista previa e imprime su dirección. Al guardar un archivo, la página se actualiza.
 Los cambios de `presentation.json` (incluidos los colores del tema) y la creación, edición o eliminación
 de `styles/global.css` regeneran la vista previa sin reiniciar el servidor, en Windows, macOS y Linux.
+Al guardar, las carpetas de proyecto abiertas mediante alias del sistema de archivos se comparan por su ruta real.
 
 | Opción          | Significado                                                                |
 | --------------- | -------------------------------------------------------------------------- |

@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
-import { basename, relative, resolve } from "node:path";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { basename, dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import type { Plugin, ResolvedConfig } from "vite";
@@ -217,6 +217,24 @@ async function remoteYamlImages(
   return inline;
 }
 
+/** Match watcher aliases to Vite's native real paths, including files just removed. */
+function watchPath(path: string): string {
+  const absolute = resolve(path);
+  let ancestor = absolute;
+  for (;;) {
+    try {
+      return toPosix(resolve(realpathSync.native(ancestor), relative(ancestor, absolute)));
+    } catch (error) {
+      // An unlink can remove the parent too: resolve the nearest surviving ancestor.
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code !== "ENOENT" && code !== "ENOTDIR") return toPosix(absolute);
+      const parent = dirname(ancestor);
+      if (parent === ancestor) return toPosix(absolute);
+      ancestor = parent;
+    }
+  }
+}
+
 function core(): Plugin {
   let config: ResolvedConfig;
 
@@ -253,8 +271,8 @@ function core(): Plugin {
     },
 
     configureServer(server) {
-      const manifestPath = toPosix(resolve(config.root, "presentation.json"));
-      const globalStylePath = toPosix(resolve(config.root, GLOBAL_STYLE_FILE));
+      const manifestPath = watchPath(resolve(config.root, "presentation.json"));
+      const globalStylePath = watchPath(resolve(config.root, GLOBAL_STYLE_FILE));
       server.watcher.add([manifestPath, globalStylePath]);
       /** The entry is generated from presentation.json: drop the cached one and reload the page. */
       const reloadEntry = (): void => {
@@ -280,7 +298,7 @@ function core(): Plugin {
         } catch {
           return;
         }
-        const dir = dirs.find((dir) => file.startsWith(`${toPosix(resolve(config.root, dir))}/`));
+        const dir = dirs.find((dir) => file.startsWith(`${watchPath(resolve(config.root, dir))}/`));
         if (dir === undefined) return;
         for (const name of SLIDE_FILES) {
           for (const module of server.moduleGraph.getModulesByFile(
@@ -291,7 +309,7 @@ function core(): Plugin {
         }
       };
       const onFileEvent = (event: "add" | "change" | "unlink", path: string): void => {
-        const file = toPosix(resolve(path));
+        const file = watchPath(path);
         errors.reset();
         if (event !== "change") reloadSlideOf(file);
         if (file === manifestPath) {
@@ -305,7 +323,7 @@ function core(): Plugin {
           return;
         }
         if (/[\\/]text\.yaml$/.test(file) && event !== "unlink") {
-          updateTypes([relative(config.root, resolve(file, ".."))]);
+          updateTypes([relative(watchPath(config.root), resolve(file, ".."))]);
         }
         // A slide file that appears or disappears can fix or break the folder checks, and the
         // entry imports a slide's style.css only when it exists.
