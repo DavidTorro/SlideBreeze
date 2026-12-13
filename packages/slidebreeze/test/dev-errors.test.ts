@@ -11,8 +11,8 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createServer, type ViteDevServer } from "vite";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createServer, normalizePath, type ViteDevServer } from "vite";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import slidebreeze from "../src/build/vite-plugin.ts";
 
 const fixture = fileURLToPath(new URL("./fixtures/deck", import.meta.url));
@@ -33,7 +33,8 @@ beforeAll(async () => {
     configFile: false,
     logLevel: "silent",
     plugins: [slidebreeze()],
-    server: { port: 0, host: "127.0.0.1", ws: false },
+    // Events are emitted explicitly below; real filesystem events would race them.
+    server: { port: 0, host: "127.0.0.1", ws: false, watch: null },
     optimizeDeps: { noDiscovery: true },
     // The copy lives outside the workspace: point the framework imports at this package.
     resolve: {
@@ -50,6 +51,10 @@ beforeAll(async () => {
 afterAll(async () => {
   await server.close();
   rmSync(root, { recursive: true, force: true });
+});
+
+afterEach(() => {
+  update(original);
 });
 
 /** Writes presentation.json and tells the plugin, as the file watcher would. */
@@ -130,12 +135,27 @@ describe("dev with a broken presentation.json", () => {
     update(original);
   });
 
+  it("serves fresh generated modules over HTTP after consecutive manifest saves", async () => {
+    const base = server.resolvedUrls?.local[0];
+    for (const accent of ["#112233", "#445566", "#778899"]) {
+      update(JSON.stringify({ ...JSON.parse(original), theme: { colors: { accent } } }));
+      const entry = await fetch(new URL("/@slidebreeze/entry", base));
+      expect(entry.status).toBe(200);
+      expect(await entry.text()).toContain("createStage");
+      const styles = await fetch(new URL("/@slidebreeze/styles.css", base));
+      expect(styles.status).toBe(200);
+      expect(await styles.text()).toContain(`--color-accent: ${accent};`);
+    }
+  });
+
   it("refuses a style.css rule for body, with the file and line", async () => {
     const style = join(root, "slides/01-intro/style.css");
     /** Drops the cached transform, as Vite does when the watcher reports the change. */
     const changed = (): void => {
       const graph = server.environments.client.moduleGraph;
-      for (const module of graph.getModulesByFile(style) ?? []) graph.invalidateModule(module);
+      for (const module of graph.getModulesByFile(normalizePath(style)) ?? []) {
+        graph.invalidateModule(module);
+      }
     };
     const original = readFileSync(style, "utf8");
     writeFileSync(style, ".a { color: red; }\nbody { color: red; }\n");
@@ -153,15 +173,19 @@ describe("dev with a broken presentation.json", () => {
   it("regenerates the stylesheet when styles/global.css appears, changes or breaks", async () => {
     const global = join(root, "styles", "global.css");
     mkdirSync(join(root, "styles"), { recursive: true });
-    const write = (css: string): void => {
+    const write = (css: string, event: "add" | "change"): void => {
       writeFileSync(global, css);
-      server.watcher.emit("add", global);
+      server.watcher.emit(event, global);
     };
     try {
-      write(".badge { @apply px-2; }\n");
+      write(".badge { @apply px-2; }\n", "add");
       const first = await server.transformRequest("/@slidebreeze/styles.css");
       expect(first?.code).toContain("[data-slidebreeze-canvas] .badge {");
-      write("@theme { --color-x: red; }\n");
+      write(".badge { color: #123456; }\n", "change");
+      const changed = await server.transformRequest("/@slidebreeze/styles.css");
+      expect(changed?.code).toContain("#123456");
+      expect(changed?.code).not.toContain(".badge {\\n  padding-inline");
+      write("@theme { --color-x: red; }\n", "change");
       await expect(server.transformRequest("/@slidebreeze/styles.css")).rejects.toThrow(
         "styles/global.css:1:1: @theme is not allowed here",
       );

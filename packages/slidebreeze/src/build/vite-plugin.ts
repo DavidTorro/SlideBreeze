@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
-import { basename, relative, resolve } from "node:path";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { basename, dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import type { Plugin, ResolvedConfig } from "vite";
@@ -217,6 +217,24 @@ async function remoteYamlImages(
   return inline;
 }
 
+/** Match watcher aliases to Vite's native real paths, including files just removed. */
+function watchPath(path: string): string {
+  const absolute = resolve(path);
+  let ancestor = absolute;
+  for (;;) {
+    try {
+      return toPosix(resolve(realpathSync.native(ancestor), relative(ancestor, absolute)));
+    } catch (error) {
+      // An unlink can remove the parent too: resolve the nearest surviving ancestor.
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code !== "ENOENT" && code !== "ENOTDIR") return toPosix(absolute);
+      const parent = dirname(ancestor);
+      if (parent === ancestor) return toPosix(absolute);
+      ancestor = parent;
+    }
+  }
+}
+
 function core(): Plugin {
   let config: ResolvedConfig;
 
@@ -253,49 +271,18 @@ function core(): Plugin {
     },
 
     configureServer(server) {
-      const manifestPath = toPosix(resolve(config.root, "presentation.json"));
-      const globalStylePath = toPosix(resolve(config.root, GLOBAL_STYLE_FILE));
+      const manifestPath = watchPath(resolve(config.root, "presentation.json"));
+      const globalStylePath = watchPath(resolve(config.root, GLOBAL_STYLE_FILE));
       server.watcher.add([manifestPath, globalStylePath]);
       /** The entry is generated from presentation.json: drop the cached one and reload the page. */
       const reloadEntry = (): void => {
-        // The compat server.moduleGraph wrapper's transformResult setter does not
-        // propagate to the real EnvironmentModuleNode on Windows Vite 8.
-        // Iterate every environment's real EnvironmentModuleGraph, clear the
-        // resolvedUrlCache (Vite caches URL→ID mappings there), and call
-        // invalidateModule on every slidebreeze entry in both urlToModuleMap and
-        // idToModuleMap so no stale transform result survives the reload.
-        for (const env of Object.values(server.environments ?? {})) {
-          const graph = env.moduleGraph as unknown as {
-            urlToModuleMap: Map<string, import("vite").EnvironmentModuleNode>;
-            idToModuleMap: Map<string, import("vite").EnvironmentModuleNode>;
-            resolvedUrlCache?: Map<string, unknown>;
-          };
-          graph.resolvedUrlCache?.clear();
-          for (const [url, mod] of graph.urlToModuleMap) {
-            if (url.includes("slidebreeze")) {
-              env.moduleGraph.invalidateModule(mod);
-              // Belt-and-suspenders: also zero fields directly in case the
-              // invalidateModule call doesn’t reach the real EnvironmentModuleNode.
-              const m = mod as unknown as Record<string, unknown>;
-              m["transformResult"] = null;
-              m["etag"] = undefined;
-            }
+        // These virtual modules inline the manifest and global CSS, so Vite cannot
+        // infer their file dependencies. Invalidate before telling the browser to reload.
+        for (const environment of Object.values(server.environments)) {
+          for (const id of [ENTRY_ID, STYLES_ID]) {
+            const module = environment.moduleGraph.getModuleById(id);
+            if (module) environment.moduleGraph.invalidateModule(module);
           }
-          for (const [id, mod] of graph.idToModuleMap) {
-            if (id.includes("slidebreeze")) {
-              env.moduleGraph.invalidateModule(mod);
-              const m = mod as unknown as Record<string, unknown>;
-              m["transformResult"] = null;
-              m["etag"] = undefined;
-            }
-          }
-        }
-        // Also clear any pending-transform deduplication map that Vite may keep
-        // per environment to avoid duplicate concurrent transforms.
-        const clientAny = server.environments?.client as unknown as Record<string, unknown>;
-        for (const url of [ENTRY_URL, STYLES_URL]) {
-          (clientAny?._pendingRequests as Map<string, unknown> | undefined)?.delete(url);
-          (clientAny?.pendingRequests as Map<string, unknown> | undefined)?.delete(url);
         }
         server.ws?.send({ type: "full-reload" });
       };
@@ -311,18 +298,18 @@ function core(): Plugin {
         } catch {
           return;
         }
-        const dir = dirs.find((dir) => file.startsWith(`${toPosix(resolve(config.root, dir))}/`));
+        const dir = dirs.find((dir) => file.startsWith(`${watchPath(resolve(config.root, dir))}/`));
         if (dir === undefined) return;
         for (const name of SLIDE_FILES) {
           for (const module of server.moduleGraph.getModulesByFile(
-            resolve(config.root, dir, name),
+            toPosix(resolve(config.root, dir, name)),
           ) ?? []) {
             void server.reloadModule(module);
           }
         }
       };
       const onFileEvent = (event: "add" | "change" | "unlink", path: string): void => {
-        const file = toPosix(resolve(path));
+        const file = watchPath(path);
         errors.reset();
         if (event !== "change") reloadSlideOf(file);
         if (file === manifestPath) {
@@ -336,7 +323,7 @@ function core(): Plugin {
           return;
         }
         if (/[\\/]text\.yaml$/.test(file) && event !== "unlink") {
-          updateTypes([relative(config.root, resolve(file, ".."))]);
+          updateTypes([relative(watchPath(config.root), resolve(file, ".."))]);
         }
         // A slide file that appears or disappears can fix or break the folder checks, and the
         // entry imports a slide's style.css only when it exists.

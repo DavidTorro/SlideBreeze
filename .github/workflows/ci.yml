@@ -35,6 +35,10 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      # Complete browser extraction before parallel test workers can launch it.
+      - name: Install Chromium
+        run: pnpm --filter slidebreeze exec playwright-core install --with-deps --only-shell chromium
+
       - name: Test
         run: pnpm test
 
