@@ -1,5 +1,5 @@
 /**
- * Print mode (spec §15): Ctrl+P / Cmd+P gives one 1920×1080 px page per slide, in its final state,
+ * Print mode (spec §15): Ctrl+P / Cmd+P gives one complete page per slide, in its final state,
  * with nothing the runtime draws over the canvas. `slidebreeze pdf` asks for the same pages from
  * outside (`PRINT_BRIDGE`), with a range of slides or one page per step.
  *
@@ -54,33 +54,62 @@ export const PRINT_BRIDGE = "__slidebreezePrint";
 /** How long to wait for a video's first frame before printing it as it is. */
 export const FRAME_TIMEOUT = 5000;
 
+/** Reuse selectors in the shipped template instead of repeating their full attribute names. */
+const ATTRIBUTE_PREFIX = "data-slidebreeze-";
+const PRINT_ATTRIBUTE = `${ATTRIBUTE_PREFIX}print`;
+const PAGE_ATTRIBUTE = `${ATTRIBUTE_PREFIX}page`;
+const SHEET_ATTRIBUTE = `${ATTRIBUTE_PREFIX}sheet`;
+const STYLE_ATTRIBUTE = `${PRINT_ATTRIBUTE}-style`;
+const CANVAS_SELECTOR = `[${ATTRIBUTE_PREFIX}canvas]`;
+const SLIDE_SELECTOR = "[data-slide-index]";
+const PAGE_SELECTOR = `[${PAGE_ATTRIBUTE}]`;
+const SHEET_SELECTOR = `[${SHEET_ATTRIBUTE}]`;
+const PRINT_SELECTOR = `[${PRINT_ATTRIBUTE}]`;
+const ORIGINAL_SELECTOR = `${CANVAS_SELECTOR}>${SLIDE_SELECTOR}`;
+const COPY_SELECTOR = `${SHEET_SELECTOR}>${PAGE_SELECTOR}`;
+
+/** Shared declarations keep priority and print flow consistent across copies and fallback slides. */
+const PRINT_BLOCK = "display:block!important";
+const PRINT_OVERFLOW = "overflow:visible!important";
+const PRINT_STATIC = "position:static!important";
+const PRINT_HEIGHT = "height:auto!important";
+
 /**
- * The print styles. The page is the canvas, 1:1: no scaling, no margins, so no bands. They beat
- * the inline styles that fit the canvas to the window. With the pages laid out, only they are
- * printed; without them (a browser that prints without `beforeprint`), the slides themselves are,
+ * The print styles request the canvas size, 1:1 with no margins. If the print system substitutes
+ * narrower paper, a sheet reserves the fitted footprint while a transform scales the fixed
+ * 1920×1080 layout without reflow (WebKit's layout zoom can change descendant line wrapping).
+ * Container units measure the print parent, not the screen; atan2/tan avoids newer typed division.
+ * Notes replace the page inside its sheet and keep their own layout. The direct-slide fallback
+ * uses a negative margin for its scaled footprint and a base-layer override for Tailwind's
+ * important [hidden] rule. Only copies are printed; without them the slides themselves are,
  * with every step revealed. The overview, the progress bar, the screen reader status next to the
  * canvas and anything else over the canvas never are. Written tight: it ships in every HTML.
  */
 export const PRINT_CSS = `@page { size: ${CANVAS_WIDTH}px ${CANVAS_HEIGHT}px; margin: 0; }
-[data-slidebreeze-print]{display:none}
+${PRINT_SELECTOR}{display:none}
 @media print{
-html,body{height:auto!important;overflow:visible!important;print-color-adjust: exact;-webkit-print-color-adjust:exact}
-:has(>[data-slidebreeze-canvas]){position:static!important;overflow:visible!important}
-[data-slidebreeze-canvas]{position:static!important;width:${CANVAS_WIDTH}px!important;height:auto!important;overflow:visible!important;transform:none!important}
-[data-slidebreeze-canvas]>:not([data-slide-index],[data-slidebreeze-print]),[data-slidebreeze-canvas]~*,[data-slidebreeze-canvas]:has(>[data-slidebreeze-print])>[data-slide-index]{display:none!important}
-[data-slidebreeze-print]{display:block!important}
-[data-slidebreeze-page],[data-slidebreeze-canvas]>[data-slide-index]{display:block!important;position:relative!important;inset:auto!important;width:${CANVAS_WIDTH}px!important;height:${CANVAS_HEIGHT}px!important;overflow:hidden!important;break-inside:avoid}
-[data-slidebreeze-page]+[data-slidebreeze-page],[data-slide-index]~[data-slide-index]{break-before:page}
-[data-slidebreeze-canvas]>[data-slide-index] [data-step]{visibility:visible!important}
-[data-slidebreeze-canvas] :focus{outline:none!important}
+html,body{${PRINT_HEIGHT};${PRINT_OVERFLOW};print-color-adjust: exact;-webkit-print-color-adjust:exact}
+:has(>${CANVAS_SELECTOR}){${PRINT_STATIC};${PRINT_OVERFLOW}}
+${CANVAS_SELECTOR}{${PRINT_STATIC};width:auto!important;${PRINT_HEIGHT};${PRINT_OVERFLOW};transform:none!important;container-type:inline-size}
+${CANVAS_SELECTOR}>:not(${SLIDE_SELECTOR},${PRINT_SELECTOR}),${CANVAS_SELECTOR}~*,${CANVAS_SELECTOR}:has(>${PRINT_SELECTOR})>${SLIDE_SELECTOR}{display:none!important}
+${PRINT_SELECTOR}{${PRINT_BLOCK}}
+${PAGE_SELECTOR},${ORIGINAL_SELECTOR}{${PRINT_BLOCK};position:relative!important;inset:auto!important;width:${CANVAS_WIDTH}px!important;height:${CANVAS_HEIGHT}px!important;overflow:hidden!important;break-inside:avoid}
+${SHEET_SELECTOR}:has(>${PAGE_SELECTOR}){position:relative;width:min(100%,${CANVAS_WIDTH}px);aspect-ratio:${CANVAS_WIDTH}/${CANVAS_HEIGHT};overflow:hidden;break-inside:avoid}
+${COPY_SELECTOR}{position:absolute!important;inset:0!important}
+${COPY_SELECTOR},${ORIGINAL_SELECTOR}{transform:scale(min(1,tan(atan2(100cqw,${CANVAS_WIDTH}px))))!important;transform-origin:0 0!important}
+${ORIGINAL_SELECTOR}{margin-bottom:calc(min(100cqw,${CANVAS_WIDTH}px)*${CANVAS_HEIGHT / CANVAS_WIDTH} - ${CANVAS_HEIGHT}px)}
+@layer base{${CANVAS_SELECTOR}:not(:has(>${PRINT_SELECTOR}))>${SLIDE_SELECTOR}{${PRINT_BLOCK}}}
+${SHEET_SELECTOR}+${SHEET_SELECTOR},${SLIDE_SELECTOR}~${SLIDE_SELECTOR}{break-before:page}
+${ORIGINAL_SELECTOR} [data-step]{visibility:visible!important}
+${CANVAS_SELECTOR} :focus{outline:none!important}
 }
 `;
 
 /** Adds the print styles to the document, once. */
 export function installPrintStyles(doc: Document): void {
-  if (doc.querySelector("style[data-slidebreeze-print-style]")) return;
+  if (doc.querySelector(`style[${STYLE_ATTRIBUTE}]`)) return;
   const style = doc.createElement("style");
-  style.setAttribute("data-slidebreeze-print-style", "");
+  style.setAttribute(STYLE_ATTRIBUTE, "");
   style.textContent = PRINT_CSS;
   doc.head.append(style);
 }
@@ -96,15 +125,17 @@ export function printPlan(
   options: PrintOptions = {},
 ): PrintPage[] {
   const { from = 1, to = ids.length } = options;
+  const invalid = (selection: string | number): RangeError =>
+    new RangeError(
+      `There is no slide ${selection}: the presentation has slides 1 to ${ids.length}.`,
+    );
   let chosen: readonly number[];
   if (options.slides !== undefined) {
     const wrong = options.slides.find(
       (slide) => !Number.isInteger(slide) || slide < 1 || slide > ids.length,
     );
     if (wrong !== undefined || options.slides.length === 0) {
-      throw new RangeError(
-        `There is no slide ${wrong ?? "to print"}: the presentation has slides 1 to ${ids.length}.`,
-      );
+      throw invalid(wrong ?? "to print");
     }
     chosen = options.slides;
   } else {
@@ -115,9 +146,7 @@ export function printPlan(
       to > ids.length ||
       from > to
     ) {
-      throw new RangeError(
-        `There is no slide range ${from}-${to}: the presentation has slides 1 to ${ids.length}.`,
-      );
+      throw invalid(`range ${from}-${to}`);
     }
     chosen = Array.from({ length: to - from + 1 }, (_, index) => from + index);
   }
@@ -216,11 +245,11 @@ function printVideo(copy: HTMLVideoElement, original: HTMLVideoElement): Promise
   return Promise.all([shown, firstFrame(original).then(show)]).then(() => undefined);
 }
 
-/** A still page of one slide with `step` steps revealed; collects what it has to wait for. */
+/** A fitted sheet holding a fixed-layout still page; collects what its media has to wait for. */
 function pageOf(container: HTMLElement, page: PrintPage, waits: Promise<void>[]): HTMLElement {
   const copy = finalState(container);
   copy.removeAttribute("data-slide-index");
-  copy.setAttribute("data-slidebreeze-page", `${page.slide}/${page.step}`);
+  copy.setAttribute(PAGE_ATTRIBUTE, `${page.slide}/${page.step}`);
   const originals = container.querySelectorAll("video");
   copy.querySelectorAll("video").forEach((video, index) => {
     const original = originals[index];
@@ -228,7 +257,10 @@ function pageOf(container: HTMLElement, page: PrintPage, waits: Promise<void>[])
   });
   applySteps(collectSteps(copy), page.step);
   for (const image of copy.querySelectorAll("img")) waits.push(decoded(image));
-  return copy;
+  const sheet = container.ownerDocument.createElement("div");
+  sheet.setAttribute(SHEET_ATTRIBUTE, "");
+  sheet.append(copy);
+  return sheet;
 }
 
 /**
@@ -268,7 +300,7 @@ export function createPrintMode(deck: Deck, settle: () => void = () => {}): Prin
       settle();
       const waits: Promise<void>[] = [];
       layer = doc.createElement("div");
-      layer.setAttribute("data-slidebreeze-print", "");
+      layer.setAttribute(PRINT_ATTRIBUTE, "");
       layer.setAttribute("inert", "");
       layer.setAttribute("aria-hidden", "true");
       layer.append(

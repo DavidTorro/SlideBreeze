@@ -1,9 +1,19 @@
 import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { type Browser, type BrowserContext, expect, type Page, test } from "@playwright/test";
 import { PRINT_BRIDGE, type PrintOptions, type PrintPage } from "slidebreeze/internal";
-import { imageDifference, middleColor, pdfPageSizes, withoutDates } from "./pdf-helpers.ts";
+import { layoutNotes, NOTES_CSS } from "../../../packages/slidebreeze/src/pdf/page.ts";
+import {
+  imageDifference,
+  middleColor,
+  pdfPageImages,
+  pdfPageSizes,
+  readPdf,
+  squash,
+  withoutDates,
+} from "./pdf-helpers.ts";
 import { HTML_URL } from "./single-html.ts";
 
 /**
@@ -117,6 +127,160 @@ test.describe("Ctrl+P on the showcase", () => {
     expect(sizes).toEqual(Array.from({ length: SLIDES.length }, () => PAGE));
     // Printing leaves nothing behind.
     await expect(page.locator("[data-slidebreeze-print]")).toHaveCount(0);
+  });
+
+  test("fits complete slides and their right edge on narrower A4 paper (Safari S1-S2)", async ({
+    page,
+  }, testInfo) => {
+    await openAt(page, "#/3/1");
+    await page.evaluate(() => {
+      document.querySelectorAll("[data-slide-index]").forEach((slide, index) => {
+        const edge = document.createElement("div");
+        edge.textContent = `RIGHT EDGE ${index + 1}`;
+        edge.setAttribute("data-print-edge", "");
+        edge.style.cssText =
+          "position:absolute;right:0;bottom:0;width:240px;height:40px;background:#ff00ff;color:#000;font:24px sans-serif";
+        slide.append(edge);
+      });
+    });
+    // Reproduce a print system that substitutes A4 for the requested custom paper size.
+    await page.addStyleTag({ content: "@page { size: A4 landscape; margin: 0; }" });
+    const pdf = await printPdf(page);
+    const pdfPath = testInfo.outputPath("a4-print.pdf");
+    writeFileSync(pdfPath, pdf);
+    await testInfo.attach("a4-print.pdf", { path: pdfPath, contentType: "application/pdf" });
+    const printed = readPdf(pdf).pages;
+    expect(printed).toHaveLength(SLIDES.length);
+    for (const [index, sheet] of printed.entries()) {
+      expect(sheet.width).toBeCloseTo(841.89, 0);
+      expect(sheet.height).toBeCloseTo(595.276, 0);
+      expect(squash(sheet.text)).toContain(`RIGHTEDGE${index + 1}`);
+    }
+    // Raster evidence: the sentinel must be painted, not merely present in PDF text streams.
+    for (const [index, png] of pdfPageImages(pdf).entries()) {
+      const imagePath = testInfo.outputPath(`a4-page-${index + 1}.png`);
+      writeFileSync(imagePath, png);
+      await testInfo.attach(`a4-page-${index + 1}.png`, {
+        path: imagePath,
+        contentType: "image/png",
+      });
+      const color = await page.evaluate(
+        async (data) => {
+          const bitmap = await createImageBitmap(await (await fetch(data)).blob());
+          const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+          const context = canvas.getContext("2d") as OffscreenCanvasRenderingContext2D;
+          context.drawImage(bitmap, 0, 0);
+          // Inside the bottom-right sentinel of the width-fitted 16:9 slide, above its text.
+          return [
+            ...context.getImageData(bitmap.width - 4, Math.floor((bitmap.width * 9) / 16) - 3, 1, 1)
+              .data,
+          ];
+        },
+        `data:image/png;base64,${png.toString("base64")}`,
+      );
+      expect(color).toEqual([255, 0, 255, 255]);
+    }
+    await expect(page.locator("[data-slidebreeze-print]")).toHaveCount(0);
+    expect(await position(page)).toEqual({ hash: "#/3/1", slide: 3, steps: ["1"] });
+
+    // Layout proof independent of the screen viewport: constrain the actual print parent.
+    await page.addStyleTag({
+      content: "@media print { :has(>[data-slidebreeze-canvas]) { width:1122px!important } }",
+    });
+    await enterPrint(page);
+    await page.emulateMedia({ media: "print" });
+    const bounds = await page.locator("[data-slidebreeze-page]").evaluateAll((slides) =>
+      slides.map((slide) => {
+        const rect = slide.getBoundingClientRect();
+        const edge = slide.querySelector("[data-print-edge]")?.getBoundingClientRect();
+        return {
+          width: rect.width,
+          height: rect.height,
+          right: edge?.right,
+          bottom: edge?.bottom,
+          x: rect.x,
+          y: rect.y,
+        };
+      }),
+    );
+    for (const rect of bounds) {
+      expect(rect.width).toBeCloseTo(1122, 0);
+      expect(rect.height).toBeCloseTo((1122 * 9) / 16, 0);
+      expect(rect.right).toBeLessThanOrEqual(rect.x + 1122);
+      expect(rect.bottom).toBeLessThanOrEqual(rect.y + (1122 * 9) / 16 + 0.1);
+    }
+    await page.emulateMedia({ media: null });
+    await exitPrint(page);
+  });
+
+  test("scales paint without reflowing descendants and reserves one fitted sheet per slide", async ({
+    page,
+  }) => {
+    await openAt(page, "#/1");
+    await enterPrint(page);
+    await page.emulateMedia({ media: "print" });
+    const geometry = () =>
+      page.locator("[data-slidebreeze-page]").evaluateAll((slides) =>
+        slides.map((slide) => {
+          const rect = slide.getBoundingClientRect();
+          const sheet = slide.parentElement?.getBoundingClientRect();
+          return {
+            width: rect.width,
+            height: rect.height,
+            layoutWidth: (slide as HTMLElement).offsetWidth,
+            layoutHeight: (slide as HTMLElement).offsetHeight,
+            sheetWidth: sheet?.width,
+            sheetHeight: sheet?.height,
+            descendants: [...slide.querySelectorAll("*")].map((element) => {
+              const child = element.getBoundingClientRect();
+              return [
+                (child.x - rect.x) / rect.width,
+                (child.y - rect.y) / rect.height,
+                child.width / rect.width,
+                child.height / rect.height,
+              ];
+            }),
+          };
+        }),
+      );
+    const full = await geometry();
+    await page.addStyleTag({
+      content: "@media print { :has(>[data-slidebreeze-canvas]) { width:1122px!important } }",
+    });
+    const fitted = await geometry();
+    for (const [index, slide] of fitted.entries()) {
+      expect(slide.width).toBeCloseTo(1122, 0);
+      expect(slide.height).toBeCloseTo((1122 * 9) / 16, 0);
+      expect(slide.layoutWidth).toBe(1920);
+      expect(slide.layoutHeight).toBe(1080);
+      expect(slide.sheetWidth).toBeCloseTo(slide.width, 0);
+      expect(slide.sheetHeight).toBeCloseTo(slide.height, 0);
+      const original = full[index]?.descendants ?? [];
+      expect(slide.descendants).toHaveLength(original.length);
+      for (const [child, bounds] of slide.descendants.entries()) {
+        for (const [axis, value] of bounds.entries()) {
+          expect(value, `slide ${index + 1}, descendant ${child}, axis ${axis}`).toBeCloseTo(
+            original[child]?.[axis] as number,
+            4,
+          );
+        }
+      }
+    }
+    await page.emulateMedia({ media: null });
+    await exitPrint(page);
+  });
+
+  test("fits direct original slides when beforeprint is unavailable", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.addEventListener("beforeprint", (event) => event.stopImmediatePropagation());
+    });
+    await openAt(page, "#/3/1");
+    await page.addStyleTag({ content: "@page { size: A4 landscape; margin: 0; }" });
+    const printed = readPdf(await printPdf(page)).pages;
+    expect(printed).toHaveLength(SLIDES.length);
+    expect(squash(printed[3]?.text ?? "")).toContain("Aprojector");
+    await expect(page.locator("[data-slidebreeze-print]")).toHaveCount(0);
+    expect(await position(page)).toEqual({ hash: "#/3/1", slide: 3, steps: ["1"] });
   });
 
   test("each page is its slide on screen in its final state, also never visited (S1, S2)", async ({
@@ -306,6 +470,29 @@ test.describe("the entry for slidebreeze pdf", () => {
     await expect(page.locator("[data-slidebreeze-print]")).toHaveCount(0);
     // Ctrl+P always prints every slide in its final state.
     expect(pdfPageSizes(await printPdf(page))).toHaveLength(SLIDES.length);
+  });
+
+  test("keeps notes pagination and slide text when notes replace the copied pages", async ({
+    page,
+  }) => {
+    await openAt(page, "#/1");
+    await enterPrint(page);
+    expect(
+      await page.evaluate(layoutNotes, {
+        notes: SLIDES.map((_, index) => [`Print notes ${index + 1}`]),
+        css: NOTES_CSS,
+      }),
+    ).toBe(SLIDES.length);
+    const printed = readPdf(await printPdf(page)).pages;
+    expect(printed).toHaveLength(SLIDES.length);
+    for (const [index, sheet] of printed.entries()) {
+      expect(sheet.width).toBeCloseTo(594.96, 1);
+      expect(sheet.height).toBeCloseTo(841.92, 1);
+      expect(squash(sheet.text)).toContain(`Printnotes${index + 1}`);
+    }
+    expect(squash(printed[3]?.text ?? "")).toContain("Aprojector");
+    await exitPrint(page);
+    await expect(page.locator("[data-slidebreeze-print]")).toHaveCount(0);
   });
 
   test("refuses a range outside the presentation", async ({ page }) => {

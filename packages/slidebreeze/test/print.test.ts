@@ -98,6 +98,21 @@ describe("printPlan", () => {
     expect(printPlan(ids, steps, { to: 1 })).toEqual([{ slide: 1, id: "a", step: 2 }]);
   });
 
+  it("preserves explicit slide selection order and its exact rejection messages", () => {
+    expect(printPlan(ids, steps, { slides: [3, 1] })).toEqual([
+      { slide: 3, id: "c", step: 2 },
+      { slide: 1, id: "a", step: 2 },
+    ]);
+    for (const [slides, selection] of [
+      [[], "to print"],
+      [[4], "4"],
+    ] as const) {
+      expect(() => printPlan(ids, steps, { slides })).toThrow(
+        new RangeError(`There is no slide ${selection}: the presentation has slides 1 to 3.`),
+      );
+    }
+  });
+
   it("refuses a range outside the presentation, counted from 1", () => {
     for (const range of [{ from: 0 }, { to: 4 }, { from: 3, to: 2 }, { from: 1.5 }]) {
       expect(() => printPlan(ids, steps, range)).toThrow(
@@ -147,6 +162,8 @@ describe("createPrintMode", () => {
     for (const page of pages()) {
       expect(page.hidden).toBe(false);
       expect(page.hasAttribute("data-slide-index")).toBe(false);
+      expect(page.parentElement?.hasAttribute("data-slidebreeze-sheet")).toBe(true);
+      expect(page.parentElement?.children).toHaveLength(1);
     }
     expect(shownSteps(pages()[0] as HTMLElement)).toEqual(["1", "2"]);
     expect(shownSteps(pages()[2] as HTMLElement)).toEqual(["1", "3"]);
@@ -249,6 +266,22 @@ describe("startPlayer: printing", () => {
     expect(layer()).toBeNull();
     expect(player.navigator.position).toEqual({ slide: 0, step: 1 });
     expect(location.hash).toBe("#/1/1");
+    player.destroy();
+  });
+
+  it("can cancel browser printing repeatedly without changing the slide or leaving copies", () => {
+    const { canvas, player } = play();
+    player.navigator.go({ slide: 0, step: 1 });
+    const before = canvas.innerHTML;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      window.dispatchEvent(new Event("beforeprint"));
+      expect(pages()).toHaveLength(3);
+      window.dispatchEvent(new Event("afterprint"));
+      expect(layer()).toBeNull();
+      expect(canvas.innerHTML).toBe(before);
+      expect(player.navigator.position).toEqual({ slide: 0, step: 1 });
+      expect(location.hash).toBe("#/1/1");
+    }
     player.destroy();
   });
 
