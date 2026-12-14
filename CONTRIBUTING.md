@@ -36,9 +36,11 @@ shared cache. PDF page-image comparisons additionally require Poppler's `pdftopp
 the test fails explicitly when it is missing. This is a test-only prerequisite, not a requirement
 for creating presentations or running `slidebreeze pdf`.
 
-Visual references currently cover macOS. Real Windows/Linux runs and their reviewed reference
-images remain pending until the GitHub repository and Actions are available; see
-`odd/tasks/cross-os-tests.md`. Do not widen image or performance tolerances to bypass failures.
+CI runs lint, type checks, unit/integration tests and builds on Linux, macOS and Windows. Visual
+reference images currently cover macOS; reviewed cross-OS reference images and native print-dialog
+coverage are separate from that CI matrix. Current Chromium/Firefox and native WebKit acceptance is
+recorded in `odd/tasks/release-ready.md`; the original plan remains in `odd/tasks/cross-os-tests.md`.
+Do not widen image or performance tolerances to bypass failures.
 
 ## How we work
 
