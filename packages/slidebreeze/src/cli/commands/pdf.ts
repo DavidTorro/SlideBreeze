@@ -12,6 +12,7 @@ interface PdfFlags {
   readonly notes?: boolean;
   readonly slides?: unknown;
   readonly raster?: boolean;
+  readonly vector?: boolean;
 }
 
 const kilobytes = (bytes: number): string => `${(bytes / 1024).toFixed(1)} KB`;
@@ -33,7 +34,11 @@ export const pdfCommand: CommandDefinition = {
       .option("--slides <list>", "Only these slides, counted from 1: 3, 2-4 or 1,3,5-7")
       .option(
         "--raster",
-        "Each page as a screenshot at twice the size, when an effect does not print",
+        "Each page as a screenshot at twice the size (default; kept for backward compatibility)",
+      )
+      .option(
+        "--vector",
+        "Keep text selectable: vector PDF without raster images (default is raster)",
       )
       .example("slidebreeze pdf --slides 2-4")
       .example("slidebreeze pdf --notes")
@@ -56,7 +61,7 @@ export const pdfCommand: CommandDefinition = {
         const result = await runPdf(root, {
           kind,
           ...(slides === undefined ? {} : { slides }),
-          raster: flags.raster === true,
+          raster: flags.vector !== true,
           onBuilt: (html) =>
             console.log(`slidebreeze: wrote ${shown(html.file)} (${kilobytes(html.bytes)})`),
           log: {

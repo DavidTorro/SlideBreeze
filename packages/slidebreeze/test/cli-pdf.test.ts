@@ -84,8 +84,8 @@ describe("slidebreeze pdf on the showcase", () => {
     root = copy(SHOWCASE);
   });
 
-  it("builds, then prints a vector PDF of 5 pages in output/pdf/showcase.pdf (S1, S2)", () => {
-    const result = pdf(root);
+  it("builds, then prints a vector PDF of 5 pages in output/pdf/showcase.pdf with --vector (S1, S2)", () => {
+    const result = pdf(root, ["--vector"]);
     expect(result.stderr).toBe("");
     expect(result.status).toBe(0);
     expect(result.stdout).toMatch(/^slidebreeze: wrote output\/showcase\.html \(\d+\.\d KB\)$/m);
@@ -105,8 +105,8 @@ describe("slidebreeze pdf on the showcase", () => {
     );
   }, 120_000);
 
-  it("prints one page per step with --steps, in order: 13 (S3)", () => {
-    const result = pdf(root, ["--steps"]);
+  it("prints one page per step with --steps --vector, in order: 13 (S3)", () => {
+    const result = pdf(root, ["--vector", "--steps"]);
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toMatch(/wrote output\/pdf\/showcase-steps\.pdf \(13 pages, /);
     const pages = read(root, "showcase-steps.pdf").pages;
@@ -122,8 +122,8 @@ describe("slidebreeze pdf on the showcase", () => {
     expect(squash(pages[4]?.text ?? "")).toContain("Therehastobe");
   }, 120_000);
 
-  it("prints 5 A4 portrait notes pages with --notes, each with its notes (S4)", () => {
-    const result = pdf(root, ["--notes"]);
+  it("prints 5 A4 portrait notes pages with --notes --vector, each with its notes (S4)", () => {
+    const result = pdf(root, ["--vector", "--notes"]);
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toMatch(/wrote output\/pdf\/showcase-notes\.pdf \(5 pages, /);
     const pages = read(root, "showcase-notes.pdf").pages;
@@ -142,8 +142,8 @@ describe("slidebreeze pdf on the showcase", () => {
     }
   }, 120_000);
 
-  it("prints only slides 2-3 with --slides 2-3, under the same name (S5)", () => {
-    const result = pdf(root, ["--slides", "2-3"]);
+  it("prints only slides 2-3 with --vector --slides 2-3, under the same name (S5)", () => {
+    const result = pdf(root, ["--vector", "--slides", "2-3"]);
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toMatch(
       /wrote output\/pdf\/showcase\.pdf \(2 pages, .*\) with slides 2-3: problem, data$/m,
@@ -165,7 +165,18 @@ describe("slidebreeze pdf on the showcase", () => {
     expect(read(root, "showcase-notes.pdf").pages).toHaveLength(1);
   }, 120_000);
 
-  it("prints screenshots at twice the size with --raster: no text, same pages (S6)", () => {
+  it("defaults to raster when no --vector flag: no selectable text, same pages (S6)", () => {
+    const result = pdf(root);
+    expect(result.status, result.stderr).toBe(0);
+    const pages = read(root, "showcase.pdf").pages;
+    expect(pages.map(({ width, height }) => ({ width, height }))).toEqual(TITLES.map(() => WIDE));
+    for (const page of pages) {
+      expect(page.text).toBe("");
+      expect(page.images).toEqual([{ width: 3840, height: 2160 }]);
+    }
+  }, 120_000);
+
+  it("prints screenshots at twice the size with --raster (backward compat alias): no text, same pages (S6)", () => {
     const result = pdf(root, ["--raster"]);
     expect(result.status, result.stderr).toBe(0);
     const pages = read(root, "showcase.pdf").pages;
@@ -233,8 +244,8 @@ describe("slidebreeze pdf on a deck with a link and notes", () => {
     root = copy(FIXTURE);
   });
 
-  it("keeps the link with its address (S2)", () => {
-    const result = pdf(root);
+  it("keeps the link with its address with --vector (S2)", () => {
+    const result = pdf(root, ["--vector"]);
     expect(result.status, result.stderr).toBe(0);
     const document = read(root, "pdf.pdf");
     expect(document.pages[0]?.links).toEqual(["https://slidebreeze.com/docs"]);
@@ -242,7 +253,7 @@ describe("slidebreeze pdf on a deck with a link and notes", () => {
   }, 120_000);
 
   it("writes notes with their marks as text, an empty space without notes, and long notes on the next page (S4)", () => {
-    const result = pdf(root, ["--notes"]);
+    const result = pdf(root, ["--vector", "--notes"]);
     expect(result.status, result.stderr).toBe(0);
     const document = read(root, "pdf-notes.pdf");
     const [link, quiet, long, ...rest] = document.pages.map((page) => squash(page.text));
@@ -325,7 +336,7 @@ describe("slidebreeze pdf --help", () => {
     const result = runBin(["pdf", "--help"]);
     expect(result.status).toBe(0);
     expect(result.stdout).toContain("slidebreeze pdf [folder]");
-    for (const option of ["--steps", "--notes", "--slides <list>", "--raster"]) {
+    for (const option of ["--steps", "--notes", "--slides <list>", "--raster", "--vector"]) {
       expect(result.stdout).toContain(option);
     }
   });

@@ -188,10 +188,12 @@ title: Slower, softer entrance
 `rule`, `file`, `line`, `key`, `slide`, `step`, `message` and `hint` (the usual fix). Errors exit
 with 1, warnings alone with 0. The first `check` downloads Chromium (about 150 MB).
 
-`pdf` (same Chromium) supports `--steps` (one page per step, `<id>-steps.pdf`), `--notes` (A4
-slide and speaker notes, `<id>-notes.pdf`; never with `--steps`), `--slides 1,3,5-7` (from 1) and
-`--raster` (double-resolution images for effects that do not print well). Ctrl+P / Cmd+P prints
-every slide in its final state from the offline HTML; closing print keeps the current slide.
+`pdf` (same Chromium) produces a **raster PDF by default** (3840×2160 screenshots; text is not
+selectable). Add `--vector` for a vector PDF with selectable, searchable text and clickable links.
+`--raster` is a no-op alias kept for backward compatibility. Other options: `--steps` (one page per
+step, `<id>-steps.pdf`), `--notes` (A4 slide and speaker notes, `<id>-notes.pdf`; never with
+`--steps`), `--slides 1,3,5-7` (from 1). Ctrl+P / Cmd+P prints every slide in its final state from
+the offline HTML; closing print keeps the current slide.
 
 ## The loop: write → validate → check → fix
 

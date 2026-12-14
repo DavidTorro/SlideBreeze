@@ -382,10 +382,11 @@ slidebreeze: wrote output/my-talk.html (151.1 KB)
 slidebreeze: wrote output/pdf/my-talk.pdf (5 pages, 395.2 KB, 0.5 s)
 ```
 
-By default the PDF is vector: one 1920×1080 px page (16:9) per slide, in its final state, with
-every step revealed and every animation finished. Text can be selected and searched, it stays
-sharp when you zoom, links can be clicked and the theme fonts are embedded. A video prints as its
-poster, or else its first frame.
+By default the PDF is raster: each slide is captured at 3840×2160 and printed as a screenshot,
+so text cannot be selected or searched. Add `--vector` for the classic vector output: text stays
+selectable and searchable, links can be clicked and the theme fonts are embedded, but effects that
+do not print well (filters, blends) may look different. A video prints as its poster, or else its
+first frame.
 
 You can also print the HTML with **Ctrl+P / Cmd+P**. If the print system substitutes narrower
 paper (for example A4 landscape), the fixed slide scales down to the printable width instead of
@@ -407,12 +408,13 @@ pnpm slidebreeze pdf --steps --slides 2-4
 pnpm slidebreeze pdf --notes
 ```
 
-| Option            | Meaning                                                                                      |
-| ----------------- | -------------------------------------------------------------------------------------------- |
-| `--steps`         | One page per step: each slide from step 0 (nothing revealed) to its last step.               |
-| `--notes`         | A4 portrait pages: the slide at the top, its `notes` from `text.yaml` below.                 |
-| `--slides <list>` | Only these slides, counted from 1 like the address: `3`, `2-4` or `1,3,5-7`.                 |
-| `--raster`        | Each page is a screenshot at twice the size (3840×2160): for effects that do not print well. |
+| Option            | Meaning                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| `--steps`         | One page per step: each slide from step 0 (nothing revealed) to its last step.                               |
+| `--notes`         | A4 portrait pages: the slide at the top, its `notes` from `text.yaml` below.                                 |
+| `--slides <list>` | Only these slides, counted from 1 like the address: `3`, `2-4` or `1,3,5-7`.                                 |
+| `--vector`        | Vector PDF with selectable, searchable text; links and embedded fonts. Use when you need to copy slide text. |
+| `--raster`        | Raster screenshots at 3840×2160 (the default; kept for backward compatibility).                              |
 
 ### Files
 
@@ -424,7 +426,7 @@ Each run writes one PDF in `output/pdf/`, named after the `id` of `presentation.
 | `--steps` | `output/pdf/<id>-steps.pdf` |
 | `--notes` | `output/pdf/<id>-notes.pdf` |
 
-`--slides` and `--raster` keep the same name (everything in `output/` is generated again); with
+`--slides`, `--raster` and `--vector` keep the same name (everything in `output/` is generated again); with
 `--slides`, the last line also says which slides the PDF has: `with slides 2-3: problem, data`.
 `--steps` and `--notes` together are an error: run `pdf` once for each.
 
@@ -436,12 +438,18 @@ the line breaks of the YAML. The notes are never read as HTML. A slide without `
 page with the space below empty. Notes too long for one page go on to the next page, without the
 slide again.
 
+### `--vector`
+
+Opts into the vector mode: one 1920×1080 px page per slide, with text selectable and searchable,
+links clickable and theme fonts embedded. Use this when you need to copy text from the PDF.
+Note that effects (filters, blends) may look different in vector mode.
+
 ### `--raster`
 
-A plan B when an effect (a filter, a blend) does not look right in the vector PDF. Each slide is
-captured at 3840×2160 and the captures are printed by the same Chromium on pages of the same size
-(the A4 pages of `--notes` keep their notes as text). The slide text cannot be selected, and the
-file is heavier. It works with `--steps`, `--notes` and `--slides`.
+Confirms the default raster mode (kept for backward compatibility). Each slide is captured at
+3840×2160 and the captures are printed by the same Chromium on pages of the same size (the A4
+pages of `--notes` keep their notes as text). The slide text cannot be selected, and the file is
+heavier. It works with `--steps`, `--notes` and `--slides`.
 
 ### Errors
 

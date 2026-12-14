@@ -388,10 +388,11 @@ slidebreeze: wrote output/mi-charla.html (151.1 KB)
 slidebreeze: wrote output/pdf/mi-charla.pdf (5 pages, 395.2 KB, 0.5 s)
 ```
 
-Por defecto el PDF es vectorial: una página de 1920×1080 px (16:9) por slide, en su estado final,
-con todos los pasos revelados y las animaciones terminadas. El texto se puede seleccionar y buscar,
-sigue nítido con zoom, los enlaces se pueden pulsar y las fuentes del tema van incrustadas. Un vídeo
-se imprime como su portada o, si no tiene, como su primer fotograma.
+Por defecto el PDF es ráster: cada slide se captura a 3840×2160 y se imprime como captura de
+pantalla, por lo que el texto no se puede seleccionar ni buscar. Añade `--vector` para el modo
+vectorial: el texto se puede seleccionar y buscar, los enlaces se pueden pulsar y las fuentes del
+tema van incrustadas, aunque los efectos que no se imprimen bien (filtros, mezclas) pueden verse
+distintos. Un vídeo se imprime como su portada o, si no tiene, como su primer fotograma.
 
 También puedes imprimir el HTML con **Ctrl+P / Cmd+P**. Si el sistema de impresión sustituye
 el papel por uno más estrecho (por ejemplo A4 horizontal), la slide fija se reduce al ancho
@@ -414,12 +415,13 @@ pnpm slidebreeze pdf --steps --slides 2-4
 pnpm slidebreeze pdf --notes
 ```
 
-| Opción             | Significado                                                                                  |
-| ------------------ | -------------------------------------------------------------------------------------------- |
-| `--steps`          | Una página por paso: cada slide desde el paso 0 (nada revelado) hasta el último.             |
-| `--notes`          | Páginas A4 verticales: la slide arriba y debajo sus `notes` del `text.yaml`.                 |
-| `--slides <lista>` | Solo esas slides, contadas desde 1 como en la dirección: `3`, `2-4` o `1,3,5-7`.             |
-| `--raster`         | Cada página es una captura a doble tamaño (3840×2160): para efectos que no se imprimen bien. |
+| Opción             | Significado                                                                                                                       |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `--steps`          | Una página por paso: cada slide desde el paso 0 (nada revelado) hasta el último.                                                  |
+| `--notes`          | Páginas A4 verticales: la slide arriba y debajo sus `notes` del `text.yaml`.                                                      |
+| `--slides <lista>` | Solo esas slides, contadas desde 1 como en la dirección: `3`, `2-4` o `1,3,5-7`.                                                  |
+| `--vector`         | PDF vectorial con texto seleccionable y buscable; enlaces y fuentes incrustadas. Úsalo cuando necesites copiar texto de la slide. |
+| `--raster`         | Capturas ráster a 3840×2160 (valor por defecto; se conserva por compatibilidad hacia atrás).                                      |
 
 ### Archivos
 
@@ -431,7 +433,7 @@ Cada ejecución escribe un solo PDF en `output/pdf/`, con el `id` de `presentati
 | `--steps` | `output/pdf/<id>-steps.pdf` |
 | `--notes` | `output/pdf/<id>-notes.pdf` |
 
-`--slides` y `--raster` mantienen el mismo nombre (todo lo de `output/` se vuelve a generar); con
+`--slides`, `--raster` y `--vector` mantienen el mismo nombre (todo lo de `output/` se vuelve a generar); con
 `--slides`, la última línea dice además qué slides tiene el PDF: `with slides 2-3: problem, data`.
 `--steps` y `--notes` juntos son un error: ejecuta `pdf` una vez para cada uno.
 
@@ -443,11 +445,17 @@ debajo sus `notes`, en negro sobre blanco, con la fuente `body` del tema, con `*
 tiene su página con el espacio de debajo vacío. Unas notas que no caben en una página siguen en la
 siguiente, sin repetir la slide.
 
+### `--vector`
+
+Activa el modo vectorial: una página de 1920×1080 px por slide, con texto seleccionable y buscable,
+enlaces pulsables y fuentes del tema incrustadas. Úsalo cuando necesites copiar texto del PDF.
+Ten en cuenta que los efectos (filtros, mezclas) pueden verse distintos en modo vectorial.
+
 ### `--raster`
 
-Un plan B cuando un efecto (un filtro, una mezcla) no se ve bien en el PDF vectorial. Cada slide se
-captura a 3840×2160 y las capturas se imprimen con el mismo Chromium en páginas del mismo tamaño (las
-páginas A4 de `--notes` mantienen sus notas como texto). El texto de la slide no se puede
+Confirma el modo ráster por defecto (se conserva por compatibilidad hacia atrás). Cada slide se
+captura a 3840×2160 y las capturas se imprimen con el mismo Chromium en páginas del mismo tamaño
+(las páginas A4 de `--notes` mantienen sus notas como texto). El texto de la slide no se puede
 seleccionar y el archivo pesa más. Vale con `--steps`, `--notes` y `--slides`.
 
 ### Errores
