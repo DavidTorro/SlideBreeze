@@ -15,8 +15,8 @@ Branch: `fix/release-ready`; expected release: `slidebreeze@0.4.1` and `create-s
 - T2 | S1-S3 | parent + fresh source/artifact verifier | done | Current accessibility/PDF acceptance, Firefox coverage, complete suites and independent release verdict; preserve historical missing-verdict records | candidate: `4436d6e`.
 - T3a | S1-S2 | parent + independent verifier | done | Correct reproduced cold installed check startup navigation; deterministic RED/GREEN and fresh packed check; preserve CLI/PDF behavior | commits: `8adf4be`, `d4f446d`.
 - T3 | S1-S3 | parent | done | PR15 merged7cb3eca; candidate1afdb04 exact0.4.1 tarballs pass20-command isolated creator/framework check/PDF smoke | evidence commit: this release-branch record.
-- T4a | S1-S3 | parent + independent verifier | in_progress | Correct documented registry authentication wiring without reading credentials; structural RED/GREEN and required CI | commit: pending.
-- T4 | S1-S3 | parent | pending | After T4a, observe actual0.4.1 publication, verify packages/tags/public scaffolding and main CI, leave main clean | commit: pending.
+- T4a | S1-S3 | parent + independent verifier | done | Correct documented registry authentication wiring; structural RED/GREEN; CI verde3SO; PR16 merged94382ac | commit: 94382ac.
+- T4 | S1-S3 | parent | done | 0.4.1 Release success; both packages on npm latest; pnpm create slidebreeze@0.4.1 scaffold verified; main clean | final main: 59a199d.
 
 ## Log
 
