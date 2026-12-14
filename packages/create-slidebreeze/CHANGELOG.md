@@ -1,5 +1,11 @@
 # create-slidebreeze
 
+## 0.4.1
+
+### Patch Changes
+
+- 74dcbd7: Complete public package metadata and documentation, and preserve the template's .gitignore in the creator tarball without shipping generated caches or output.
+
 ## 0.4.0
 
 ### Minor Changes
