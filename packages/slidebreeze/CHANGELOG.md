@@ -1,5 +1,15 @@
 # slidebreeze
 
+## 0.4.1
+
+### Patch Changes
+
+- 7cb3eca: Keep the already-bundled SDK out of Vite dependency prebundling and wait across startup reloads when checking a cold installed presentation. Avoid destroyed execution contexts while retaining consumer dependency optimization, structured error reporting and existing PDF readiness behavior.
+- 52a5abd: Regenerate dev preview modules after manifest and global stylesheet changes using Vite public module graph APIs, and canonicalize watcher paths on Windows and through aliased project roots.
+- 2542f7d: Precompose the showcase closing glow against its opaque theme background for printing, avoiding the gradient transparency lost by native WebKit/Quartz. Keep on-screen OKLab colors and theme variables unchanged; document the narrowly scoped disjoint-tile fallback.
+- 74dcbd7: Complete public package metadata and documentation, and preserve the template's .gitignore in the creator tarball without shipping generated caches or output.
+- c590648: Fit browser-printed slides to narrower paper such as A4 landscape without clipping their right edge. Preserve the default CLI PDF page size and print cleanup behavior.
+
 ## 0.4.0
 
 ### Minor Changes
