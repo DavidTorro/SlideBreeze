@@ -248,6 +248,11 @@ are for the editor and `tsc`; what needs a browser (text that overflows, contras
 
 ## `slidebreeze check [folder]`
 
+On a cold installed project, Vite may reload the preview while discovering dependencies. `check`
+waits for the mounted presentation and its fonts across that startup navigation before measuring
+or taking screenshots; a real page error still fails the check. The already-bundled SDK stays out
+of dependency prebundling, while Vite can still optimize your own CommonJS dependencies.
+
 Looks at the presentation the way the audience will see it. It opens it in a headless Chromium at
 1920×1080, shows every slide in every step, from step 0 (nothing revealed) to the last, each in its
 final state with the animations finished, saves a screenshot of each and measures visual problems.

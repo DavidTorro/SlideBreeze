@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { createServer, type ViteDevServer } from "vite";
+import { createServer, resolveConfig, type ViteDevServer } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import slidebreeze from "../src/build/vite-plugin.ts";
 
@@ -25,6 +25,21 @@ afterAll(async () => {
 });
 
 describe("vite plugin", () => {
+  it("keeps the bundled SDK out of prebundling without disabling consumer dependencies", async () => {
+    const config = await resolveConfig(
+      {
+        root,
+        configFile: false,
+        logLevel: "silent",
+        plugins: [slidebreeze()],
+        optimizeDeps: { include: ["consumer-commonjs"] },
+      },
+      "serve",
+    );
+    expect(config.optimizeDeps.exclude).toContain("slidebreeze");
+    expect(config.optimizeDeps.include).toContain("consumer-commonjs");
+    expect(config.optimizeDeps.noDiscovery).not.toBe(true);
+  });
   it("generates an entry that mounts the slides of presentation.json", async () => {
     const result = await server.transformRequest("/@slidebreeze/entry");
     expect(result?.code).toContain("/slides/01-intro/slide.tsx");

@@ -266,7 +266,14 @@ export async function runCheck(root: string, options: CheckOptions = {}): Promis
 /** Opens the presentation at the first slide to check, in its final state (spec §10.2). */
 async function openDeck(page: Page, url: string, first: number): Promise<PageDeck> {
   await page.goto(new URL(positionHash({ index: first, step: 0 }), url).href);
-  return page.evaluate(readDeck);
+  // Dependency discovery may reload a cold installed preview while fonts are loading.
+  // Playwright's bounded wait follows document changes instead of retaining a dead context.
+  const ready = await page.waitForFunction(readDeck);
+  try {
+    return await ready.jsonValue();
+  } finally {
+    await ready.dispose();
+  }
 }
 
 /** The ids of the slides a run checks. */

@@ -250,6 +250,12 @@ contraste) es de `check`.
 
 ## `slidebreeze check [carpeta]`
 
+En un proyecto recién instalado, Vite puede recargar la vista previa al descubrir dependencias.
+`check` espera a que la presentación y sus fuentes estén listas incluso tras esa navegación de
+arranque, antes de medir o capturar imágenes; un error real de la página sigue haciendo fallar la
+comprobación. El SDK, que ya se distribuye como ESM compilado, no se preempaqueta de nuevo; Vite
+puede seguir optimizando las dependencias CommonJS del proyecto.
+
 Mira la presentación como la verá el público. La abre en un Chromium sin interfaz a 1920×1080,
 muestra cada slide en cada paso, del paso 0 (nada revelado) al último, cada uno en su estado final
 con las animaciones terminadas, guarda una captura de cada uno y mide problemas visuales. Es la
