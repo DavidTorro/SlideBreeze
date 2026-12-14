@@ -1,5 +1,14 @@
 // @vitest-environment node
-import { cpSync, existsSync, mkdtempSync, readdirSync, realpathSync, rmSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -66,6 +75,42 @@ describe("check screenshots", () => {
     expect(existsSync(join(root, ".slidebreeze/check/dta@0.png"))).toBe(false);
   });
 });
+
+it("waits through a startup reload before reporting every slide step", () => {
+  const root = writeProject([
+    slide(
+      "startup",
+      "<section><h1>{text.title}</h1><p step={1}>{text.detail}</p></section>",
+      "title: Ready after reload\ndetail: Second step\n",
+    ),
+  ]);
+  const file = join(root, "slides/startup/slide.tsx");
+  writeFileSync(
+    file,
+    `
+if (!sessionStorage.getItem("startup-reloaded")) {
+  sessionStorage.setItem("startup-reloaded", "yes");
+  Object.defineProperty(document.fonts, "ready", { value: new Promise(() => {}) });
+  const reload = () => setTimeout(() => location.reload(), 50);
+  if (document.readyState === "complete") reload();
+  else addEventListener("load", reload, { once: true });
+}
+${readFileSync(file, "utf8")}`,
+  );
+  const result = runBin(["check", "--json"], { cwd: root });
+  expect(result.status, result.stderr).toBe(0);
+  expect(result.stderr).toBe("");
+  const report = JSON.parse(result.stdout);
+  expect(report).toMatchObject({ ok: true, errors: 0, warnings: 0 });
+  expect(report.screenshots).toEqual([
+    ".slidebreeze/check/startup@0.png",
+    ".slidebreeze/check/startup@1.png",
+  ]);
+  expect(readdirSync(join(root, ".slidebreeze/check")).sort()).toEqual([
+    "startup@0.png",
+    "startup@1.png",
+  ]);
+}, 60_000);
 
 describe("check report", () => {
   let root: string;
