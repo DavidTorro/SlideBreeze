@@ -10,10 +10,17 @@
 
 <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
 <img src="https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS">
-<img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js">
+<img src="https://img.shields.io/badge/Node.js%20%E2%89%A522-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js ≥22">
 <img src="https://img.shields.io/badge/pnpm-F69220?style=for-the-badge&logo=pnpm&logoColor=white" alt="pnpm">
+<img src="https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white" alt="Vitest">
 <img src="https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white" alt="Playwright">
-<a href="https://www.npmjs.com/package/slidebreeze"><img src="https://img.shields.io/npm/v/slidebreeze?style=for-the-badge&color=3458F5&label=npm&logo=npm&logoColor=white" alt="versión npm"></a>
+<img src="https://img.shields.io/badge/Biome-60A5FA?style=for-the-badge&logo=biome&logoColor=white" alt="Biome">
+
+<br>
+
+<a href="https://www.npmjs.com/package/slidebreeze"><img src="https://img.shields.io/npm/v/slidebreeze?style=for-the-badge&color=3458F5&label=slidebreeze&logo=npm&logoColor=white" alt="versión npm"></a>
+<a href="https://www.npmjs.com/package/slidebreeze"><img src="https://img.shields.io/npm/dm/slidebreeze?style=for-the-badge&color=3458F5&label=descargas&logo=npm&logoColor=white" alt="descargas npm"></a>
+<a href="https://github.com/DavidTorro/SlideBreeze"><img src="https://img.shields.io/github/stars/DavidTorro/SlideBreeze?style=for-the-badge&color=3458F5&logo=github&logoColor=white" alt="estrellas GitHub"></a>
 <img src="https://img.shields.io/badge/licencia-MIT-3458F5?style=for-the-badge" alt="Licencia MIT">
 
 <p>
