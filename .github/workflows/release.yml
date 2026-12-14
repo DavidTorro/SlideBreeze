@@ -26,6 +26,8 @@ jobs:
         with:
           node-version-file: .node-version
           cache: pnpm
+          # Required for NODE_AUTH_TOKEN to wire up npm registry authentication.
+          registry-url: https://registry.npmjs.org/
 
       - run: pnpm install --frozen-lockfile
 
@@ -37,4 +39,5 @@ jobs:
           publish-script: pnpm release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # setup-node reads NODE_AUTH_TOKEN and writes an authenticated .npmrc.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
