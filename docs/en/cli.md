@@ -388,6 +388,14 @@ clipping its right edge, one complete slide per page. This does not change the d
 size (1440×810 points). Native Safari and Firefox print verification remains separate from the
 Chromium checks.
 
+Native WebKit/Quartz printing can lose gradient transparency even with sRGB RGBA or SVG
+opacity stops; changing only the color space does not fix that path. The showcase closing glow
+uses a slide-local `@media print` fallback: precompose each center color with
+`color-mix(in srgb, …, var(--color-bg))` and fade to the opaque theme background. Its disjoint
+fade-support boxes allow separate clipped tiles without covering another glow; overlapping
+fades would need a different composition. Screen OKLab styles and theme variables stay intact.
+This is not a general filter-removal workaround. Verify the generated native PDF separately.
+
 ```bash
 pnpm slidebreeze pdf
 pnpm slidebreeze pdf --steps --slides 2-4

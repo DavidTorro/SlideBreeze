@@ -303,6 +303,102 @@ test.describe("Ctrl+P on the showcase", () => {
     }
   });
 
+  for (const retheme of [false, true]) {
+    test(`closing glow uses print-compatible colors without changing its fade${retheme ? " after retheming" : ""}`, async ({
+      browser,
+      page,
+    }) => {
+      await openAt(page, "#/5/0");
+      if (retheme) {
+        await page.evaluate(() => {
+          document.documentElement.style.setProperty("--color-accent", "#A06AD6");
+          document.documentElement.style.setProperty("--color-warm", "#4C9FE8");
+        });
+      }
+      await page.addStyleTag({
+        content: "[data-slidebreeze-progress] { display: none !important; }",
+      });
+      const glow = page.locator('[data-slidebreeze-canvas] > [data-slide="closing"] .glow');
+      const background = () =>
+        glow.evaluate((element) => getComputedStyle(element).backgroundImage);
+      const screenColors = await background();
+      expect(screenColors).toContain("oklab");
+      const screenPosition = await position(page);
+      const screen = await page.screenshot();
+
+      // Also cover native printing without beforeprint: the original slide gets the fallback.
+      await page.emulateMedia({ media: "print" });
+      const printPaint = (target: typeof glow) =>
+        target.evaluate((element) => {
+          const backgrounds = [null, "::before", "::after"].map(
+            (pseudo) => getComputedStyle(element, pseudo).backgroundImage,
+          );
+          const context = document
+            .createElement("canvas")
+            .getContext("2d") as CanvasRenderingContext2D;
+          const alphas = backgrounds.flatMap((image) =>
+            (image.match(/color\([^)]*\)|rgba?\([^)]*\)/g) ?? []).map((color) => {
+              context.clearRect(0, 0, 1, 1);
+              context.fillStyle = color;
+              context.fillRect(0, 0, 1, 1);
+              return context.getImageData(0, 0, 1, 1).data[3];
+            }),
+          );
+          return { backgrounds, alphas };
+        });
+      const printColors = await printPaint(glow);
+      await test.info().attach("closing-print-colors", {
+        body: JSON.stringify(printColors),
+        contentType: "application/json",
+      });
+      expect(printColors.backgrounds.join()).not.toContain("oklab");
+      expect(printColors.backgrounds.join().match(/radial-gradient\(/g)).toHaveLength(3);
+      expect(printColors.alphas).toEqual(Array(6).fill(255));
+      await page.emulateMedia({ media: null });
+      await enterPrint(page, { from: 5, to: 5 });
+      await page.emulateMedia({ media: "print" });
+      const printed = page.locator('[data-slidebreeze-page][data-slide="closing"]');
+      expect(await printPaint(printed.locator(".glow"))).toEqual(printColors);
+      await expectSameImage(browser, await printed.screenshot(), screen, "closing alpha fades");
+      const [png] = pdfPageImages(await printPdf(page));
+      const samples = await page.evaluate(
+        async (url) => {
+          const bitmap = await createImageBitmap(await (await fetch(url)).blob());
+          const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+          const context = canvas.getContext("2d") as OffscreenCanvasRenderingContext2D;
+          context.drawImage(bitmap, 0, 0);
+          // Unobstructed glow centers and an unpainted corner, in slide coordinates.
+          return [
+            [307, 259],
+            [1651, 194],
+            [1536, 994],
+            [10, 1050],
+          ].map(([x, y]) =>
+            [...context.getImageData(x as number, y as number, 1, 1).data].slice(0, 3),
+          );
+        },
+        `data:image/png;base64,${(png as Buffer).toString("base64")}`,
+      );
+      // Single-hue alpha compositing over #14141F, not solid theme-color discs or black.
+      const colors = [
+        retheme ? [62, 46, 86] : [42, 75, 71],
+        retheme ? [35, 56, 83] : [75, 58, 51],
+        [48, 43, 90],
+        [20, 20, 31],
+      ];
+      for (const [index, color] of colors.entries()) {
+        for (const [channel, value] of color.entries()) {
+          expect(Math.abs((samples[index]?.[channel] as number) - value)).toBeLessThanOrEqual(2);
+        }
+      }
+      await page.emulateMedia({ media: null });
+      await exitPrint(page);
+      expect(await background()).toBe(screenColors);
+      await expectSameImage(browser, await page.screenshot(), screen, "closing after print");
+      expect(await position(page)).toEqual(screenPosition);
+    });
+  }
+
   test("data shows count, grow and draw at their end, printed from #/1/0 (S2)", async ({
     page,
   }) => {

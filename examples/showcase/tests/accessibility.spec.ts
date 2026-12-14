@@ -159,12 +159,21 @@ test.describe("S3 — no focus traps", () => {
     expect(await focused(page)).not.toMatch(/^links:/);
     await settle(page);
 
+    // A real outside target proves escape without relying on browser-toolbar focus reporting.
+    await page.evaluate(() => {
+      const outside = document.createElement("a");
+      outside.href = "#outside-presentation";
+      outside.textContent = "Outside presentation";
+      document.body.append(outside);
+    });
     // Forward from the last control, the focus leaves the presentation.
     await page.locator('[data-slide="controls"] a').focus();
     await page.keyboard.press("Tab");
     expect(await focused(page)).toBe('controls: button "Another control"');
     await page.keyboard.press("Tab");
-    expect(await focused(page)).toBe("body");
+    await expect(
+      page.getByRole("link", { name: "Outside presentation", exact: true }),
+    ).toBeFocused();
   });
 
   test("closing the overview gives the focus back where it was", async ({ page }) => {
