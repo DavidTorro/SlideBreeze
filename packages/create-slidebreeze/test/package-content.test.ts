@@ -57,7 +57,7 @@ it("packs the required template dotfile but no generated caches or output (spec 
       encoding: "utf8",
     });
     expect(archive.status, archive.stderr).toBe(0);
-    const names = archive.stdout.trim().split("\n");
+    const names = archive.stdout.trim().split(/\r?\n/);
     expect(names).toEqual(
       expect.arrayContaining([
         "package/LICENSE",
