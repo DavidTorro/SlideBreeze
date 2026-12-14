@@ -1,20 +1,26 @@
+<div align="center">
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/slidebreeze-readme-dark-animated.gif">
   <source media="(prefers-color-scheme: light)" srcset="assets/brand/slidebreeze-readme-light-animated.gif">
   <img alt="SlideBreeze — Ideas in motion. The open-source presentation framework built for AI agents." src="assets/brand/slidebreeze-readme-light-animated.gif" width="1280">
 </picture>
 
-<p align="center">
-  <strong>Ideas in motion.</strong><br>
-  The open-source presentation framework built for AI agents.
+<br>
+
+<img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
+<img src="https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS">
+<img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js">
+<img src="https://img.shields.io/badge/pnpm-F69220?style=for-the-badge&logo=pnpm&logoColor=white" alt="pnpm">
+<img src="https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white" alt="Playwright">
+<a href="https://www.npmjs.com/package/slidebreeze"><img src="https://img.shields.io/npm/v/slidebreeze?style=for-the-badge&color=3458F5&label=npm&logo=npm&logoColor=white" alt="npm version"></a>
+<img src="https://img.shields.io/badge/license-MIT-3458F5?style=for-the-badge" alt="License MIT">
+
+<p>
+  <img src="assets/brand/language-en-active.svg" alt="English (current language)" width="56" height="30"><a href="README.es.md"><img src="assets/brand/language-es-inactive.svg" alt="Leer en español" width="56" height="30"></a>
 </p>
 
-<p align="center">
-  <a href="https://www.npmjs.com/package/slidebreeze"><img src="https://img.shields.io/npm/v/slidebreeze?color=%233458F5&label=npm" alt="npm version"></a>
-  <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT">
-  &nbsp;·&nbsp;
-  <a href="README.es.md">Leer en español</a>
-</p>
+</div>
 
 ---
 
