@@ -7,9 +7,10 @@ Branch: `feat/brand-identity`. Delivery: ask-on-risk; no npm publish without exp
 ## Specs
 
 - **S1 — Assets already in repo.** `assets/brand/` contains all needed files. Brand specification: `assets/brand/BRAND.md` (read it in full before writing any copy or placing any image). Do NOT commit the full 160-file kit; the selected 21 files already in the repo are the working set.
+- **S1b — Mascot name.** The mascot is named **Breeze**. Use this name in all copy, docs and interface text. Examples: "Breeze is thinking...", "say hi to Breeze". Never use "the robot", "the mascot" or "the icon" in user-facing text.
 - **S2 — README.md and README.es.md redesign.**
   - Start with the responsive light/dark animated README banner (GitHub `<picture>` markup, as in `BRAND.md §7`).
-  - Claim: **"Ideas in motion."** — supporting: *"The open-source presentation framework built for AI agents."*
+  - Claim: **"Ideas in motion."** — supporting: _"The open-source presentation framework built for AI agents."_
   - Sections in order: banner → one-line descriptor → badges (npm version, license MIT) → quickstart (`pnpm create slidebreeze my-talk`) → agent workflow loop (validate → check → fix → build) → what you get (offline HTML, animated slides, PDF, visual checks, Radar/Lab examples) → install & CLI table → docs links → license.
   - Preserve all existing links; reconcile any stale CLI flags (PDF raster is default; `--vector` for selectable text).
   - Both `README.md` and `README.es.md` updated together.

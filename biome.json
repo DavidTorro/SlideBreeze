@@ -12,7 +12,8 @@
       "!.changeset/*.md",
       "!**/CHANGELOG.md",
       "!packages/slidebreeze/schema/presentation.schema.json",
-      "!packages/slidebreeze/src/runtime/icons.ts"
+      "!packages/slidebreeze/src/runtime/icons.ts",
+      "!assets/brand/**"
     ]
   },
   "formatter": {

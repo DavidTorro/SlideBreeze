@@ -20,23 +20,27 @@
 
 ## 2. Visual identity
 
-| Token | Value | Use |
-|---|---|---|
-| `brand-blue` | `#3458F5` | Primary light-mode mark, links, emphasis |
-| `brand-blue-dark` | `#8299FF` | Accessible light blue on dark surfaces |
-| `brand-ice` | `#C9F0FF` | Optional secondary accent |
-| `brand-canvas` | `#F5F6F2` | Light background |
-| `brand-ink` | `#151820` | Dark background and light-mode type |
-| `brand-slate` | `#555C6A` | Muted light-mode text |
-| `brand-muted-dark` | `#A5ADC0` | Muted dark-mode text |
-| `brand-eye-light` | `#FFFFFF` | Neutral eyes on blue |
-| `brand-eye-dark` | `#151820` | Neutral eyes on dark-mode blue |
+| Token              | Value     | Use                                      |
+| ------------------ | --------- | ---------------------------------------- |
+| `brand-blue`       | `#3458F5` | Primary light-mode mark, links, emphasis |
+| `brand-blue-dark`  | `#8299FF` | Accessible light blue on dark surfaces   |
+| `brand-ice`        | `#C9F0FF` | Optional secondary accent                |
+| `brand-canvas`     | `#F5F6F2` | Light background                         |
+| `brand-ink`        | `#151820` | Dark background and light-mode type      |
+| `brand-slate`      | `#555C6A` | Muted light-mode text                    |
+| `brand-muted-dark` | `#A5ADC0` | Muted dark-mode text                     |
+| `brand-eye-light`  | `#FFFFFF` | Neutral eyes on blue                     |
+| `brand-eye-dark`   | `#151820` | Neutral eyes on dark-mode blue           |
 
 Use generous whitespace, simple geometric layouts, a single dominant accent, flat fills and purposeful motion. Avoid ornamental gradients, glow, extra facial features in the main mark, or branding every generated deck. The framework identity is independent of users' deck themes.
 
 **Typography:** Inter Display Bold for the supplied outlined wordmark and hero headlines; Inter for body and labels. JetBrains Mono may be used for code in docs/landing. Earlier Space Grotesk direction was a proposal; this delivered kit uses Inter Display for the actual vector artwork. Glyphs are converted to paths in all SVGs; no font files or remote fonts are required by the assets.
 
-## 3. Breeze mascot
+## 3. Breeze — the mascot
+
+**Name:** Breeze. Use this name in all copy, docs and social media. Do not call it "the robot", "the mascot" or "the icon" in user-facing text. Examples: "Breeze is thinking...", "say hi to Breeze".
+
+## 3. Breeze mascot (geometry)
 
 Canonical geometry, using the original V4 coordinate system (`viewBox 0 0 96 88`):
 
