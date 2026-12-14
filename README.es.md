@@ -19,9 +19,6 @@
 <br>
 
 <a href="https://www.npmjs.com/package/slidebreeze"><img src="https://img.shields.io/npm/v/slidebreeze?style=for-the-badge&color=3458F5&label=slidebreeze&logo=npm&logoColor=white" alt="npm: slidebreeze"></a>
-<a href="https://www.npmjs.com/package/create-slidebreeze"><img src="https://img.shields.io/npm/v/create-slidebreeze?style=for-the-badge&color=3458F5&label=create-slidebreeze&logo=npm&logoColor=white" alt="npm: create-slidebreeze"></a>
-<img src="https://img.shields.io/badge/offline%20%E2%80%93%20sin%20red-3458F5?style=for-the-badge" alt="Offline — sin peticiones de red">
-<img src="https://img.shields.io/badge/lienzo%201920%C3%971080-3458F5?style=for-the-badge" alt="Lienzo 1920×1080">
 <img src="https://img.shields.io/badge/licencia-MIT-3458F5?style=for-the-badge" alt="Licencia MIT">
 
 <p>
