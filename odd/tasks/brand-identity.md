@@ -29,13 +29,14 @@ Branch: `feat/brand-identity`. Delivery: ask-on-risk; no npm publish without exp
 
 ## Tasks
 
-- T1 | S1 | parent | pending | Audit existing READMEs and assets; confirm asset paths and banner dimensions | commit: pending.
-- T2 | S2 | writer | pending | Redesign README.md and README.es.md with brand assets and correct copy | commit: pending.
-- T3 | S3 | parent | pending | Optional root BRAND.md alias | commit: pending.
-- T4 | S5 | parent | pending | Draft landing.md (EN + ES) as planning doc | commit: pending.
-- T5 | S6 | parent | pending | Verify rendering, links and suite; commit and push | commit: pending.
+- T1 | S1 | parent | done | Audit existing READMEs and assets; confirm asset paths and banner dimensions | commit: pending.
+- T2 | S2 | writer | done | Redesign README.md and README.es.md with brand assets and correct copy | commit: pending.
+- T3 | S3 | parent | done | Optional root BRAND.md alias | commit: pending.
+- T4 | S5 | parent | done | Draft landing.md (EN + ES) as planning doc | commit: pending.
+- T5 | S6 | parent | done | Verify rendering, links and suite; commit and push | commit: pending.
 
 ## Log
 
+- L3: All tasks completed. Commit 7c7df47 on feat/brand-identity covers S1, S2, S3, S5. S6 verified: pnpm lint, typecheck, test all pass (1056 tests). Branch pushed; PR pending user decision. S4 (CLI mascot geometry) marked stretch goal, not implemented.
 - L1: User provided brand kit zip (ChatGPT, Breeze V4). Kit contains 160 files: 7 icon expressions × 2 lockups × 2 themes × 2 backgrounds in SVG/PNG; animated GIF/WebP/SVG/HTML variants; general banner 1600×600 and README banner 1280×480; `BRAND.md` spec and `PREVIEW.png`. 21 canonical files copied to `assets/brand/` by parent session. Full kit retained at `/tmp/slidebreeze-brand-kit/slidebreeze-brand-kit/` (session-local, not committed).
 - L2: Brand decisions (from `BRAND.md`): claim "Ideas in motion.", cobalt blue `#3458F5`, canvas `#F5F6F2`, ink `#151820`, Inter Display wordmark, Breeze mascot with 7 expressions, raster PDF default confirmed. Implementation task created for next session.
