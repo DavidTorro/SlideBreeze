@@ -14,6 +14,50 @@
     radial-gradient(40% 56% at 80% 92%, rgb(108 92 214 / 0.32), transparent 72%);
 }
 
+/* Native WebKit/Quartz printing loses gradient alpha, including sRGB and SVG fades.
+   Precompose against the opaque theme background; keep screen OKLab styles unchanged. */
+@media print {
+  .glow {
+    overflow: hidden;
+    background: radial-gradient(
+      40% 56% at 80% 92% in srgb,
+      color-mix(in srgb, rgb(108 92 214) 32%, var(--color-bg)),
+      var(--color-bg) 72%
+    );
+  }
+
+  /* Each tile bounds its ellipse's 72% support. The three support boxes are disjoint,
+     so opaque corners cannot cover another glow. Rescale radii to the tile's dimensions. */
+  .glow::before,
+  .glow::after {
+    content: "";
+    position: absolute;
+    background: radial-gradient(
+      calc(50% / 0.72) calc(50% / 0.72) at 50% 50% in srgb,
+      color-mix(in srgb, var(--glow-color) var(--glow-strength), var(--color-bg)),
+      var(--color-bg) 72%
+    );
+  }
+
+  .glow::before {
+    --glow-color: var(--color-accent);
+    --glow-strength: 30%;
+    left: calc(16% - 34% * 0.72);
+    top: calc(24% - 50% * 0.72);
+    width: calc(34% * 2 * 0.72);
+    height: calc(50% * 2 * 0.72);
+  }
+
+  .glow::after {
+    --glow-color: var(--color-warm);
+    --glow-strength: 26%;
+    left: calc(86% - 28% * 0.72);
+    top: calc(18% - 40% * 0.72);
+    width: calc(28% * 2 * 0.72);
+    height: calc(40% * 2 * 0.72);
+  }
+}
+
 .chip {
   border: 2px solid color-mix(in oklab, var(--color-text) 18%, transparent);
   background: color-mix(in oklab, var(--color-surface) 70%, transparent);

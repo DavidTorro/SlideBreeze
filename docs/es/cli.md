@@ -393,6 +393,15 @@ imprimible en vez de recortar su borde derecho, una slide completa por página. 
 el tamaño del PDF del comando por defecto (1440×810 puntos). La verificación nativa de impresión
 en Safari y Firefox sigue siendo independiente de las pruebas de Chromium.
 
+La impresión nativa de WebKit/Quartz puede perder la transparencia de los degradados incluso
+con paradas RGBA en sRGB u opacidad SVG; cambiar solo el espacio de color no resuelve esa ruta.
+El resplandor de cierre del showcase usa una regla `@media print` local: precompone cada color
+central con `color-mix(in srgb, …, var(--color-bg))` y lo degrada hasta el fondo opaco del tema.
+Sus áreas de desvanecimiento no se solapan, lo que permite recuadros recortados independientes
+sin tapar otro resplandor; degradados solapados necesitarían otra composición. Los estilos OKLab
+de pantalla y las variables del tema se conservan. No es una solución genérica que elimine
+filtros. Verifica por separado el PDF nativo generado.
+
 ```bash
 pnpm slidebreeze pdf
 pnpm slidebreeze pdf --steps --slides 2-4
