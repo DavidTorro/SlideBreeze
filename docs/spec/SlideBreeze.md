@@ -1055,9 +1055,14 @@ slidebreeze/
   `src/cli/commands/index.ts`. Los scripts que generan archivos del propio repositorio (JSON Schema,
   iconos, tipos del showcase) viven en `packages/slidebreeze/scripts/`; los archivos base de
   `add slide`, en `packages/slidebreeze/templates/slide/`.
-- Hasta la publicación (fase 4), el comando corre desde el código TypeScript con el borrado de tipos
-  de Node 22.18+. Node no lo hace dentro de `node_modules`, así que funciona en el monorepo y en
-  proyectos enlazados con `link:`; el paquete compilado con tsdown llega con la publicación.
+- En el monorepo y en proyectos enlazados con `link:`, el comando corre desde TypeScript con el
+  borrado de tipos de Node 22.18+. Los paquetes publicados usan código compilado con tsdown;
+  ambos declaran Node >=22.18, el repositorio y su directorio, y la página del proyecto.
+- Los README de los paquetes usan enlaces absolutos al repositorio para funcionar en el registro.
+  Los tarballs reales se comprueban antes de publicar: incluyen README y LICENSE; la plantilla
+  conserva `.gitignore`, AGENTS.md, CLAUDE.md, fuentes y slides, pero nunca `node_modules/`,
+  `.slidebreeze/` ni `output/`. La selección de la dependencia del framework sigue usando la misma
+  versión que el creador.
 
 ### Herramientas
 

@@ -4,9 +4,9 @@
 
 [Read in English](README.md)
 
-> **Estado: versión de desarrollo.** El framework y los ejemplos se ejecutan desde este
-> repositorio; los paquetes todavía no están publicados. Empieza por la [instalación local](docs/es/getting-started.md).
-> Las pruebas entre sistemas y la publicación siguen en la [hoja de ruta](docs/spec/SlideBreeze.md#23-hoja-de-ruta).
+> **Estado: versión inicial.** `slidebreeze` y `create-slidebreeze` están publicados en el registro
+> público (0.4.0). Necesitás Node.js 22.18+ y pnpm; empezá por la [guía de inicio](docs/es/getting-started.md).
+> Las pruebas pendientes entre sistemas siguen en la [hoja de ruta](docs/spec/SlideBreeze.md#23-hoja-de-ruta).
 
 SlideBreeze es un framework open source que permite a agentes de programación como Claude Code y
 Codex crear presentaciones expresivas y animadas. El agente diseña cada diapositiva; SlideBreeze
@@ -52,7 +52,13 @@ export default defineSlide(({ text }) => (
 ```
 
 ```bash
-# Desde un clon del repositorio (antes de la primera publicación):
+# Creá una presentación con los paquetes publicados:
+pnpm create slidebreeze mi-charla
+cd mi-charla
+pnpm install
+pnpm dev
+
+# Explorá los ejemplos desde un clon del repositorio:
 pnpm install
 pnpm --filter feature-tour dev   # 36 slides sobre el framework, basadas en fuentes
 pnpm --filter radar dev          # workflow editorial, resaltados y zoom
