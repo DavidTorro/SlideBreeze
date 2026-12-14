@@ -1,5 +1,11 @@
 # slidebreeze
 
+## 0.6.0
+
+### Minor Changes
+
+- 1b693f7: Make PDF export raster by default so text is not selectable in the output file. Add --vector to opt into the previous vector/selectable-text behaviour. Keep --raster working as a no-op alias.
+
 ## 0.5.0
 
 ### Minor Changes
