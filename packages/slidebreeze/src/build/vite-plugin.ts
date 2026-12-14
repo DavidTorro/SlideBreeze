@@ -256,6 +256,9 @@ function core(): Plugin {
       return {
         oxc: { jsx: { runtime: "automatic", importSource: "slidebreeze" } },
         resolve: { alias: FRAMEWORK_ALIASES },
+        // The SDK already ships ESM. Rebundling its virtual-entry imports can trigger late reloads.
+        // Exclude only our package; consumer CommonJS dependencies still need Vite's optimizer.
+        optimizeDeps: { exclude: ["slidebreeze"] },
         appType: "custom",
         // Errors show on the slide they belong to, never in an overlay over the presentation.
         server: { hmr: { overlay: false } },

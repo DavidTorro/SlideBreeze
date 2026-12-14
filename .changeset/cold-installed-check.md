@@ -2,4 +2,4 @@
 "slidebreeze": patch
 ---
 
-Wait across Vite startup reloads when checking a cold installed presentation, instead of failing with a destroyed execution context while fonts load. Preserve normal error reporting and PDF readiness behavior.
+Keep the already-bundled SDK out of Vite dependency prebundling and wait across startup reloads when checking a cold installed presentation. Avoid destroyed execution contexts while retaining consumer dependency optimization, structured error reporting and existing PDF readiness behavior.
