@@ -17,20 +17,23 @@ with `pnpm slidebreeze <command>` or from the scripts of the project's `package.
 A project needs only `presentation.json` and its slides: no `vite.config.ts`, no Vite or Tailwind
 to install.
 
-| Command                         | What it does                                                   |
-| ------------------------------- | -------------------------------------------------------------- |
-| `slidebreeze dev [folder]`      | Live preview that updates on save; errors show on their slide  |
-| `slidebreeze build [folder]`    | Builds `output/<id>.html`, one self-contained file             |
-| `slidebreeze add slide <name>`  | Creates a slide folder with base files and adds it to the deck |
-| `slidebreeze validate [folder]` | Reviews the presentation without a browser, in under a second  |
-| `slidebreeze check [folder]`    | Renders every slide in every step, screenshots and measures it |
-| `slidebreeze pdf [folder]`      | Builds the HTML and prints it to a PDF in `output/pdf/`        |
-| `slidebreeze outline [folder]`  | Reviews the optional editorial plan in `outline.yaml`          |
+| Command                                | What it does                                                   |
+| -------------------------------------- | -------------------------------------------------------------- |
+| `slidebreeze dev [folder]`             | Live preview that updates on save; errors show on their slide  |
+| `slidebreeze build [folder]`           | Builds `output/<id>.html`, one self-contained file             |
+| `slidebreeze add slide <name>`         | Creates a slide folder with base files and adds it to the deck |
+| `slidebreeze validate [folder]`        | Reviews the presentation without a browser, in under a second  |
+| `slidebreeze check [folder]`           | Renders every slide in every step, screenshots and measures it |
+| `slidebreeze pdf [folder]`             | Builds the HTML and prints it to a PDF in `output/pdf/`        |
+| `slidebreeze outline [folder]`         | Reviews the optional editorial plan in `outline.yaml`          |
+| `slidebreeze add image <slide> <path>` | Copies an image and registers its YAML object                  |
+| `slidebreeze inspect <slide-or-image>` | Opens the local image coordinate inspector                     |
+| `slidebreeze thumbnail [folder]`       | Exports PNG previews after validate and check pass             |
 
 ## Common behavior
 
-- **Which project.** `dev`, `build`, `validate`, `check`, `pdf` and `outline` work on the current folder or on the
-  folder you pass: `slidebreeze build talks/q3`. `add slide` works on the current folder. Without a
+- **Which project.** `dev`, `build`, `validate`, `check`, `pdf`, `outline` and `thumbnail` work on the current folder or on the
+  folder you pass: `slidebreeze build talks/q3`. `add slide`, `add image` and slide-mode `inspect` work on the current folder. Without a
   `presentation.json` there, the command says so and suggests `pnpm create slidebreeze`.
 - **Help and version.** `slidebreeze --help` lists the commands, `slidebreeze <command> --help`
   shows the options of one, and `slidebreeze --version` prints the version.
@@ -115,6 +118,12 @@ opens offline: it makes no network requests. On the way, `build`:
 
 Links (`<a href="https://…">`) are allowed: they load nothing until someone clicks, and clicking a
 link opens it without changing the slide.
+
+Options:
+
+- `--no-index` removes the overview (key H).
+- `--no-toggle` removes the dark/light button and the T key of decks with `theme.dark`
+  ([themes](themes.md)); the deck stays in its base theme.
 
 ### Warnings
 
@@ -464,3 +473,51 @@ Any error exits with code 1 and leaves no PDF behind (a previous PDF is not touc
   `slidebreeze check` to see the problem on its slide;
 - the page asks for anything but its own file: the request is blocked and reported, because the
   final HTML must make no requests. Nothing leaves your computer.
+
+## `slidebreeze add image <slide-id> <path> [--key <key>]`
+
+Copies the image into an existing slide folder and registers `<key>: { file: <filename> }` in
+its `text.yaml`. The default key is `image`. A missing slide, occupied key or destination filename
+fails without overwriting existing content. YAML comments and other keys are preserved.
+
+## `slidebreeze inspect <slide-id-or-image-path> [--key <key>]`
+
+Starts a loopback server and opens the image at original size on a neutral background with an
+interactive SVG layer. Draw a crop, a smaller zoom target inside it, labelled hotspots and up to
+eight labelled group rectangles. **C** prints YAML to the terminal; **S** saves `crop`,
+`zoom_target`, `hotspots` and `groups` into the same image object in `text.yaml` (default key:
+`image`), preserving other content and comments. Standalone image paths support copy only, as
+there is no associated YAML target. Ctrl+C stops the server. This tool is never bundled into the
+presentation runtime. See the [complete image workflow](images.md).
+
+```bash
+pnpm slidebreeze add image intro ./workflow.png --key workflow_screenshot
+pnpm slidebreeze inspect intro --key workflow_screenshot
+pnpm slidebreeze inspect ./screenshot.png
+```
+
+## `slidebreeze thumbnail [folder]`
+
+Requires **validate and check to pass with zero errors for the entire deck**, even with
+`--slide`. Warnings do not block export. Reuses Chromium's first-step (step 0) screenshots with
+fonts loaded and animations finished. Writes `output/thumbnails/<slide-id>.png`, by default at
+1280×720. It does not build the final HTML. Failed preflight leaves existing thumbnails untouched;
+check still writes its usual screenshots in `.slidebreeze/check/`.
+
+| Option         | Meaning                                                                               |
+| -------------- | ------------------------------------------------------------------------------------- |
+| `--width <px>` | Positive whole-number width; height rounds to the nearest pixel, keeping 16:9.        |
+| `--slide <id>` | Export just this slide; the whole deck still passes preflight.                        |
+| `--og`         | Also write `output/og.png` at 1200×630 from the first slide, regardless of `--slide`. |
+
+OG preserves the slide's proportions with neutral letterboxing rather than stretching or cropping.
+Thumbnail needs the same Chromium installation as check. Use previews in a README or blog:
+
+```bash
+pnpm slidebreeze thumbnail
+pnpm slidebreeze thumbnail talks/q3 --width 640 --slide intro --og
+```
+
+```markdown
+![Presentation preview](output/thumbnails/intro.png)
+```
