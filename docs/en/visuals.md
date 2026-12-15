@@ -82,6 +82,70 @@ or more.
 - `Matrix` shows numbers; use `format(value, row, column)` for how they are written.
 - Bars use `transform-box: fill-box`, so `grow` pivots on each bar's own base.
 
+## Progress, timelines and annotated images
+
+```tsx
+import { ProgressBar, Timeline, Hotspot, Compare, ZoomPan } from "slidebreeze/visuals";
+
+// Project progress or a comparison of several metrics:
+<div stagger={100}>
+  {text.metrics.map(metric => <ProgressBar {...metric} showValue />)}
+</div>
+
+// Product roadmap, company history or project milestones:
+<Timeline events={text.events} revealSteps direction="horizontal" />
+
+// Annotations from inspect (put these directly in a canvas-sized positioned section):
+{ text.workflow_screenshot.hotspots.map((point, i) =>
+  <Hotspot {...point} step={i + 1} />
+) }
+
+// Design or data before/after:
+<Compare before={text.before} after={text.after}
+  beforeLabel={text.beforeLabel} afterLabel={text.afterLabel} />
+
+<ZoomPan file={text.workflow_screenshot.file}
+  crop={text.workflow_screenshot.crop}
+  zoom_target={text.workflow_screenshot.zoom_target}
+  label={text.workflowAlt} width={1200} height={680} />
+```
+
+All five accept root `class`, `step` and `animate`. There is no current-step argument to
+`defineSlide`: steps come from JSX elements in the DOM.
+
+- **ProgressBar:** `value` is 0–100; `label` is required; `sublabel` and `showValue` are optional.
+  `color` defaults to `var(--color-brand)`, `duration` to 1200 ms. The fill has a fixed final
+  width and animates only `scaleX` from its left edge. `showValue` uses the existing
+  `animate="count"` percentage. Put multiple bars inside `stagger={ms}`.
+- **Timeline:** `events` contain `date`, `title`, optional `description`, `icon`, `color`,
+  `class`, `step` and `animate`. `direction` defaults to `horizontal` (`vertical` also works).
+  `revealSteps` shows the first event at entrance and assigns steps 1, 2… to later events;
+  explicit event steps override these. Without it, all events enter with `stagger` (100 ms).
+  Connectors enter with their event; previous visible events use the muted token and the latest
+  uses `activeColor` (brand by default).
+- **Hotspot:** `x` and `y` are canvas pixels, inclusively 0–1920 and 0–1080.
+  `label` is required; `body`, `image` and a custom JSX `icon` are optional.
+  Hover, focus or tap reveals a canvas-clamped tooltip; Escape dismisses it.
+  The default dot has one managed entrance pulse, not an infinite background animation.
+- **Compare:** `before` and `after` are required image sources; `initial` is 0–1 (default 0.5).
+  `direction` is `horizontal` (default) or `vertical`. Optional `beforeLabel` and `afterLabel`
+  label both images and the native range control. Drag with mouse/touch or focus it and use
+  arrow keys. The divider has no animated transitions, including under reduced motion.
+- **ZoomPan:** use inspect's `file`, `crop: [x,y,w,h]` and `zoom_target: [x,y,w,h]`, plus an
+  accessible `label`. The target must be inside the crop; sizes must be positive. `width` and
+  `height` default to the crop size, `duration` to 1200 ms. It fits the crop, then uniformly
+  zooms/pans to fit the target, without stretching the image.
+
+Image paths belong in `text.yaml`, relative to the slide folder. The existing build embeds
+PNG/JPG/WebP/SVG as data URIs; these components never fetch or convert images themselves.
+`slidebreeze validate` checks supported visual image paths and hotspot bounds for statically
+readable JSX/YAML props (including mapped YAML spreads). Computed expressions remain the caller's
+responsibility. Unrelated image usage keeps its existing supported formats.
+
+Animations use the runtime's managed effects: navigation, backwards steps, overview and PDF retain
+their ordinary behavior. Reduced motion uses 200 ms fades, preserving stagger, with the final fill,
+number and zoom already laid out. Interactive clones are static snapshots.
+
 ## Narrative helpers
 
 They return ordinary custom animations (§11.1). The runtime's navigator plays them; final state,

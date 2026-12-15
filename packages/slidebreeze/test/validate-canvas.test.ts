@@ -103,6 +103,28 @@ describe("validate: variants that depend on the device (validate.md S6)", () => 
     ]);
   });
 
+  it("accepts dark: when theme.dark exists, and still warns about screen variants", () => {
+    const tsx = slide('class="md:p-4 dark:bg-black"');
+    const presentation = JSON.stringify({
+      id: "talk",
+      title: "Talk",
+      lang: "es",
+      theme: { colors: { bg: "#14141F" }, dark: { colors: { bg: "#000000" } } },
+      slides: [
+        { id: "intro", dir: "slides/01-intro" },
+        { id: "data", dir: "slides/02-data" },
+      ],
+    });
+    expect(
+      only("device-variant", {
+        "presentation.json": presentation,
+        "slides/02-data/slide.tsx": tsx,
+      }).map((issue) => issue.message),
+    ).toEqual([
+      "`md:p-4`: the `md:` variant depends on the device and generates no CSS, so it does nothing.",
+    ]);
+  });
+
   it("does not read URLs or colons inside brackets as variants", () => {
     const tsx = slide('class="bg-[url(https://example.com/a.png)] [mask-type:luminance]"');
     expect(only("device-variant", { "slides/02-data/slide.tsx": tsx })).toEqual([]);
