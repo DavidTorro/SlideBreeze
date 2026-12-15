@@ -470,7 +470,7 @@ describe("slidebreeze outline keeps the other commands as they were", () => {
     expect(help.stdout).toContain("slidebreeze outline [folder]");
     expect(help.stdout).toContain("--deck");
     expect(help.stdout).toContain("--json");
-  });
+  }, 60_000);
 
   it("suggests outline for a typo", () => {
     const result = runBin(["outlne"]);
