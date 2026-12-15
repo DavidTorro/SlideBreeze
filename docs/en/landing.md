@@ -117,7 +117,7 @@ Quick scannable list (two columns on desktop):
 - Steps, presets, staggering, animated numbers
 - Transitions between slides
 - Visual checks with Breeze — overflow, contrast, broken images
-- PDF export (raster default; `--vector` for selectable text)
+- PDF export (vector with selectable text by default; `--raster` for effects that do not print well)
 - Optional 3D and interactive scenes (`slidebreeze/visuals`)
 - MIT license, open source
 

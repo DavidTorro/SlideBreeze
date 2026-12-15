@@ -192,9 +192,9 @@ title: Slower, softer entrance
 
 `validate`, `check` and `outline` take `--json` (`{ ok, errors, warnings, issues }`, plus `screenshots` or `plan`); `validate` and `check` take `--slide <id>`. An issue has `severity`, `rule`, `file`, `line`, `key`, `slide`, `step`, `message` and `hint` (the usual fix). Errors exit with 1, warnings alone with 0. The first `check` downloads Chromium (about 150 MB).
 
-`pdf` (same Chromium) produces a **raster PDF by default** (3840×2160 screenshots; text is not selectable). Add `--vector` for a vector PDF with selectable, searchable text and clickable links. `build` takes `--no-index` (no H overview) and `--no-toggle` (no dark/light button). `thumbnail` runs `validate` and `check` first and takes `--width <px>` (default 1280) and `--slide <id>`. `inspect` is for the person: ask them to mark the image and press S; then read the coordinates (`crop`, `zoom_target`, `hotspots`, `groups`) from `text.yaml` instead of guessing them.
+`pdf` (same Chromium) produces a **vector PDF by default** (selectable, searchable text and clickable links). Add `--raster` (3840×2160 screenshots; text not selectable) when an effect does not print well. `build` takes `--no-index` (no H overview) and `--no-toggle` (no dark/light button). `thumbnail` runs `validate` and `check` first and takes `--width <px>` (default 1280) and `--slide <id>`. `inspect` is for the person: ask them to mark the image and press S; then read the coordinates (`crop`, `zoom_target`, `hotspots`, `groups`) from `text.yaml` instead of guessing them.
 
-`--raster` is a no-op alias kept for backward compatibility. Other options: `--steps` (one page per
+`--vector` is a no-op alias kept for backward compatibility. Other options: `--steps` (one page per
 step, `<id>-steps.pdf`), `--notes` (A4 slide and speaker notes, `<id>-notes.pdf`; never with
 `--steps`), `--slides 1,3,5-7` (from 1). Ctrl+P / Cmd+P prints every slide in its final state from
 the offline HTML; closing print keeps the current slide.

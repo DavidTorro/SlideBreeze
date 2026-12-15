@@ -9,4 +9,5 @@ a springier `pop`) with `animate-delay`/`animate-duration` attributes; optional 
 `build --no-index`; an optional `theme.dark` with an audience dark/light toggle (button and key T,
 `build --no-toggle`); optional top-level `sections` with generated chapter covers,
 `showSectionProgress` and `sectionBreak`; and the commands `add image`, `inspect` and `thumbnail`.
-Existing decks keep working unchanged.
+`slidebreeze pdf` is vector by default again, as spec §15 says (selectable text); `--raster` gives
+screenshots and `--vector` stays as an alias. Existing decks keep working unchanged.

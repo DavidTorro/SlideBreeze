@@ -987,6 +987,7 @@ Formato y ejemplos: `docs/en/outline.md` y `docs/es/outline.md`.
   - `--raster`: capturas de las slides a 3840 × 2160, impresas por el mismo Chromium, como plan B
     para efectos que no se imprimen bien. Mantiene el nombre y tamaño del PDF; el texto de la slide
     deja de ser seleccionable.
+  - `--vector`: el modo por defecto; se acepta por compatibilidad. Con `--raster`, gana `--vector`.
 - Una ejecución escribe un PDF. `--steps` y `--notes` juntos son un error que pide elegir uno.
 - Vídeo → imagen de portada o primer fotograma. `draw`, `count` y `grow` → estado final.
 - El HTML final incluye estilos de impresión: **Ctrl+P / Cmd+P** produce un PDF razonable sin herramientas (óptimo en Chrome y Edge).

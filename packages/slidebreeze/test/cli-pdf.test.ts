@@ -165,18 +165,26 @@ describe("slidebreeze pdf on the showcase", () => {
     expect(read(root, "showcase-notes.pdf").pages).toHaveLength(1);
   }, 120_000);
 
-  it("defaults to raster when no --vector flag: no selectable text, same pages (S6)", () => {
+  it("defaults to vector: selectable text on every page, no screenshots (S6)", () => {
     const result = pdf(root);
     expect(result.status, result.stderr).toBe(0);
     const pages = read(root, "showcase.pdf").pages;
     expect(pages.map(({ width, height }) => ({ width, height }))).toEqual(TITLES.map(() => WIDE));
-    for (const page of pages) {
-      expect(page.text).toBe("");
-      expect(page.images).toEqual([{ width: 3840, height: 2160 }]);
-    }
+    pages.forEach((page, index) => {
+      expect(squash(page.text)).toContain(squash(TITLES[index]?.[1] ?? ""));
+      expect(page.images).not.toContainEqual({ width: 3840, height: 2160 });
+    });
   }, 120_000);
 
-  it("prints screenshots at twice the size with --raster (backward compat alias): no text, same pages (S6)", () => {
+  it("keeps --vector as an alias of the default (S6)", () => {
+    const result = pdf(root, ["--vector", "--slides", "1"]);
+    expect(result.status, result.stderr).toBe(0);
+    const [page] = read(root, "showcase.pdf").pages;
+    expect(squash(page?.text ?? "")).toContain(squash(TITLES[0][1]));
+    expect(page?.images).not.toContainEqual({ width: 3840, height: 2160 });
+  }, 120_000);
+
+  it("prints screenshots at twice the size with --raster: no text, same pages (S6)", () => {
     const result = pdf(root, ["--raster"]);
     expect(result.status, result.stderr).toBe(0);
     const pages = read(root, "showcase.pdf").pages;

@@ -120,7 +120,7 @@ Lista escaneable rápidamente (dos columnas en escritorio):
 - Pasos, animaciones de catálogo, escalonado, números animados
 - Transiciones entre slides
 - Comprobaciones visuales con Breeze — overflow, contraste, imágenes rotas
-- Exportación a PDF (raster por defecto; `--vector` para texto seleccionable)
+- Exportación a PDF (vectorial con texto seleccionable por defecto; `--raster` para efectos que no se imprimen bien)
 - Escenas 3D e interactivas opcionales (`slidebreeze/visuals`)
 - Licencia MIT, código abierto
 

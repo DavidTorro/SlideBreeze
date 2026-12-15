@@ -397,11 +397,10 @@ slidebreeze: wrote output/mi-charla.html (151.1 KB)
 slidebreeze: wrote output/pdf/mi-charla.pdf (5 pages, 395.2 KB, 0.5 s)
 ```
 
-Por defecto el PDF es ráster: cada slide se captura a 3840×2160 y se imprime como captura de
-pantalla, por lo que el texto no se puede seleccionar ni buscar. Añade `--vector` para el modo
-vectorial: el texto se puede seleccionar y buscar, los enlaces se pueden pulsar y las fuentes del
-tema van incrustadas, aunque los efectos que no se imprimen bien (filtros, mezclas) pueden verse
-distintos. Un vídeo se imprime como su portada o, si no tiene, como su primer fotograma.
+Por defecto el PDF es vectorial: el texto se puede seleccionar y buscar, los enlaces se pueden
+pulsar y las fuentes del tema van incrustadas. Los efectos que no se imprimen bien (filtros,
+mezclas) pueden verse distintos; para ellos, añade `--raster`, que captura cada slide a 3840×2160 y
+la imprime como captura de pantalla, así que su texto deja de poder seleccionarse. Un vídeo se imprime como su portada o, si no tiene, como su primer fotograma.
 
 También puedes imprimir el HTML con **Ctrl+P / Cmd+P**. Si el sistema de impresión sustituye
 el papel por uno más estrecho (por ejemplo A4 horizontal), la slide fija se reduce al ancho
@@ -424,13 +423,13 @@ pnpm slidebreeze pdf --steps --slides 2-4
 pnpm slidebreeze pdf --notes
 ```
 
-| Opción             | Significado                                                                                                                       |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `--steps`          | Una página por paso: cada slide desde el paso 0 (nada revelado) hasta el último.                                                  |
-| `--notes`          | Páginas A4 verticales: la slide arriba y debajo sus `notes` del `text.yaml`.                                                      |
-| `--slides <lista>` | Solo esas slides, contadas desde 1 como en la dirección: `3`, `2-4` o `1,3,5-7`.                                                  |
-| `--vector`         | PDF vectorial con texto seleccionable y buscable; enlaces y fuentes incrustadas. Úsalo cuando necesites copiar texto de la slide. |
-| `--raster`         | Capturas ráster a 3840×2160 (valor por defecto; se conserva por compatibilidad hacia atrás).                                      |
+| Opción             | Significado                                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `--steps`          | Una página por paso: cada slide desde el paso 0 (nada revelado) hasta el último.                                  |
+| `--notes`          | Páginas A4 verticales: la slide arriba y debajo sus `notes` del `text.yaml`.                                      |
+| `--slides <lista>` | Solo esas slides, contadas desde 1 como en la dirección: `3`, `2-4` o `1,3,5-7`.                                  |
+| `--vector`         | PDF vectorial con texto seleccionable y buscable (valor por defecto; se conserva por compatibilidad hacia atrás). |
+| `--raster`         | Capturas ráster a 3840×2160, para efectos que no se imprimen bien.                                                |
 
 ### Archivos
 
@@ -456,13 +455,13 @@ siguiente, sin repetir la slide.
 
 ### `--vector`
 
-Activa el modo vectorial: una página de 1920×1080 px por slide, con texto seleccionable y buscable,
-enlaces pulsables y fuentes del tema incrustadas. Úsalo cuando necesites copiar texto del PDF.
-Ten en cuenta que los efectos (filtros, mezclas) pueden verse distintos en modo vectorial.
+Confirma el modo vectorial por defecto (se conserva por compatibilidad hacia atrás): una página de
+1920×1080 px por slide, con texto seleccionable y buscable, enlaces pulsables y fuentes del tema
+incrustadas. Los efectos (filtros, mezclas) pueden verse distintos en modo vectorial.
 
 ### `--raster`
 
-Confirma el modo ráster por defecto (se conserva por compatibilidad hacia atrás). Cada slide se
+Plan B para efectos que no se imprimen bien. Cada slide se
 captura a 3840×2160 y las capturas se imprimen con el mismo Chromium en páginas del mismo tamaño
 (las páginas A4 de `--notes` mantienen sus notas como texto). El texto de la slide no se puede
 seleccionar y el archivo pesa más. Vale con `--steps`, `--notes` y `--slides`.

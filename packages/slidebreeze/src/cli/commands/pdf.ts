@@ -34,11 +34,11 @@ export const pdfCommand: CommandDefinition = {
       .option("--slides <list>", "Only these slides, counted from 1: 3, 2-4 or 1,3,5-7")
       .option(
         "--raster",
-        "Each page as a screenshot at twice the size (default; kept for backward compatibility)",
+        "Each page as a screenshot at twice the size, for effects that do not print well",
       )
       .option(
         "--vector",
-        "Keep text selectable: vector PDF without raster images (default is raster)",
+        "Vector PDF with selectable text (the default; kept for backward compatibility)",
       )
       .example("slidebreeze pdf --slides 2-4")
       .example("slidebreeze pdf --notes")
@@ -62,7 +62,7 @@ export const pdfCommand: CommandDefinition = {
         const result = await runPdf(root, {
           kind,
           ...(slides === undefined ? {} : { slides }),
-          raster: flags.vector !== true,
+          raster: flags.raster === true && flags.vector !== true,
           onBuilt: (html) =>
             console.log(`slidebreeze: wrote ${shown(html.file)} (${kilobytes(html.bytes)})`),
           log: {
