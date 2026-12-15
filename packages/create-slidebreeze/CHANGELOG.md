@@ -1,5 +1,11 @@
 # create-slidebreeze
 
+## 0.7.0
+
+### Minor Changes
+
+- 66076f0: Synchronize with slidebreeze 0.6.0 so new projects depend on the version that defaults to raster PDF output.
+
 ## 0.6.0
 
 No changes in this release.
