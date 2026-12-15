@@ -1,7 +1,8 @@
 import { makeAccessible } from "./accessibility.ts";
 import { AnimateError } from "./presets.ts";
 import { mount, StepError } from "./render.ts";
-import { groupSections, type Section } from "./sections.ts";
+import { sectionCover } from "./section-cover.ts";
+import { expandSections, groupSections, type Section, type SectionEntry } from "./sections.ts";
 import { createText, isSlideDefinition } from "./slide.ts";
 
 /** What the Vite plugin turns a `text.yaml` file into. */
@@ -26,11 +27,13 @@ export interface SlideSource {
 
 /** A slide of the presentation, as listed in `presentation.json`. */
 export interface DeckSlide extends SlideSource {
+  readonly cover?: boolean;
   readonly id: string;
   readonly section?: string | undefined;
 }
 
 export interface DeckOptions {
+  readonly sections?: readonly SectionEntry[];
   /** Language of the presentation (`lang` in presentation.json), for number formats. */
   readonly lang: string;
   /**
@@ -118,10 +121,11 @@ export function createDeck(
   options: DeckOptions,
 ): Deck {
   const doc = canvas.ownerDocument;
-  const sources = [...slides];
+  const sources = expandSections(slides, options.sections, sectionCover);
   const containers = sources.map((slide, index) => {
     const container = doc.createElement("div");
     container.setAttribute("data-slide", slide.id);
+    if (slide.cover) container.setAttribute("data-slidebreeze-section-cover", "");
     container.setAttribute("data-slide-index", String(index));
     container.style.setProperty("position", "absolute");
     container.style.setProperty("inset", "0");

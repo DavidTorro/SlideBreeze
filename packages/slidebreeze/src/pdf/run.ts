@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import { type BuildLog, buildHtml } from "../build/build-html.ts";
 import { formatBuildError } from "../build/errors.ts";
-import { loadPresentation, slideDir } from "../build/project.ts";
+import { loadPresentation, playbackSlides, slideDir } from "../build/project.ts";
 import { parseTextYaml } from "../build/yaml-module.ts";
 import { readDeck } from "../check/page.ts";
 import { CANVAS } from "../check/run.ts";
@@ -52,7 +52,7 @@ export interface PdfResult {
  */
 export async function runPdf(root: string, options: PdfOptions): Promise<PdfResult> {
   const presentation = loadPresentation(root);
-  const slides = options.slides ?? presentation.slides.map((_, index) => index + 1);
+  const slides = options.slides ?? playbackSlides(presentation).map((_, index) => index + 1);
   const built = await buildHtml(root, options.log ? { log: options.log } : {}).catch(
     (error: unknown) => {
       throw new CliError(formatBuildError(error, root));
@@ -114,8 +114,8 @@ export async function runPdf(root: string, options: PdfOptions): Promise<PdfResu
 
 /** The notes of a slide (counted from 1), from its `text.yaml`, which the build has already read. */
 function readNotes(root: string, presentation: Presentation, slide: number) {
-  const entry = presentation.slides[slide - 1];
-  if (!entry) return [];
+  const entry = playbackSlides(presentation)[slide - 1];
+  if (!entry || entry.cover !== undefined) return [];
   const file = `${slideDir(entry.dir)}/text.yaml`;
   return notesOf(parseTextYaml(readFileSync(resolve(root, file), "utf8"), file));
 }

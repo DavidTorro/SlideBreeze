@@ -83,6 +83,14 @@ const fontsSchema = z
 export const themeSchema = z
   .strictObject(
     {
+      dark: z
+        .strictObject({
+          colors: colorsSchema.optional(),
+          fonts: fontsSchema.optional(),
+          letterbox: text('a CSS color like "#0B0B12"').optional(),
+        })
+        .optional()
+        .meta({ description: "Optional dark token overrides; enables the player theme toggle." }),
       colors: colorsSchema.optional(),
       fonts: fontsSchema.optional(),
       letterbox: text('a CSS color like "#0B0B12"').optional().meta({
@@ -93,6 +101,20 @@ export const themeSchema = z
     { error: expected("an object with colors, fonts or letterbox") },
   )
   .superRefine((theme, ctx) => {
+    const darkBg = theme.dark?.colors?.bg;
+    if (
+      theme.dark?.letterbox === undefined &&
+      theme.letterbox === undefined &&
+      darkBg !== undefined &&
+      !HEX_COLOR.test(darkBg.trim())
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["dark", "colors", "bg"],
+        message:
+          'must be a hex color like "#14141F" to derive the band color from it, or set theme.dark.letterbox',
+      });
+    }
     const bg = theme.colors?.bg;
     // The band color is derived from `bg` at build time, which needs a hex color (spec §9).
     if (theme.letterbox === undefined && bg !== undefined && !HEX_COLOR.test(bg.trim())) {
@@ -143,6 +165,17 @@ export const presentationSchema = z
         .default("en")
         .meta({ description: "Language of the document and of number formats." }),
       theme: themeSchema.optional(),
+      sections: z
+        .array(
+          z.strictObject({
+            title: text('a section title like "Opening"'),
+            slides: z.array(text('a slide id like "intro"', ID)).min(1),
+          }),
+        )
+        .min(1)
+        .optional(),
+      showSectionProgress: z.boolean().optional(),
+      sectionBreak: z.literal("pause").optional(),
       transition: transition.default("fade").meta({ description: "Default transition." }),
       progress: z
         .boolean({ error: expected("true or false") })
@@ -192,6 +225,43 @@ export const presentationSchema = z
         });
       }
     });
+    if (presentation.sections) {
+      const ids = new Set(presentation.slides.map((slide) => slide.id));
+      const assigned = new Set<string>();
+      presentation.slides.forEach((slide, index) => {
+        if (slide.section !== undefined)
+          ctx.addIssue({
+            code: "custom",
+            path: ["slides", index, "section"],
+            message: "cannot be used together with top-level sections",
+          });
+      });
+      presentation.sections.forEach((section, index) => {
+        section.slides.forEach((id, member) => {
+          if (!ids.has(id))
+            ctx.addIssue({
+              code: "custom",
+              path: ["sections", index, "slides", member],
+              message: `references unknown slide "${id}": use an id from slides`,
+            });
+          if (assigned.has(id))
+            ctx.addIssue({
+              code: "custom",
+              path: ["sections", index, "slides", member],
+              message: `repeats slide "${id}": every slide must belong to exactly one section`,
+            });
+          assigned.add(id);
+        });
+      });
+      presentation.slides.forEach((slide, index) => {
+        if (!assigned.has(slide.id))
+          ctx.addIssue({
+            code: "custom",
+            path: ["slides", index, "id"],
+            message: `is not in any section: add "${slide.id}" to exactly one section`,
+          });
+      });
+    }
     const seenSections = new Map<string, number>();
     for (const section of groupSections(presentation.slides)) {
       const start = section.slides[0] ?? 0;

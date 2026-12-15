@@ -24,6 +24,41 @@
     "theme": {
       "type": "object",
       "properties": {
+        "dark": {
+          "description": "Optional dark token overrides; enables the player theme toggle.",
+          "type": "object",
+          "properties": {
+            "colors": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z][\\w-]*$"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "description": "Theme colors by name. Each one becomes a `--color-<name>` CSS variable. `bg` is the canvas background."
+            },
+            "fonts": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z][\\w-]*$"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9 -]*$"
+              },
+              "description": "Font family by role (heading, body…). Files go in assets/fonts (spec §12.1)."
+            },
+            "letterbox": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "additionalProperties": false
+        },
         "colors": {
           "type": "object",
           "propertyNames": {
@@ -55,6 +90,39 @@
         }
       },
       "additionalProperties": false
+    },
+    "sections": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "slides": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][\\w-]*$"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "slides"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "showSectionProgress": {
+      "type": "boolean"
+    },
+    "sectionBreak": {
+      "type": "string",
+      "const": "pause"
     },
     "transition": {
       "default": "fade",

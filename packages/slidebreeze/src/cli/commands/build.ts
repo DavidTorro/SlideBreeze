@@ -11,14 +11,16 @@ export const buildCommand: CommandDefinition = {
   register(cli, { cwd }) {
     cli
       .command("build [folder]", "Build the presentation into one self-contained HTML file")
+      .option("--no-index", "Disable the H slide overview")
+      .option("--no-toggle", "Disable the dark/light theme button and T shortcut")
       .example("slidebreeze build")
-      .action(async (folder: string | undefined) => {
+      .action(async (folder: string | undefined, flags: { index?: boolean; toggle?: boolean }) => {
         const root = resolveProject(cwd, folder);
         const log = {
           info: (message: string) => console.log(`slidebreeze: ${message}`),
           warn: (message: string) => console.warn(`slidebreeze: warning: ${message}`),
         };
-        const { file, html } = await buildHtml(root, { log }).catch((error: unknown) => {
+        const { file, html } = await buildHtml(root, { log, ...flags }).catch((error: unknown) => {
           throw new CliError(formatBuildError(error, root));
         });
         const size = (Buffer.byteLength(html) / 1024).toFixed(1);

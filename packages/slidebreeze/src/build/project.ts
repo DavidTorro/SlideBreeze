@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
+import { expandSections } from "../runtime/sections.ts";
 import { type Issue, ProjectFileError } from "../schema/errors.ts";
 import {
   normalizeDir,
@@ -8,6 +9,15 @@ import {
   parsePresentation,
 } from "../schema/presentation.ts";
 import { deriveLetterbox } from "./letterbox.ts";
+
+/** Playback entries include generated covers (empty dir, cover title), unlike authored slide folders. */
+export function playbackSlides(presentation: Pick<Presentation, "slides" | "sections">) {
+  return expandSections<Presentation["slides"][number] & { cover?: string }>(
+    presentation.slides,
+    presentation.sections,
+    (title, id) => ({ id, dir: "", cover: title }),
+  );
+}
 
 /** A slide folder as a clean POSIX path relative to the root, e.g. `slides/01-intro`. */
 export const slideDir = normalizeDir;

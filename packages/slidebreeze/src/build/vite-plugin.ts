@@ -27,7 +27,7 @@ import {
   themeFontFaces,
 } from "./fonts.ts";
 import { pageHtml } from "./html.ts";
-import { loadPresentation, SLIDE_FILES, slideDir, stageTheme } from "./project.ts";
+import { loadPresentation, playbackSlides, SLIDE_FILES, slideDir, stageTheme } from "./project.ts";
 import {
   isRemoteImageUrl,
   isRemoteVideoUrl,
@@ -88,6 +88,7 @@ export function entryCode(
   presentation: Presentation,
   hot: boolean,
   styled: readonly boolean[] = [],
+  options: { index?: boolean; toggle?: boolean } = {},
 ): string {
   const slides: EntrySlide[] = presentation.slides.map((slide, index) => {
     const dir = slideDir(slide.dir);
@@ -99,12 +100,29 @@ export function entryCode(
     const urls = slideUrls(dir, styled[index] ?? false).map((url) => JSON.stringify(url));
     return { dir, urls, fields };
   });
-  const stageOptions = JSON.stringify({ letterbox: stageTheme(presentation).letterbox });
+  const stageOptions = JSON.stringify({
+    letterbox: stageTheme(presentation).letterbox,
+    ...(presentation.theme?.dark ? { dark: true } : {}),
+  });
   // dev marks each element that shows a YAML value with its file and key, for check (spec §14.2).
-  const deckOptions = JSON.stringify({ lang: presentation.lang, ...(hot ? { marks: true } : {}) });
+  const playback = playbackSlides(presentation);
+  const playbackIndexes = presentation.slides.map((slide) =>
+    playback.findIndex((entry) => entry.id === slide.id),
+  );
+  const deckOptions = JSON.stringify({
+    lang: presentation.lang,
+    sections: presentation.sections,
+    ...(hot ? { marks: true } : {}),
+  });
   const playerOptions = JSON.stringify({
     progress: presentation.progress,
-    transitions: presentation.slides.map((slide) => slide.transition ?? presentation.transition),
+    transitions: playback.map((slide) => slide.transition ?? presentation.transition),
+    ...(options.index === false ? { index: false } : {}),
+    ...(presentation.theme?.dark && options.toggle !== false
+      ? { toggle: true, themeKey: `slidebreeze-theme:${presentation.id}` }
+      : {}),
+    showSectionProgress: presentation.showSectionProgress,
+    sectionBreak: presentation.sectionBreak,
     ...(hot ? { dev: true } : {}),
   });
   const start = (sources: string): string => `
@@ -115,7 +133,7 @@ const player = startPlayer(deck, ${playerOptions});`;
 import { createDeck, createStage, startPlayer } from "slidebreeze/internal";`;
   if (hot)
     return `${head}
-${devEntryBody(slides, start)}`;
+${devEntryBody(slides, start, presentation.sections ? playbackIndexes : undefined)}`;
 
   const imports = slides.flatMap((slide, index) => [
     `import * as slide${index} from ${slide.urls[0]};`,
@@ -136,8 +154,8 @@ ${start(`[\n${sources.join("\n")}\n]`)}
  * slide's `text.yaml`, keeps its types in `.slidebreeze/types` up to date, generates the Tailwind
  * stylesheet of the slides, and serves the presentation in `dev` without an `index.html` file.
  */
-export default function slidebreeze(): Plugin[] {
-  return [core(), slideStyles(), buildAssets(), ...tailwindcss()];
+export default function slidebreeze(options: { index?: boolean; toggle?: boolean } = {}): Plugin[] {
+  return [core(options), slideStyles(), buildAssets(), ...tailwindcss()];
 }
 
 /** The slide whose folder holds this `style.css`, if the file belongs to one. */
@@ -235,7 +253,7 @@ function watchPath(path: string): string {
   }
 }
 
-function core(): Plugin {
+function core(options: { index?: boolean; toggle?: boolean }): Plugin {
   let config: ResolvedConfig;
 
   /** Regenerates text types. A broken YAML keeps its old types; the transform reports the error. */
@@ -411,7 +429,7 @@ function core(): Plugin {
         const styled = presentation.slides.map((slide) =>
           existsSync(resolve(config.root, slideDir(slide.dir), SLIDE_STYLE_FILE)),
         );
-        return entryCode(presentation, config.command === "serve", styled);
+        return entryCode(presentation, config.command === "serve", styled, options);
       } catch (error) {
         // Only the message: the stack of the plugin is noise for someone fixing their JSON.
         this.error((error as Error).message);

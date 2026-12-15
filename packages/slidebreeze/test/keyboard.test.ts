@@ -38,6 +38,9 @@ describe("bindKeyboard", () => {
     ["ArrowUp", "up"],
     ["ArrowDown", "down"],
     ["Enter", "enter"],
+    [" ", "enter"],
+    ["t", "theme"],
+    ["T", "theme"],
   ] as const)("maps %s to %s", (key, action) => {
     press(key);
     expect(actions).toEqual([action]);
@@ -53,7 +56,7 @@ describe("bindKeyboard", () => {
     expect(press("Enter").defaultPrevented).toBe(false);
   });
 
-  it.each([" ", "Home", "End", "a", "Tab"])("ignores %j", (key) => {
+  it.each(["Home", "End", "a", "Tab"])("ignores %j", (key) => {
     expect(press(key).defaultPrevented).toBe(false);
     expect(actions).toEqual([]);
   });

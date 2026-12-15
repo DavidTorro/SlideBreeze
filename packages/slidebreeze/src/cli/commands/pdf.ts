@@ -1,6 +1,6 @@
 import { relative } from "node:path";
 import { formatBuildError } from "../../build/errors.ts";
-import { loadPresentation } from "../../build/project.ts";
+import { loadPresentation, playbackSlides } from "../../build/project.ts";
 import { checkPdfKind, describeSlides, parseSlides } from "../../pdf/options.ts";
 import { runPdf } from "../../pdf/run.ts";
 import type { CommandDefinition } from "../command.ts";
@@ -53,7 +53,8 @@ export const pdfCommand: CommandDefinition = {
         } catch (error) {
           throw new CliError(formatBuildError(error, root));
         }
-        const slides = parseSlides(flags.slides, presentation.slides.length);
+        const playback = playbackSlides(presentation);
+        const slides = parseSlides(flags.slides, playback.length);
         const shown = (file: string): string => {
           const path = relative(cwd, file).replaceAll("\\", "/");
           return path.startsWith("..") ? file.replaceAll("\\", "/") : path;
@@ -76,7 +77,7 @@ export const pdfCommand: CommandDefinition = {
             ? ""
             : ` with ${describeSlides(
                 result.slides,
-                presentation.slides.map((slide) => slide.id),
+                playback.map((slide) => slide.id),
               )}`;
         console.log(
           `slidebreeze: wrote ${shown(result.file)} (${pages}, ${kilobytes(result.bytes)}, ${seconds} s)${which}`,

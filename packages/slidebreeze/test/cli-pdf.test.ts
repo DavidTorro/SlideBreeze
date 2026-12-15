@@ -331,6 +331,36 @@ describe("slidebreeze pdf fails without a PDF", () => {
   }, 120_000);
 });
 
+describe("slidebreeze pdf with generated section covers", () => {
+  it("counts covers in selection bounds and maps notes to the reordered authored slides", () => {
+    const root = copy(FIXTURE);
+    const file = join(root, "presentation.json");
+    const data = JSON.parse(readFileSync(file, "utf8"));
+    data.sections = [
+      { title: "Quiet chapter", slides: ["quiet"] },
+      { title: "Other chapter", slides: ["long", "link"] },
+    ];
+    writeFileSync(file, JSON.stringify(data));
+    const linkText = join(root, "slides/01-link/text.yaml");
+    writeFileSync(
+      linkText,
+      readFileSync(linkText, "utf8").replace(/notes:[\s\S]*$/, "notes: Link note\n"),
+    );
+    const quietText = join(root, "slides/02-quiet/text.yaml");
+    writeFileSync(quietText, `${readFileSync(quietText, "utf8")}\nnotes: Quiet note\n`);
+    const result = pdf(root, ["--notes", "--vector", "--slides", "1,2,5"]);
+    expect(result.stderr).toBe("");
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain("with slides 1-2, 5: section-1, quiet, link");
+    const pages = read(root, "pdf-notes.pdf").pages;
+    expect(pages).toHaveLength(3);
+    expect(squash(pages[0]?.text ?? "")).toContain("Quietchapter");
+    expect(squash(pages[0]?.text ?? "")).not.toContain("Quietnote");
+    expect(squash(pages[1]?.text ?? "")).toContain("Quietnote");
+    expect(squash(pages[2]?.text ?? "")).toContain("Linknote");
+  }, 120_000);
+});
+
 describe("slidebreeze pdf --help", () => {
   it("explains the command and its options (S1)", () => {
     const result = runBin(["pdf", "--help"]);

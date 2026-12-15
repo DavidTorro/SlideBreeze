@@ -51,7 +51,7 @@ describe("presentation.json errors", () => {
 
   it("lists the valid keys when nothing is close", () => {
     expect(messageFor({ ...minimal, theme: { music: "on" } })).toBe(
-      "presentation.json: `theme.music` is not a known key: remove it or use one of `colors`, `fonts`, `letterbox`.",
+      "presentation.json: `theme.music` is not a known key: remove it or use one of `dark`, `colors`, `fonts`, `letterbox`.",
     );
   });
 
@@ -64,6 +64,12 @@ describe("presentation.json errors", () => {
   it("explains a background color the band color cannot be derived from", () => {
     expect(messageFor({ ...minimal, theme: { colors: { bg: "navy" } } })).toBe(
       'presentation.json: `theme.colors.bg` must be a hex color like "#14141F" to derive the band color from it, or set theme.letterbox',
+    );
+  });
+
+  it("explains a dark background that needs an explicit band color", () => {
+    expect(messageFor({ ...minimal, theme: { dark: { colors: { bg: "navy" } } } })).toBe(
+      'presentation.json: `theme.dark.colors.bg` must be a hex color like "#14141F" to derive the band color from it, or set theme.dark.letterbox',
     );
   });
 

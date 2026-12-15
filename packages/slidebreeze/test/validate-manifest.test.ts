@@ -3,6 +3,29 @@ import { describe, expect, it } from "vitest";
 import { issuesOf, manifest } from "./validate-helpers.ts";
 
 describe("validate: presentation.json and the slide folders (validate.md S3)", () => {
+  it("validates complete top-level membership and reports unknown, duplicated and orphaned IDs", () => {
+    const input = (sections: unknown) => ({
+      "presentation.json": manifest((data) => {
+        data.sections = sections;
+      }),
+    });
+    expect(issuesOf(input([{ title: "Opening", slides: ["intro", "data"] }]))).toEqual([]);
+    const issues = issuesOf(input([{ title: "Opening", slides: ["intro", "intro", "missing"] }]));
+    expect(issues.map((issue) => issue.key)).toEqual([
+      "slides[1].id",
+      "sections[0].slides[1]",
+      "sections[0].slides[2]",
+    ]);
+    expect(issues.every((issue) => issue.rule === "manifest" && issue.severity === "error")).toBe(
+      true,
+    );
+    expect(issues.map((issue) => issue.message)).toEqual([
+      '`slides[1].id` is not in any section: add "data" to exactly one section',
+      '`sections[0].slides[1]` repeats slide "intro": every slide must belong to exactly one section',
+      '`sections[0].slides[2]` references unknown slide "missing": use an id from slides',
+    ]);
+  });
+
   it("finds nothing wrong in a clean project", () => {
     expect(issuesOf()).toEqual([]);
   });

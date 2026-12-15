@@ -77,6 +77,7 @@ export const slideUrls = (dir: string, styled: boolean): string[] => [
 export function devEntryBody(
   slides: readonly EntrySlide[],
   start: (sources: string) => string,
+  playbackIndexes?: readonly number[],
 ): string {
   const loads = slides.map(
     (slide, index) =>
@@ -120,6 +121,7 @@ ${start(`[\n${sources.join("\n")}\n]`)}
 
 if (import.meta.hot) {
   const dirs = ${dirs};
+  ${playbackIndexes ? `const playbackIndexes = ${JSON.stringify(playbackIndexes)};` : ""}
   /** New code or text of a slide; failed loads arrive as undefined and change nothing. */
   const fresh = (index, nextSlide, nextText) => {
     const state = states[index];
@@ -141,10 +143,10 @@ ${accepts.join("\n")}
       const error = await slideError(index);
       if (error !== null) {
         state.failed = true;
-        player.update(index, { error });
+        player.update(${playbackIndexes ? "playbackIndexes[index]" : "index"}, { error });
       } else if ((state.fresh || state.failed) && state.module && state.text) {
         state.failed = false;
-        player.update(index, { module: state.module, text: state.text, error: undefined });
+        player.update(${playbackIndexes ? "playbackIndexes[index]" : "index"}, { module: state.module, text: state.text, error: undefined });
       }
       state.fresh = false;
     }
