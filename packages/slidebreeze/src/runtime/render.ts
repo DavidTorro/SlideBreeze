@@ -18,7 +18,15 @@ export class StepError extends Error {
 }
 
 /** Slide attributes kept as `data-*`: the runtime reads them back (steps and animations). */
-const DATA_PROPS = new Set(["step", "animate", "stagger"]);
+const DATA_PROPS = new Set([
+  "step",
+  "animate",
+  "stagger",
+  "animate-delay",
+  "animate-duration",
+  "animate-speed",
+  "animate-direction",
+]);
 
 /** Turns a JSX tree into DOM nodes inside a fragment. */
 export function render(child: Child, doc: Document = document): DocumentFragment {
@@ -83,6 +91,23 @@ function setProp(element: Element, name: string, value: unknown): void {
   if (name === "stagger" && !(typeof value === "number" && Number.isFinite(value) && value >= 0)) {
     throw new AnimateError(
       `\`stagger={${String(value)}}\` on <${element.localName}> must be a delay in ms of 0 or more, like stagger={80}.`,
+    );
+  }
+
+  if (
+    ["animate-delay", "animate-duration", "animate-speed"].includes(name) &&
+    !(typeof value === "number" && Number.isFinite(value) && value >= 0)
+  ) {
+    throw new AnimateError(
+      `\`${name}\` on <${element.localName}> must be a finite number of ms of 0 or more.`,
+    );
+  }
+  if (
+    name === "animate-direction" &&
+    !["zoom-in", "zoom-out", "pan-left", "pan-right"].includes(String(value))
+  ) {
+    throw new AnimateError(
+      `\`animate-direction\` on <${element.localName}> must be zoom-in, zoom-out, pan-left or pan-right.`,
     );
   }
 

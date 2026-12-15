@@ -12,6 +12,8 @@ export type AnimationSpec =
 
 export interface Target {
   readonly element: Element;
+  /** Element that authored an inherited preset and its timing. */
+  readonly source?: Element;
   readonly animation: AnimationSpec;
   /** The step number that starts it, or 0 when the slide is entered. */
   readonly trigger: number;
@@ -61,14 +63,14 @@ export function planSlide(container: Element): Target[] {
   const visit = (parent: Element, base: number): void => {
     const stagger = readStagger(parent);
     const parentAnimation = parent === container ? undefined : readAnimation(parent);
-    // `draw` on a group of strokes draws them itself, `stagger` included (spec §11.2).
+    // Group effects handle their own strokes, words or lines, preserving rich-text structure.
     const inherited =
-      stagger !== undefined && parentAnimation?.preset !== "draw" ? parentAnimation : undefined;
+      stagger !== undefined && !ownsChildren(parentAnimation) ? parentAnimation : undefined;
     // Position of each child among the staggered ones that start with the same trigger.
     const counters = new Map<number, number>();
     for (const child of parent.children) {
       const own = readAnimation(child);
-      const forChildren = own !== undefined && own.preset !== "draw" && passesAnimation(child);
+      const forChildren = own !== undefined && !ownsChildren(own) && passesAnimation(child);
       const animation =
         own ?? inherited ?? (child.hasAttribute("data-step") ? STEP_ANIMATION : undefined);
       const trigger = triggerOf(child, container);
@@ -78,7 +80,14 @@ export function planSlide(container: Element): Target[] {
         counters.set(trigger, index + 1);
         delay += index * stagger;
       }
-      if (animation && !forChildren) targets.push({ element: child, animation, trigger, delay });
+      if (animation && !forChildren)
+        targets.push({
+          element: child,
+          animation,
+          trigger,
+          delay,
+          ...(own === undefined && inherited ? { source: parent } : {}),
+        });
       visit(child, delay);
     }
   };
@@ -86,6 +95,10 @@ export function planSlide(container: Element): Target[] {
   return targets;
 }
 
-/** An element with `animate` and `stagger` hands its animation to its children, if it has any. */
+/** These presets animate the contents themselves instead of handing the preset to children. */
+const ownsChildren = (animation: AnimationSpec | undefined): boolean =>
+  ["draw", "split-words", "code-reveal", "typewriter"].includes(animation?.preset ?? "");
+
+/** Other presets with `stagger` hand their animation to direct children. */
 const passesAnimation = (element: Element): boolean =>
   readStagger(element) !== undefined && element.children.length > 0;
