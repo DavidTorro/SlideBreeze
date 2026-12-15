@@ -1182,6 +1182,7 @@ entre sistemas y revisiones pendientes siguen registradas en `odd/tasks/`.
 - Otros formatos de lienzo (4:3, vertical).
 - Color de bandas por slide, con fundido.
 - Edición de textos desde el navegador.
+- **Conectores para plataformas de IA** — integración nativa con ChatGPT (Complemento / GPT Action), Claude, Gemini y otros asistentes web. El usuario pide una presentación en el chat y el conector llama a la API de SlideBreeze por debajo: crea el proyecto, diseña las slides, ejecuta el loop de calidad y devuelve el HTML final sin salir de la interfaz. Requiere un servidor HTTP que envuelva la CLI y un schema OpenAPI; cada plataforma tiene su propio proceso de verificación y publicación en su store.
 
 ## 24. Qué significa «terminado» para la v0.1
 
