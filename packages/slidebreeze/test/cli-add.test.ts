@@ -153,7 +153,23 @@ describe("slidebreeze add slide", () => {
     expect(snapshot(root)).toEqual(before);
   });
 
-  it("only adds slides", () => {
+  it("does not accept image arguments or options for add slide", () => {
+    const root = twoSlides();
+    const before = snapshot(root);
+    expect(runBin(["add", "slide", "extra", "--key", "image"], { cwd: root })).toEqual({
+      status: 1,
+      stdout: "",
+      stderr: "Error: Unknown option `--key`\n",
+    });
+    expect(runBin(["add", "slide", "extra", "capture.png"], { cwd: root })).toEqual({
+      status: 1,
+      stdout: "",
+      stderr: "Error: Unused args: `capture.png`\n",
+    });
+    expect(snapshot(root)).toEqual(before);
+  });
+
+  it("suggests add slide for an unknown kind", () => {
     const root = twoSlides();
     const result = runBin(["add", "slid", "extra"], { cwd: root });
     expect(result.status).toBe(1);

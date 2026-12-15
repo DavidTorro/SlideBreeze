@@ -73,6 +73,12 @@ export interface IntrinsicProps extends EventProps {
    * `{{ from: { opacity: 0, rotate: -8, scale: 1.2 }, duration: 800 }}`. `step` says when.
    */
   animate?: PresetName | CustomAnimation;
+  /** Optional preset timing, in milliseconds. Delay is added to stagger. */
+  "animate-delay"?: number;
+  "animate-duration"?: number;
+  /** Typewriter milliseconds per Unicode character (38 by default). */
+  "animate-speed"?: number;
+  "animate-direction"?: "zoom-in" | "zoom-out" | "pan-left" | "pan-right";
   /** Delay in ms between direct children that appear together (spec §11.1). */
   stagger?: number;
   children?: Child;

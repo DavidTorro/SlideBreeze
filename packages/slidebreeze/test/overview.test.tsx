@@ -104,6 +104,27 @@ afterEach(() => {
 });
 
 describe("the overview", () => {
+  it("shows a visible numbered caption, falling back to the slide id", () => {
+    const { deck } = play();
+    deck.slides[1]?.replaceChildren();
+    press("h");
+    expect(thumbnails()[0]?.querySelector("[data-overview-caption]")?.textContent).toBe(
+      "01: Title a",
+    );
+    expect(thumbnails()[1]?.querySelector("[data-overview-caption]")?.textContent).toBe("02: b");
+  });
+
+  it("chooses with Space, without handling Space when closed", () => {
+    const { player } = play();
+    press(" ");
+    expect(player.navigator.position).toEqual({ slide: 0, step: 0 });
+    press("h");
+    press("ArrowRight");
+    press(" ");
+    expect(overview()).toBeNull();
+    expect(player.navigator.position).toEqual({ slide: 1, step: 0 });
+  });
+
   it("opens and closes with H, inside the canvas", () => {
     const { canvas } = play();
     expect(overview()).toBeNull();

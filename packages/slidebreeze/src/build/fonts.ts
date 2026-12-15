@@ -224,7 +224,15 @@ export async function themeFontFaces(
   presentation: Pick<Presentation, "theme">,
   log?: (message: string) => void,
 ): Promise<FontFace[]> {
-  const fonts = themeFonts(presentation);
+  const fonts = {
+    ...themeFonts(presentation),
+    ...Object.fromEntries(
+      Object.entries(presentation.theme?.dark?.fonts ?? {}).map(([role, family]) => [
+        `dark:${role}`,
+        family,
+      ]),
+    ),
+  };
   await downloadThemeFonts(root, fonts, log);
   return Promise.all(findFontFaces(root, fonts).map((face) => subsetRange(root, face)));
 }

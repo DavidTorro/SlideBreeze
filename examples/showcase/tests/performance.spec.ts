@@ -12,10 +12,11 @@ import { expectSlideReady, HTML_URL } from "./single-html.ts";
 /** S7: the first slide is on screen, with its fonts, within this time of opening the file. */
 const FIRST_SLIDE_MS = 1000;
 /**
- * S9: the runtime's code in the final HTML, in bytes: 27,097 at 62d7813 (the script of the
- * one-slide `performance/runtime` deck) plus 20 %, rounded down. Recorded in the feature's Log.
+ * S9: the runtime's code in the final HTML, in bytes. v1 (odd/tasks/v1.md S11) raised it to the
+ * measured 40,737 bytes of the one-slide `performance/runtime` deck plus 5 %, rounded down
+ * (previously 27,097 at 62d7813 plus 20 %, 32,516). Recorded in the feature's Log.
  */
-const RUNTIME_BUDGET = 32_516;
+const RUNTIME_BUDGET = 42_773;
 
 /**
  * Records, inside the page, when the first slide is mounted and shown, every font it uses has

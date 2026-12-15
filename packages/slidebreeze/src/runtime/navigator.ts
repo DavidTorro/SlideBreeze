@@ -62,7 +62,11 @@ export interface Navigator {
  * fast presses never queue up; the animations follow the events and skip to their end.
  * The start position is shown in its final state without an event.
  */
-export function createNavigator(deck: Deck, start: Position = { slide: 0, step: 0 }): Navigator {
+export function createNavigator(
+  deck: Deck,
+  start: Position = { slide: 0, step: 0 },
+  options: { sectionBreak?: "pause" | undefined } = {},
+): Navigator {
   const slideSteps: SlideSteps[] = deck.slides.map((container) => collectSteps(container));
   const counts = (): number[] => slideSteps.map((steps) => steps.levels.length);
   const listeners = new Set<NavigationListener>();
@@ -76,7 +80,11 @@ export function createNavigator(deck: Deck, start: Position = { slide: 0, step: 
   });
   deck.show(position.slide);
 
+  let pending: string | undefined;
+  const sectionAt = (slide: number) =>
+    deck.sections.find((section) => section.slides.includes(slide));
   const enter = (target: Position, direction: Direction): void => {
+    pending = undefined;
     const from = position;
     position = target;
     applySteps(slideSteps[target.slide] as SlideSteps, target.step);
@@ -92,11 +100,25 @@ export function createNavigator(deck: Deck, start: Position = { slide: 0, step: 
   };
 
   const move = (target: Position, direction: "forward" | "backward"): void => {
-    if (samePosition(target, position)) return;
+    if (samePosition(target, position)) {
+      pending = undefined;
+      return;
+    }
     if (target.slide !== position.slide) {
+      if (
+        options.sectionBreak === "pause" &&
+        sectionAt(target.slide) !== sectionAt(position.slide)
+      ) {
+        const boundary = `${position.slide}:${target.slide}`;
+        if (pending !== boundary) {
+          pending = boundary;
+          return;
+        }
+      }
       enter(target, direction);
       return;
     }
+    pending = undefined;
     const steps = slideSteps[target.slide] as SlideSteps;
     const level = direction === "forward" ? position.step : target.step;
     position = target;
@@ -122,6 +144,7 @@ export function createNavigator(deck: Deck, start: Position = { slide: 0, step: 
     next: () => move(nextPosition(position, counts()), "forward"),
     previous: () => move(previousPosition(position, counts()), "backward"),
     go(target) {
+      pending = undefined;
       const clamped = clampPosition(target, counts());
       if (!samePosition(clamped, position)) enter(clamped, "jump");
     },

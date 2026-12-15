@@ -40,9 +40,16 @@ relevant section before changing behavior. Key sections: §7 project format · �
   as the stable framework regression fixture. Three.js belongs only to the optional example,
   not the default runtime. Product acceptance is tracked in `odd/tasks/reference-quality-mvp.md`.
 - Optional public visuals live in `src/runtime/visuals/` and are exported as `slidebreeze/visuals`.
-  Keep them out of the default player import graph; the default runtime budget stays 32,516 bytes.
+  Keep them out of the default player import graph; the default runtime budget is 42,773 bytes (raised in v1).
   The boundary test recurses into runtime subfolders and rejects imports outside runtime. API docs:
   `docs/en/visuals.md`, `scenes.md`, `graphics-validation.md` (mirrored in Spanish).
+- v1 (`odd/tasks/v1.md`, contract resolutions in its S11): presets `split-words`, `typewriter`,
+  `ken-burns`, `code-reveal` and a springier `pop` (`src/runtime/text-effects.ts`) with
+  `animate-delay`/`animate-duration`; visuals `ProgressBar`, `Timeline`, `Hotspot`, `Compare`,
+  `ZoomPan`; overview captions and `build --no-index`; optional `theme.dark` with toggle (button +
+  T, `--no-toggle`); optional top-level `sections` with generated covers (`playbackSlides` in
+  `src/build/project.ts` is the playback order every tool must use); commands `add image`,
+  `inspect` (`src/inspect/`) and `thumbnail` (`src/thumbnail/`). Everything is backward compatible.
 - The commands below exist. `pnpm showcase:check` and `pnpm template:check` must stay green
   (0 errors); review the screenshots they write in `.slidebreeze/check/`. A change to the slide API,
   presets, transitions or commands also updates `templates/default/AGENTS.md`.

@@ -1,6 +1,7 @@
 /** Optional authoring primitives. Nothing imports this entry in the default player. */
 
 export * from "./code-panel.ts";
+export * from "./compare.ts";
 export * from "./components.ts";
 export * from "./continuity.ts";
 export * from "./cue-stage.ts";
@@ -40,7 +41,11 @@ export {
   scaleBox,
   VisualError,
 } from "./geometry.ts";
+export * from "./hotspot.ts";
 export * from "./interactive.ts";
 export * from "./matrix-product.ts";
+export * from "./progress-bar.ts";
 export * from "./scene.ts";
 export * from "./story.ts";
+export * from "./timeline.ts";
+export * from "./zoom-pan.ts";

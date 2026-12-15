@@ -99,7 +99,7 @@ interface Collected {
 }
 
 /** Classes of the code (Tailwind reads every string of it) and the strings of `style`. */
-function checkCode(code: CodeFile, slide: string, into: Collected): void {
+function checkCode(code: CodeFile, slide: string, into: Collected, dark = false): void {
   const at = (offset: number): Position => code.at({ start: offset });
   const issue = (
     rule: string,
@@ -130,7 +130,7 @@ function checkCode(code: CodeFile, slide: string, into: Collected): void {
         );
       }
       for (const variant of parts.slice(0, -1)) {
-        if (SCREEN_VARIANT.test(variant) || variant === "dark") {
+        if (SCREEN_VARIANT.test(variant) || (variant === "dark" && !dark)) {
           issue(
             "device-variant",
             "warning",
@@ -278,12 +278,13 @@ export function checkCanvas(
   root: string,
   slides: readonly LoadedSlide[],
   theme: Readonly<Record<string, string>>,
+  dark = false,
 ): ReportIssue[] {
   const issues: ReportIssue[] = [];
   const colors: (HandColor & { slide: string })[] = [];
   for (const slide of slides) {
     const into: Collected = { issues, colors: [] };
-    for (const code of slide.code) checkCode(code, slide.ref.id, into);
+    for (const code of slide.code) checkCode(code, slide.ref.id, into, dark);
     const file = `${slide.ref.dir}/${SLIDE_STYLE_FILE}`;
     if (existsSync(resolve(root, file)))
       checkCss(file, readFileSync(resolve(root, file), "utf8"), slide.ref.id, into);

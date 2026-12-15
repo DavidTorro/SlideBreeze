@@ -53,6 +53,12 @@ afterEach(() => {
 });
 
 describe("startPlayer: controls", () => {
+  it("disables the overview when index is false", () => {
+    play({ index: false });
+    press("h");
+    expect(document.querySelector("[data-slidebreeze-overview]")).toBeNull();
+  });
+
   it("moves forward with → and PageDown, back with ← and PageUp", () => {
     const { player } = play();
     press("ArrowRight");

@@ -14,6 +14,7 @@ Branch: `feat/slidebreeze-inspect`. Delivery: ask-on-risk; no npm publish sin au
   - **Grupos/regiones**: el usuario dibuja hasta 8 rectángulos con etiqueta. Cada uno genera una entrada `groups` con `box: [x, y, w, h]` y `label`.
 - S4 — Al pulsar `C` (copy) o `S` (save) en la interfaz, el CLI escribe el YAML de coordenadas directamente en `text.yaml` bajo la clave `inspect` de la imagen, listo para que el agente lo consuma en `slide.tsx`.
 - S5 — El formato de salida en `text.yaml`:
+
   ```yaml
   workflow_screenshot:
     file: screenshot.png

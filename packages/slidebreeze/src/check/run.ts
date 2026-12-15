@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Browser, ConsoleMessage, Page } from "playwright-core";
 import { startDevServer } from "../build/dev-server.ts";
-import { loadPresentation } from "../build/project.ts";
+import { loadPresentation, playbackSlides } from "../build/project.ts";
 import type { Issue } from "../cli/report.ts";
 import type { Presentation } from "../schema/presentation.ts";
 import {
@@ -164,12 +164,18 @@ export async function runCheck(root: string, options: CheckOptions = {}): Promis
     });
 
     // The page opens on the first slide to check, so what it logs while loading belongs there.
+    // Playback order includes generated section covers (spec §7), so indexes follow it.
+    const playback = playbackSlides(presentation);
     const first = Math.max(
-      presentation.slides.findIndex((s) => s.id === options.slide),
+      playback.findIndex((s) => s.id === options.slide),
       0,
     );
-    current = { slide: presentation.slides[first]?.id ?? "", index: first, step: 0 };
+    current = { slide: playback[first]?.id ?? "", index: first, step: 0 };
     const deck = await openDeck(page, url, first);
+    // The audience theme toggle is player chrome, not slide content: keep it out of screenshots.
+    await page.addStyleTag({
+      content: "[data-slidebreeze-theme-toggle]{display:none!important}",
+    });
     clearScreenshots(root, checkedSlides(presentation, options.slide));
     if (deck.error !== null) {
       // The error screen of dev: nothing else can be checked until it is fixed.
@@ -265,7 +271,11 @@ export async function runCheck(root: string, options: CheckOptions = {}): Promis
 
 /** Opens the presentation at the first slide to check, in its final state (spec §10.2). */
 async function openDeck(page: Page, url: string, first: number): Promise<PageDeck> {
-  await page.goto(new URL(positionHash({ index: first, step: 0 }), url).href);
+  // A cold Vite optimizer can reload after the first mounted/font-ready document. Wait for
+  // startup requests to settle before retaining a position or beginning screenshot measurements.
+  await page.goto(new URL(positionHash({ index: first, step: 0 }), url).href, {
+    waitUntil: "networkidle",
+  });
   // Dependency discovery may reload a cold installed preview while fonts are loading.
   // Playwright's bounded wait follows document changes instead of retaining a dead context.
   const ready = await page.waitForFunction(readDeck);
@@ -278,7 +288,9 @@ async function openDeck(page: Page, url: string, first: number): Promise<PageDec
 
 /** The ids of the slides a run checks. */
 const checkedSlides = (presentation: Presentation, only?: string): string[] =>
-  presentation.slides.map((slide) => slide.id).filter((id) => only === undefined || id === only);
+  playbackSlides(presentation)
+    .map((slide) => slide.id)
+    .filter((id) => only === undefined || id === only);
 
 /** The problems of a run, each reported once even if the page repeats it at every position. */
 function createIssues(): { add(issue: Issue): void; readonly list: Issue[] } {

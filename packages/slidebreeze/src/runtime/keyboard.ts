@@ -1,5 +1,5 @@
 /**
- * Keyboard controls (spec §10.2). Space, Home and End are left alone on purpose, and so is any key
+ * Keyboard controls (spec §10.2). Space chooses only in the overview; Home and End are left alone, and so is any key
  * pressed with Ctrl, Cmd or Alt, so the browser keeps its own shortcuts.
  */
 
@@ -11,7 +11,8 @@ export type KeyAction =
   | "close"
   | "up"
   | "down"
-  | "enter";
+  | "enter"
+  | "theme";
 
 const KEYS: Readonly<Record<string, KeyAction>> = {
   ArrowRight: "next",
@@ -26,6 +27,9 @@ const KEYS: Readonly<Record<string, KeyAction>> = {
   ArrowUp: "up",
   ArrowDown: "down",
   Enter: "enter",
+  " ": "enter",
+  t: "theme",
+  T: "theme",
 };
 
 /** Where typing happens: keys pressed there never navigate. */

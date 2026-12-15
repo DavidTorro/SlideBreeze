@@ -23,6 +23,8 @@ export interface PlayOptions {
   readonly duration?: number;
   readonly delay?: number;
   readonly easing?: string;
+  /** Finite repeats for managed effects such as the typewriter cursor. */
+  readonly iterations?: number;
   /** `"backwards"` by default; `"forwards"` keeps the last frame until the animation is cancelled. */
   readonly fill?: "backwards" | "forwards";
   /** Runs once when the animation ends: on its own, finished early or cancelled. */
@@ -70,6 +72,7 @@ export function createMotion(win: Window): Motion {
         duration: options.duration ?? DURATION,
         delay: options.delay ?? 0,
         easing: options.easing ?? EASING,
+        ...(options.iterations === undefined ? {} : { iterations: options.iterations }),
         fill: options.fill === "forwards" ? "both" : "backwards",
       });
       const entry: Entry = { animation, group: options.group, onEnd: options.onEnd };

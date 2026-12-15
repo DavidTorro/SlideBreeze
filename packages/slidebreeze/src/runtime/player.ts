@@ -6,11 +6,17 @@ import { createNavigator, type Navigator } from "./navigator.ts";
 import { createOverview } from "./overview.ts";
 import { bindPointer } from "./pointer.ts";
 import { bindPrint, createPrintMode, type PrintMode } from "./print.ts";
-import { createProgressBar } from "./progress.ts";
+import { createProgressBar, createSectionProgress } from "./progress.ts";
 import { collectSteps } from "./steps.ts";
+import { createThemeToggle } from "./theme-toggle.ts";
 import type { Transition } from "./transitions.ts";
 
 export interface PlayerOptions {
+  readonly index?: boolean;
+  readonly toggle?: boolean;
+  readonly themeKey?: string;
+  readonly showSectionProgress?: boolean;
+  readonly sectionBreak?: "pause";
   /** Shows the thin progress bar (`"progress": true` in presentation.json, spec §10.2). */
   readonly progress?: boolean;
   /** Running in `dev`: warns about values that cannot be animated. */
@@ -40,7 +46,9 @@ export function startPlayer(deck: Deck, options: PlayerOptions = {}): Player {
   const doc = canvas?.ownerDocument ?? document;
   const win = doc.defaultView ?? window;
   const steps = deck.slides.map((container) => collectSteps(container).levels.length);
-  const navigator = createNavigator(deck, startPosition(win, steps));
+  const navigator = createNavigator(deck, startPosition(win, steps), {
+    sectionBreak: options.sectionBreak,
+  });
 
   const animations = startAnimations(deck, navigator, {
     dev: options.dev ?? false,
@@ -49,6 +57,7 @@ export function startPlayer(deck: Deck, options: PlayerOptions = {}): Player {
   });
   const overview = createOverview(deck, navigator, animations.finish);
   const print = createPrintMode(deck, animations.finish);
+  const theme = options.toggle && canvas ? createThemeToggle(canvas, options.themeKey) : undefined;
 
   const onKey = (action: KeyAction): boolean => {
     switch (action) {
@@ -64,7 +73,12 @@ export function startPlayer(deck: Deck, options: PlayerOptions = {}): Player {
         return overview.move("down");
       case "enter":
         return overview.choose();
+      case "theme":
+        if (!theme) return false;
+        theme.toggle();
+        return true;
       case "overview":
+        if (options.index === false) return false;
         if (overview.isOpen) overview.close();
         else overview.open();
         return true;
@@ -87,8 +101,11 @@ export function startPlayer(deck: Deck, options: PlayerOptions = {}): Player {
     ),
     bindPrint(win, print),
     () => overview.close(),
+    () => theme?.destroy(),
     () => animations.destroy(),
   ];
+  if (options.showSectionProgress && canvas)
+    cleanups.push(createSectionProgress(canvas, navigator, deck.sections));
   if (options.progress && canvas) {
     cleanups.push(createProgressBar(canvas, navigator, deck.slides.length));
   }

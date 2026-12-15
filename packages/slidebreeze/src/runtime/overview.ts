@@ -102,8 +102,8 @@ function thumbnailOf(container: HTMLElement): HTMLElement {
 
 /** The accessible name of a thumbnail: its number and the slide's first heading. */
 function labelOf(container: HTMLElement, slide: number): string {
-  const heading = container.querySelector("h1, h2, h3")?.textContent?.trim();
-  return heading ? `${slide + 1}: ${heading}` : String(slide + 1);
+  const heading = container.querySelector("h1, h2, h3, h4, h5, h6")?.textContent?.trim();
+  return `${slide + 1}: ${heading || container.dataset.slide || ""}`;
 }
 
 /**
@@ -168,7 +168,7 @@ export function createOverview(
       position: "relative",
       display: "block",
       width: `${THUMBNAIL_WIDTH}px`,
-      height: `${THUMBNAIL_HEIGHT}px`,
+      height: `${THUMBNAIL_HEIGHT + 48}px`,
       padding: "0",
       border: "0",
       "border-radius": "8px",
@@ -192,7 +192,25 @@ export function createOverview(
       "pointer-events": "none",
     });
     frame.append(thumbnailOf(container));
-    button.append(frame);
+    const caption = doc.createElement("span");
+    caption.setAttribute("data-overview-caption", "");
+    caption.textContent = `${slide < 9 ? "0" : ""}${labelOf(container, slide)}`;
+    style(caption, {
+      position: "absolute",
+      bottom: "0",
+      left: "0",
+      right: "0",
+      height: "48px",
+      "box-sizing": "border-box",
+      padding: "8px 12px",
+      "font-size": "24px",
+      "line-height": "32px",
+      "white-space": "nowrap",
+      overflow: "hidden",
+      "text-overflow": "ellipsis",
+      background: "var(--color-bg, #fff)",
+    });
+    button.append(frame, caption);
     button.addEventListener("click", () => openSlide(slide));
     button.addEventListener("focus", () => {
       selected = slide;

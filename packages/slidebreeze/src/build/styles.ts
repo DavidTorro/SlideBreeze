@@ -66,7 +66,37 @@ function themeCss(presentation: Pick<Presentation, "theme">): string {
   for (const [role, family] of Object.entries(themeFonts(presentation))) {
     lines.push(`  --font-${role}: "${family}";`);
   }
-  return ["@theme static {", ...lines, "}"].join("\n");
+  const dark = presentation.theme?.dark;
+  const overrides: string[] = [];
+  if (dark) {
+    for (const [name, value] of Object.entries(dark.colors ?? {})) {
+      if (UNSAFE_VALUE.test(value))
+        throw new Error(`presentation.json: \`theme.dark.colors.${name}\` is not a CSS color`);
+      // Declare dark-only tokens as well, so Tailwind can generate their utilities.
+      if (!(name in colors)) lines.push(`  --color-${name}: initial;`);
+      overrides.push(`  --color-${name}: ${value.trim()};`);
+    }
+    for (const [role, family] of Object.entries(dark.fonts ?? {})) {
+      if (!(role in themeFonts(presentation))) lines.push(`  --font-${role}: initial;`);
+      overrides.push(`  --font-${role}: "${family}";`);
+    }
+    const letterbox = stageTheme({
+      theme: {
+        ...presentation.theme,
+        colors: { ...presentation.theme?.colors, ...dark.colors },
+        ...(dark.letterbox ? { letterbox: dark.letterbox } : {}),
+      },
+    }).letterbox;
+    if (UNSAFE_VALUE.test(letterbox))
+      throw new Error("presentation.json: theme.dark.letterbox is not a CSS color");
+    overrides.push(`  --slidebreeze-letterbox: ${letterbox};`);
+  }
+  return [
+    "@theme static {",
+    ...lines,
+    "}",
+    ...(dark ? [":root.dark {", ...overrides, "}"] : []),
+  ].join("\n");
 }
 
 /**
@@ -110,7 +140,9 @@ export function stylesCss(
     `@import ${cssPath(`${TAILWIND_DIR}/preflight.css`)} layer(base);`,
     `@import ${cssPath(`${TAILWIND_DIR}/utilities.css`)} layer(utilities) source(none);`,
     ...sources,
-    ...DEVICE_VARIANTS_OFF,
+    ...(presentation.theme?.dark
+      ? [DEVICE_VARIANTS_OFF[0] as string, "@custom-variant dark (&:where(.dark, .dark *));"]
+      : DEVICE_VARIANTS_OFF),
     themeCss(presentation),
     ...BASE,
     ...globalCss(root, global),

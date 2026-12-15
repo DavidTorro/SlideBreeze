@@ -170,7 +170,8 @@ mi-presentacion/
   "theme": {
     "colors": { "bg": "#14141F", "text": "#F1EFE8", "accent": "#5DCAA5", "muted": "#B4B2A9" },
     "fonts": { "heading": "Fraunces", "body": "Inter" },
-    "letterbox": "#0B0B12"
+    "letterbox": "#0B0B12",
+    "dark": { "colors": { "bg": "#090910", "text": "#FFFFFF" } }
   },
   "transition": "fade",
   "progress": true,
@@ -193,6 +194,12 @@ mi-presentacion/
 - `theme.colors` y `theme.fonts` usan claves con nombres simples (`accent`, `body`); los nombres de
   fuente, solo letras, cifras, espacios y `-` (§12.1). Si no hay `theme.letterbox`, `theme.colors.bg`
   debe ser hexadecimal para derivar el color de las bandas; `theme.letterbox` es opcional (ver §9).
+- `theme.dark` es opcional: overrides de `colors`, `fonts` y `letterbox`; los tokens no indicados
+  heredan el tema base. Solo si existe se habilitan el botón ☀/🌙 y la tecla T (§10.2). Empieza en
+  el tema base, no en la preferencia del sistema; recuerda la elección por ID de presentación en
+  localStorage (si no está disponible, funciona durante la sesión). Las fuentes de ambos modos
+  se incrustan. Las bandas usan `dark.letterbox`, o el del tema base; sin ninguno, se derivan del
+  fondo efectivo, que debe ser hexadecimal.
 - `transition` (por defecto `"fade"`) es la transición por defecto; cada slide puede tener la suya.
   Valores: `none`, `fade`, `slide` o `zoom` (§11.1).
 - `progress` (por defecto `false`): con `true` se ve una barra de progreso fina en el borde inferior
@@ -201,6 +208,15 @@ mi-presentacion/
   slides consecutivas con el mismo nombre forman un grupo y una slide sin `section` no pertenece a
   ninguno. Una sección no puede volver a aparecer tras otras slides (A, B, A es un error), así que
   reordenar no cambia la sección de las demás (§7.3).
+- `sections` de nivel superior es opcional e incompatible con `section` por slide. Es una lista no
+  vacía de `{ "title": "Contexto", "slides": ["intro", "datos"] }`, con listas de IDs no vacías:
+  todos deben existir y cada slide debe aparecer exactamente una vez. El orden de secciones y de
+  sus IDs manda sobre el de `slides`. Genera una portada antes de cada sección, sin carpeta ni
+  YAML, con los tokens del tema y sin pasos ni notas. Sus IDs son `section-1`, `section-2`…;
+  si uno ya existe, se añade `-cover` tantas veces como haga falta.
+- `showSectionProgress: true` muestra progreso segmentado por sección, independiente de `progress`.
+  `sectionBreak: "pause"` pide una segunda pulsación en la misma dirección para cruzar de sección
+  (§10.2). Ambos son opcionales.
 - Una clave desconocida es un error (atrapa erratas como `"transtion"` y sugiere la buena), salvo
   `$schema`.
 - Cada error indica el archivo, la ruta del campo y qué escribir, por ejemplo:
@@ -210,6 +226,22 @@ mi-presentacion/
 - El esquema se define con Zod y se publica en el paquete como JSON Schema
   (`schema/presentation.schema.json`, generado desde Zod) para autocompletado en el editor. Zod solo
   se usa al construir: nunca viaja en el HTML final.
+
+Ejemplo mínimo con portadas automáticas:
+
+```json
+{
+  "id": "capitulos",
+  "title": "Por capítulos",
+  "slides": [
+    { "id": "intro", "dir": "slides/01-intro" },
+    { "id": "datos", "dir": "slides/02-datos" }
+  ],
+  "sections": [{ "title": "Contexto", "slides": ["datos", "intro"] }],
+  "showSectionProgress": true,
+  "sectionBreak": "pause"
+}
+```
 
 ### 7.3 Identidad y estabilidad
 
@@ -315,6 +347,30 @@ Three.js ni coste al runtime predeterminado; todo su código vive en `runtime/vi
   descripciones vienen del autor/YAML. No incrustan HTML sin escapar. Los datos no se mutan; se
   rechazan geometría no finita, IDs duplicados, enlaces inexistentes y matrices irregulares antes
   de construir contenido parcial. Las barras admiten ceros y valores no negativos.
+- `ProgressBar`: `value` finito de 0 a 100 y `label` obligatorio; `sublabel`, `showValue`, `color`
+  y `duration` opcionales (1.200 ms). Relleno con ancho final fijo y entrada `scaleX`; el porcentaje
+  usa `count`. Admite `stagger` desde el contenedor y semántica `progressbar`.
+- `Timeline`: lista no vacía de eventos con `date`, `title` y descripción/icono/color opcionales;
+  horizontal por defecto o vertical. `revealSteps` deja el primero visible y asigna pasos 1, 2…
+  a los siguientes (un paso explícito gana); sin él, `stagger` de 100 ms. Conectores con su evento,
+  anteriores visibles en `muted` y último en `activeColor`.
+- `Hotspot`: punto en coordenadas del lienzo (`x`: 0–1920, `y`: 0–1080), con `label` y cuerpo,
+  imagen e icono opcionales. Hover, foco o toque abre un tooltip limitado al lienzo; Esc lo cierra.
+  El punto predeterminado tiene un pulso de entrada gestionado, no un bucle infinito.
+- `Compare`: imágenes `before` y `after`, `initial` de 0 a 1 (0,5 por defecto), dirección horizontal
+  o vertical y etiquetas opcionales. Separador con range nativo para ratón, tacto y teclado,
+  sin transiciones animadas; las copias estáticas conservan la comparación actual.
+- `ZoomPan`: `file`, `label`, `crop` y `zoom_target` como `[x, y, ancho, alto]` en píxeles de imagen;
+  tamaños positivos y objetivo dentro del recorte. Ajusta el recorte y amplía/desplaza al objetivo
+  sin deformar. `width` y `height` por defecto del recorte; `duration`, 1.200 ms.
+
+Los cinco aceptan `class`, `step` y `animate`; sus animaciones siguen el ciclo del runtime y el
+fundido de 200 ms con movimiento reducido (§11.3). `validate` revisa imágenes PNG/JPG/WebP/SVG de
+`Compare`, `Hotspot` y `ZoomPan` (`visual-image`, error), archivos inexistentes (`missing-file`) y
+límites de coordenadas de `Hotspot` (`hotspot-coordinate`, error), cuando puede leer los valores
+JSX/YAML estáticamente, incluidos spreads de listas YAML. No adivina expresiones calculadas; el
+resto de restricciones se comprueba al construir el componente en runtime.
+
 - `Box`, `Point`, `scaleBox`, `regionOf`, `centerOf`, `edgePath` y `place` ayudan a componer gráficos
   con geometría verificable. `VisualError` comunica entradas inválidas.
 - `sequence` calcula retrasos para animaciones de una misma entrada o paso, con `every` (separación
@@ -426,9 +482,10 @@ de pasos/animaciones pertenece al contenedor estable, no a una vista de datos re
 | Anterior                 | ←                 | Clic en la mitad izquierda · deslizar a la derecha          |
 | Pantalla completa        | F                 | —                                                           |
 | Vista general            | H (abre y cierra) | Esc para cerrar · clic en una slide para ir a ella          |
+| Tema claro/oscuro        | T                 | Botón ☀/🌙, solo con `theme.dark`                           |
 
 - **Sin anunciar:** AvPág / RePág también funcionan, para los mandos de presentación. Espacio,
-  Inicio y Fin no hacen nada.
+  Inicio y Fin no hacen nada fuera de la vista general.
 - Las teclas con Ctrl, Cmd o Alt no se interceptan (el navegador conserva sus atajos), y ninguna
   tecla navega si el foco está en un campo de texto.
 - F entra y sale de pantalla completa; si el navegador lo impide, no pasa nada.
@@ -439,6 +496,8 @@ de pasos/animaciones pertenece al contenedor estable, no a una vista de datos re
   de texto.
 - La dirección (`#/3/2` = slide 3, paso 2) guarda la posición al recargar o al compartir un enlace,
   también abriendo el archivo sin conexión.
+  - Las portadas generadas por `sections` cuentan como slides en la dirección, vista general y
+    selección del PDF.
   - La slide se cuenta desde 1 y el paso es cuántos pasos están revelados (0 = ninguno). `#/3`
     equivale a `#/3/0`, y así se escribe el paso 0.
   - Se actualiza sin crear entradas en el historial: el botón «atrás» del navegador sale de la
@@ -451,13 +510,19 @@ de pasos/animaciones pertenece al contenedor estable, no a una vista de datos re
     ancla como `#notas`), la presentación no se mueve.
 - **Vista general:** todas las slides en miniatura, completas y sin animar, en una rejilla de cuatro
   columnas dentro del lienzo, agrupadas por sección con su nombre (las slides sin sección van sin
-  título). Marca la slide actual y, si no caben, se desplaza en vertical.
-  - Un clic en una miniatura o Enter abre esa slide al principio (paso 0). H o Esc la cierran y
+  título). Cada miniatura lleva número de dos cifras y el primer encabezado, o su ID si no hay
+  ninguno. Marca la slide actual y, si no caben, se desplaza en vertical.
+  - Un clic en una miniatura, Enter o Espacio abre esa slide al principio (paso 0). H o Esc la cierran y
     vuelven a la posición de antes, sin cambios.
   - Teclado (§18): las flechas mueven la selección, que tiene un foco visible.
   - Mientras está abierta, los clics y deslizamientos no navegan.
-- Sin botones en pantalla que tapen el diseño. Barra de progreso fina opcional (`"progress": true`,
-  §7.2): en el borde inferior del lienzo, crece al avanzar de slide.
+- `sectionBreak: "pause"` exige una segunda pulsación en la misma dirección antes de cruzar una
+  sección, al avanzar o retroceder. Los pasos de una slide no se pausan; los saltos por dirección
+  o vista general tampoco.
+- Sin controles del player que tapen el diseño salvo el botón de tema ☀/🌙 arriba a la derecha
+  cuando existe `theme.dark`; se oculta en impresión, PDF y capturas de `check`.
+  Barra de progreso fina opcional (`"progress": true`, §7.2): en el borde inferior del lienzo,
+  crece al avanzar de slide. `showSectionProgress` añade el progreso segmentado por sección.
 
 ## 11. Animaciones
 
@@ -468,6 +533,13 @@ de pasos/animaciones pertenece al contenedor estable, no a una vista de datos re
      `fade-*` llevan el nombre de hacia dónde se mueven (`fade-left` entra desde la derecha) y
      recorren 48 px del lienzo.
    - Especiales para datos: `draw`, `count`, `grow` y `grow-x` (ver 11.2).
+   - Texto, fotografía y código: `split-words`, `typewriter`, `ken-burns` y `code-reveal` (§11.4).
+   - `pop` entra desde `scale(.85)` con `cubic-bezier(.3, 1.6, .5, 1)`; escala en 600 ms y
+     opacidad en 500 ms.
+   - Atributos opcionales para cualquier preset: `animate-delay={ms}` y `animate-duration={ms}`,
+     números finitos no negativos. Sustituyen el retraso y duración predeterminados; el retraso se
+     suma al de `stagger`. En typewriter, duración es solo el tiempo de escritura. Si un contenedor
+     reparte su animación entre hijos, también reparte estos tiempos; los propios del hijo ganan.
    - Cada animación empieza en su primer fotograma y termina exactamente en el diseño de la slide.
    - **Cuándo empieza:** sin `step`, al entrar en la slide hacia delante; con `step`, al revelar su
      paso. Un elemento sin `step` dentro de un paso empieza con ese paso, porque antes no se ve.
@@ -531,9 +603,8 @@ de pasos/animaciones pertenece al contenedor estable, no a una vista de datos re
 
 ### 11.3 Comportamiento automático
 
-- Sobrias por defecto: **500 ms** y una sola curva de aceleración para todo el framework
-  (`cubic-bezier(0.33, 1, 0.68, 1)`, una salida suave). `pop` hace su pequeño rebote con fotogramas,
-  no con otra curva.
+- Sobrias por defecto: **500 ms** y `cubic-bezier(0.33, 1, 0.68, 1)` (salida suave), salvo los
+  tiempos y curvas específicos de `pop`, `count` y los presets de §11.4.
 - **La navegación rápida salta al final:** al pulsar mientras algo se anima, todo lo que está en curso
   termina al instante en su estado final y empieza lo nuevo. Nunca se acumulan.
 - Al volver atrás no se anima nada de la slide: aparece completa en su estado final. La transición
@@ -558,6 +629,26 @@ la navegación existentes, incluido el estado final al retroceder, saltar o impr
 optativas no ejecutan fotogramas de slides ocultas ni pestañas en segundo plano y ofrecen pausa
 visible cuando el autor permite movimiento persistente.
 
+### 11.4 Texto, fotografía y código
+
+- **`split-words`:** en `h1`–`h3`, palabras que suben desde máscaras (`translateY(1.1em)` → 0),
+  separadas 55 ms por defecto (`stagger` lo cambia). Envuelve solo el DOM vivo, conserva negrita
+  y cursiva del YAML y restaura el contenido al terminar; no divide el HTML exportado.
+- **`typewriter`:** revela un carácter Unicode cada 38 ms, empieza a los 900 ms y muestra un
+  cursor `▍` intermitente hasta 1.200 ms después de escribir. `animate-speed` cambia los ms por
+  carácter; `animate-duration` fija el tiempo total de escritura. Una copia invisible reserva
+  el tamaño final.
+- **`ken-burns`:** en imágenes, 2.200 ms con `ease-out`, tras 200 ms. `animate-direction` admite
+  `zoom-in` (por defecto, escala 1,06 → 1), `zoom-out` (1 → 1,06), `pan-left` (x: 3 % → 0) o
+  `pan-right` (x: −3 % → 0). Un contenedor con recorte limita la fotografía si hace falta.
+- **`code-reveal`:** en `CodePanel` o su contenedor, líneas desde x: −16 px con opacidad, tras
+  400 ms y separadas 70 ms. Las líneas resaltadas reciben un wipe de 700 ms con capa temporal
+  `scaleX`, nunca `width` ni `background-size`; restaura código y resaltado originales.
+
+Todos usan el ciclo gestionado de Web Animations: avance, retroceso, final inmediato, limpieza
+y copias de vista general. No usan `.active` ni timers independientes. Con movimiento reducido,
+contenido completo y fundido de 200 ms, sin cursor, máscaras ni capas de wipe (§11.3).
+
 ## 12. Estilos
 
 - **Tema** en `presentation.json` (`theme.colors`, `theme.fonts`): se convierte en variables CSS y en clases de Tailwind. Cambiarlo en un sitio cambia todas las slides, también con `dev` abierto.
@@ -567,7 +658,7 @@ visible cuando el autor permite movimiento persistente.
   - Un color que contiene `;`, `{`, `}`, `\`, saltos de línea o `/*` es un error del build.
 - **Tailwind v4 de serie**, dentro del paquete: quien hace presentaciones no lo instala. Lee las clases del código de cada carpeta de slide (`.tsx`, `.ts`, `.jsx`, `.js`) y de `styles/global.css`, nunca de `text.yaml`, y solo genera el CSS de las clases usadas, que va incrustado en el HTML.
 - **Escala ×2 para 1920 px:** la raíz del documento mide 32 px (1 rem = 32 px), así que las clases se llaman igual que en Tailwind y miden el doble: `text-base` 32 px, `p-1` 8 px, `text-8xl` 192 px, `gap-24` 192 px. Regla para el agente: «diseña como una web de 960 px». Los valores escritos a mano se respetan (`text-[40px]` mide 40 px); cualquier `rem`, también en `style.css`, mide 32 px.
-- **Sin variantes que dependan del equipo:** las de pantalla (`sm:` a `2xl:`, `max-md:`…) y `dark:` no generan CSS, para que una slide se vea igual en cualquier pantalla y con cualquier modo del sistema (§4, principio 5). `motion-safe:` y `motion-reduce:` funcionan. Las de valor escrito a mano (`min-[800px]:`) sí generan CSS, pero dependen de la ventana: `validate` avisa de todas ellas (§14.1).
+- **Sin variantes que dependan del equipo:** las de pantalla (`sm:` a `2xl:`, `max-md:`…) no generan CSS, para que una slide se vea igual en cualquier pantalla (§4, principio 5). `dark:` solo funciona con `theme.dark` y la clase explícita del player, nunca con el modo del sistema; sin ese campo no genera CSS. `motion-safe:` y `motion-reduce:` funcionan. Las de valor escrito a mano (`min-[800px]:`) sí generan CSS, pero dependen de la ventana: `validate` avisa de todas ellas (§14.1).
 - **Base mínima:** el reinicio de Tailwind (márgenes a cero, `box-sizing: border-box`) y, para los elementos sin clases, `h1` 96 px, `h2` 72 px y `h3` 48 px (interlineado 1,1, 1,1 y 1,2) y texto de 32 px. El grosor de los títulos es el del texto. Todo está en la capa `base`, así que cualquier clase lo sustituye.
 - **`style.css` por slide** (opcional): CSS normal, sin Tailwind, para lo que las clases no cubren bien. El build lo aísla a su slide:
   - Antepone `[data-slide="<id>"]` a cada selector de primer nivel, también dentro de `@media` y `@supports`; las reglas anidadas siguen a su padre.
@@ -625,6 +716,10 @@ y `_`):
 7. Revisa el HTML antes de escribirlo: si queda una dirección que el navegador cargaría solo, falla
    y dice dónde está escrita.
 
+Opciones: `--no-index` elimina la vista general (H); `--no-toggle` elimina el botón de tema y la
+tecla T, mantiene el tema base e ignora la preferencia guardada. No cambian el contenido del deck.
+Previews PNG e inspección de imágenes son comandos aparte (§14.7, §14.8), no recursos del HTML.
+
 Lo procesado y lo descargado se guarda en `.slidebreeze/cache/`, así que construir otra vez sin
 cambios no repite el trabajo y funciona sin conexión.
 
@@ -657,15 +752,18 @@ Reglas:
 
 ## 14. CLI
 
-| Comando                          | Qué hace                                                                    |
-| -------------------------------- | --------------------------------------------------------------------------- |
-| `pnpm create slidebreeze`        | Crea un proyecto con slide de ejemplo, tema, Tailwind y AGENTS.md           |
-| `slidebreeze dev`                | Previsualización con recarga al guardar; errores sobre la propia slide      |
-| `slidebreeze add slide <nombre>` | Crea la carpeta con `slide.tsx` y `text.yaml` base y la añade al manifiesto |
-| `slidebreeze validate`           | Revisión estática, sin navegador (~1 s)                                     |
-| `slidebreeze check`              | Renderiza cada slide en cada paso, hace capturas y mide problemas visuales  |
-| `slidebreeze build`              | Genera el HTML único                                                        |
-| `slidebreeze pdf`                | Genera el PDF                                                               |
+| Comando                                | Qué hace                                                                    |
+| -------------------------------------- | --------------------------------------------------------------------------- |
+| `pnpm create slidebreeze`              | Crea un proyecto con slide de ejemplo, tema, Tailwind y AGENTS.md           |
+| `slidebreeze dev`                      | Previsualización con recarga al guardar; errores sobre la propia slide      |
+| `slidebreeze add slide <nombre>`       | Crea la carpeta con `slide.tsx` y `text.yaml` base y la añade al manifiesto |
+| `slidebreeze add image <slide> <ruta>` | Copia una imagen y registra su objeto en `text.yaml`                        |
+| `slidebreeze inspect <slide-o-imagen>` | Inspector local de coordenadas de imagen                                    |
+| `slidebreeze thumbnail [carpeta]`      | Genera previews PNG tras `validate` y `check`                               |
+| `slidebreeze validate`                 | Revisión estática, sin navegador (~1 s)                                     |
+| `slidebreeze check`                    | Renderiza cada slide en cada paso, hace capturas y mide problemas visuales  |
+| `slidebreeze build`                    | Genera el HTML único                                                        |
+| `slidebreeze pdf`                      | Genera el PDF                                                               |
 
 - El comando lo instala el paquete `slidebreeze` (campo `bin`): en un proyecto se ejecuta con
   `pnpm slidebreeze <comando>` o desde los scripts de su `package.json`. El proyecto no necesita
@@ -705,6 +803,8 @@ Reglas:
   - `literal-text` (aviso): texto escrito en el código en vez de en `text.yaml` (§16).
   - `missing-file` (error): una ruta de imagen del YAML que no existe (§8.3).
   - `count-number` (error): un valor de `count` que no se lee como número con el `lang` (§11.2).
+  - `visual-image`, `hotspot-coordinate` (error): formatos de imagen y coordenadas de los
+    componentes visuales nuevos, para valores demostrables estáticamente (§8.4).
   - `img-alt` (error): un `<img>` sin atributo `alt`; `alt=""` identifica una imagen decorativa.
   - `tabindex` (aviso): un `tabindex` literal mayor que 0, que desordena el recorrido del teclado.
   - `graphic-alt` (aviso): un SVG/canvas o elemento explícitamente `role="img"` sin alternativa
@@ -716,8 +816,9 @@ Reglas:
     escrito en `style.css` o `styles/global.css` (§12), con los mensajes de `dev`.
   - `vw-vh` (error): unidades de la ventana (`vw`, `vh`, `dvh`, `svw`…) o clases que las usan
     (`h-screen`) en clases, `style`, `style.css` o `global.css` (§9).
-  - `device-variant` (aviso): variantes de pantalla y `dark:`, que no hacen nada, y las de valor
-    escrito a mano (`min-[800px]:`), que siguen a la ventana (§12).
+  - `device-variant` (aviso): variantes de pantalla y de valor escrito a mano (`min-[800px]:`),
+    que siguen a la ventana (§12), y `dark:` solo cuando no hay `theme.dark` (con él sí genera
+    CSS).
   - `media-query` (aviso): `@media` que depende de la ventana o del equipo en CSS (§9).
   - `repeated-color` (aviso): un color hexadecimal escrito a mano en varias slides (§12).
   - `external-link` (aviso): un enlace a otro sitio; se permite (§13).
@@ -831,6 +932,39 @@ slides por construir; con él compara IDs con `presentation.json`. Usa el inform
 con resumen `plan`, errores exit1 y avisos exit0. La ausencia del archivo se explica como opcional.
 Formato y ejemplos: `docs/en/outline.md` y `docs/es/outline.md`.
 
+### 14.7 `add image` e `inspect`
+
+- `slidebreeze add image <slide> <ruta> [--key <clave>]` trabaja en el proyecto actual. Copia la
+  imagen a la carpeta de la slide y añade `<clave>: { file: <nombre> }` a su `text.yaml`; clave
+  predeterminada `image`. Slide inexistente, clave ocupada o nombre de destino existente dan
+  error sin sobrescribir. Conserva comentarios y otras claves; no modifica el manifiesto.
+- `slidebreeze inspect <slide-o-ruta-de-imagen> [--key <clave>]` abre el navegador y un servidor
+  loopback en puerto libre; solo sirve la imagen elegida. En modo slide usa el objeto indicado
+  (`image` por defecto); también acepta una imagen suelta sin proyecto. Ctrl+C detiene el servidor.
+- Imagen a tamaño original, fondo neutro y capa SVG: dibujar recorte, objetivo de zoom menor y
+  dentro del recorte, puntos etiquetados y hasta ocho rectángulos de grupo etiquetados. Coordenadas
+  en píxeles originales, no del lienzo. Cambiar recorte borra el objetivo; Reset restaura la imagen
+  completa. C imprime YAML en terminal sin escribir; S guarda en modo slide (no en imagen suelta).
+- Guarda dentro del mismo objeto, sin nivel `inspect`: `crop: [x, y, ancho, alto]`,
+  `zoom_target: [x, y, ancho, alto]` opcional, `hotspots: [{x, y, label}]` y
+  `groups: [{box: [x, y, ancho, alto], label}]`. Conserva `file`, comentarios y otros campos;
+  relee el YAML en cada guardado. Si cambió `file`, hay que reabrir el inspector.
+- No viaja servidor, interfaz ni anotaciones SVG al runtime. Las rutas anidadas `file` se validan
+  e incrustan como las demás imágenes. Uso y ejemplos: `docs/en/images.md`, `docs/es/images.md`.
+
+### 14.8 `thumbnail`
+
+- `slidebreeze thumbnail [carpeta]` exige cero errores de `validate` y `check` en todo el deck,
+  incluso con `--slide`; los avisos no bloquean. Reutiliza capturas de Chromium del paso 0 con
+  fuentes cargadas y animaciones terminadas. No construye el HTML.
+- Escribe `output/thumbnails/<id-slide>.png`, por defecto 1280×720. `--width <px>` acepta un entero
+  positivo y mantiene 16:9 con altura redondeada al píxel más cercano (mínimo 1).
+  `--slide <id>` exporta solo esa slide, sin limitar la comprobación previa.
+- `--og` añade `output/og.png` de la primera slide, independientemente de `--slide`, a 1200×630,
+  conservando proporciones con bandas grises, sin estirar ni recortar.
+- Si falla la comprobación previa, no toca previews existentes; `check` sí escribe sus capturas
+  habituales en `.slidebreeze/check/`. Usa la misma instalación de Chromium que `check`.
+
 ## 15. Exportación PDF
 
 - `slidebreeze pdf [carpeta]` construye el mismo HTML que `build`, escribe `output/<id>.html`,
@@ -853,6 +987,7 @@ Formato y ejemplos: `docs/en/outline.md` y `docs/es/outline.md`.
   - `--raster`: capturas de las slides a 3840 × 2160, impresas por el mismo Chromium, como plan B
     para efectos que no se imprimen bien. Mantiene el nombre y tamaño del PDF; el texto de la slide
     deja de ser seleccionable.
+  - `--vector`: el modo por defecto; se acepta por compatibilidad. Con `--raster`, gana `--vector`.
 - Una ejecución escribe un PDF. `--steps` y `--notes` juntos son un error que pide elegir uno.
 - Vídeo → imagen de portada o primer fotograma. `draw`, `count` y `grow` → estado final.
 - El HTML final incluye estilos de impresión: **Ctrl+P / Cmd+P** produce un PDF razonable sin herramientas (óptimo en Chrome y Edge).
@@ -1013,7 +1148,7 @@ Mínimos para la v0.1:
 - Teclado, foco, nombres accesibles de las slides y anuncios sin repetición por paso.
 - Rendimiento del HTML por `file://`: primera slide y fuentes en menos de 1 s en la demo y un deck
   de 50 slides; ningún fotograma de animación de más de 50 ms (Long Animation Frames de Chromium).
-- Presupuesto del código runtime: 32 516 bytes (27 097 bytes de base +20 %, redondeado hacia abajo),
+- Presupuesto del código runtime: 42 773 bytes (40 737 bytes medidos en v1 +5 %, redondeado hacia abajo),
   medido con el fixture mínimo `performance/runtime`; no se relajan estos límites para CI sin
   decisión del usuario.
 

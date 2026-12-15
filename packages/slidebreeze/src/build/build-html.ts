@@ -18,6 +18,8 @@ export interface BuildLog {
 }
 
 export interface BuildOptions {
+  readonly index?: boolean;
+  readonly toggle?: boolean;
   readonly log?: BuildLog;
 }
 
@@ -65,7 +67,7 @@ export async function buildHtml(root: string, options: BuildOptions = {}): Promi
     configFile: false,
     logLevel: "warn",
     customLogger: quietLogger(),
-    plugins: [slidebreeze()],
+    plugins: [slidebreeze(options)],
     publicDir: false,
     build: {
       write: false,

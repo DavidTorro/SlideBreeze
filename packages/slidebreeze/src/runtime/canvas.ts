@@ -13,6 +13,8 @@ export function computeScale(width: number, height: number): number {
 }
 
 export interface StageOptions {
+  /** Enable explicit theme-dependent bands only for decks that opt into a dark theme. */
+  readonly dark?: boolean;
   /** Color of the bands around the canvas (spec §9). One color for the whole presentation. */
   readonly letterbox: string;
 }
@@ -38,20 +40,23 @@ export function createStage(container: HTMLElement, options: StageOptions): Stag
   const win = doc.defaultView;
   if (!win) throw new Error("The SlideBreeze stage needs a container inside a window.");
 
+  const letterbox = options.dark
+    ? `var(--slidebreeze-letterbox, ${options.letterbox})`
+    : options.letterbox;
   doc.documentElement.style.setProperty("font-size", `${ROOT_FONT_SIZE}px`);
   for (const element of [doc.documentElement, doc.body]) {
     setStyles(element, {
       margin: "0",
       height: "100%",
       overflow: "hidden",
-      background: options.letterbox,
+      background: letterbox,
     });
   }
   setStyles(container, {
     position: "fixed",
     inset: "0",
     overflow: "hidden",
-    background: options.letterbox,
+    background: letterbox,
   });
 
   const canvas = doc.createElement("div");

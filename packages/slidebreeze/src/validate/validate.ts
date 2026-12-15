@@ -13,6 +13,7 @@ import { checkManifest } from "./manifest.ts";
 import { checkRemote } from "./remote.ts";
 import { type LoadedSlide, loadSlide } from "./slide.ts";
 import { checkTextKeys } from "./text-keys.ts";
+import { checkVisualInputs } from "./visual-inputs.ts";
 
 /**
  * `slidebreeze validate` (spec §14.1): the static review of a presentation. It reads the files and
@@ -66,6 +67,7 @@ export function validateProject(root: string, options: ValidateOptions = {}): Re
     issues.push(...checkSlideCss(root, ref));
     issues.push(...checkTextKeys(slide));
     issues.push(...checkMissingFiles(root, slide));
+    issues.push(...checkVisualInputs(root, slide));
     issues.push(...checkCountNumbers(slide, manifest.lang));
     for (const code of slide.code) {
       issues.push(...checkLiteralText(code, ref.id, slide.yamlFile));
@@ -77,7 +79,7 @@ export function validateProject(root: string, options: ValidateOptions = {}): Re
     for (const slide of slides) if (slide.yaml !== undefined) writeTextTypes(root, [slide.ref.dir]);
   }
   issues.push(...checkGlobalCss(root));
-  issues.push(...checkCanvas(root, slides, manifest.colors));
+  issues.push(...checkCanvas(root, slides, manifest.colors, manifest.dark));
   issues.push(...checkRemote(root, slides));
 
   // With --slide, only that slide's files and the manifest are reported.

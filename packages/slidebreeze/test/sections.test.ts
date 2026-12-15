@@ -17,6 +17,20 @@ describe("groupSections", () => {
     ]);
   });
 
+  it("keeps explicitly generated chapters separate even with the same title", () => {
+    expect(
+      groupSections([
+        { section: "A", cover: true },
+        { section: "A" },
+        { section: "A", cover: true },
+        { section: "A" },
+      ]),
+    ).toEqual([
+      { name: "A", slides: [0, 1] },
+      { name: "A", slides: [2, 3] },
+    ]);
+  });
+
   it("gives no sections when no slide has one", () => {
     expect(groupSections([{}, {}])).toEqual([]);
   });

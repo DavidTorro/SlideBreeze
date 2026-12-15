@@ -83,6 +83,70 @@ cajas con `scaleBox` y maquétala a su tamaño final en lugar de escalar el text
 - `Matrix` muestra números; `format(value, row, column)` decide cómo se escriben.
 - Las barras usan `transform-box: fill-box`, así `grow` pivota en la base de cada barra.
 
+## Progreso, líneas de tiempo e imágenes anotadas
+
+```tsx
+import { ProgressBar, Timeline, Hotspot, Compare, ZoomPan } from "slidebreeze/visuals";
+
+// Progreso de proyecto o comparación de métricas:
+<div stagger={100}>
+  {text.metrics.map(metric => <ProgressBar {...metric} showValue />)}
+</div>
+
+// Roadmap de producto, historia de empresa o hitos de proyecto:
+<Timeline events={text.events} revealSteps direction="horizontal" />
+
+// Anotaciones de inspect (directamente en una sección posicionada del tamaño del lienzo):
+{ text.workflow_screenshot.hotspots.map((point, i) =>
+  <Hotspot {...point} step={i + 1} />
+) }
+
+// Diseño o datos antes/después:
+<Compare before={text.before} after={text.after}
+  beforeLabel={text.beforeLabel} afterLabel={text.afterLabel} />
+
+<ZoomPan file={text.workflow_screenshot.file}
+  crop={text.workflow_screenshot.crop}
+  zoom_target={text.workflow_screenshot.zoom_target}
+  label={text.workflowAlt} width={1200} height={680} />
+```
+
+Los cinco aceptan `class`, `step` y `animate` en la raíz. No hay un argumento de paso actual
+en `defineSlide`: los pasos se derivan de los elementos JSX del DOM.
+
+- **ProgressBar:** `value` va de 0 a 100; `label` es obligatorio; `sublabel` y `showValue` son
+  opcionales. `color` vale por defecto `var(--color-brand)` y `duration`, 1200 ms. El relleno
+  tiene ancho final fijo y solo anima `scaleX` desde la izquierda. `showValue` usa el porcentaje
+  con `animate="count"` existente. Agrupa varias barras dentro de `stagger={ms}`.
+- **Timeline:** `events` contiene `date`, `title` y los opcionales `description`, `icon`,
+  `color`, `class`, `step` y `animate`. `direction` es `horizontal` por defecto o `vertical`.
+  `revealSteps` muestra el primer evento en la entrada y asigna los pasos 1, 2… a los siguientes;
+  los pasos explícitos prevalecen. Sin él, todos entran con `stagger` (100 ms).
+  Los conectores entran con su evento; los anteriores visibles usan el token muted y el último
+  usa `activeColor` (brand por defecto).
+- **Hotspot:** `x` e `y` son píxeles del lienzo, de 0 a 1920 y de 0 a 1080 inclusive.
+  `label` es obligatorio; `body`, `image` y un `icon` JSX propio son opcionales.
+  Hover, foco o tap revela un tooltip limitado al lienzo; Escape lo cierra.
+  El punto por defecto tiene un pulso de entrada gestionado, no una animación infinita de fondo.
+- **Compare:** `before` y `after` son imágenes obligatorias; `initial` va de 0 a 1 (0,5 por defecto).
+  `direction` es `horizontal` (por defecto) o `vertical`. `beforeLabel` y `afterLabel` opcionales
+  nombran las imágenes y el control range nativo. Arrastra con ratón/touch o enfócalo y usa las
+  flechas. El divisor no tiene transiciones animadas, tampoco con movimiento reducido.
+- **ZoomPan:** recibe `file`, `crop: [x,y,w,h]` y `zoom_target: [x,y,w,h]` de inspect, más un
+  `label` accesible. El destino debe estar dentro del crop; los tamaños deben ser positivos.
+  `width` y `height` valen por defecto el tamaño del crop; `duration`, 1200 ms. Encaja el crop,
+  después hace zoom/pan uniforme para encajar el destino sin deformar la imagen.
+
+Las rutas de imagen van en `text.yaml`, relativas al folder de la slide. El build existente
+incrusta PNG/JPG/WebP/SVG como data URIs; los componentes nunca descargan ni convierten imágenes.
+`slidebreeze validate` comprueba rutas soportadas y límites de hotspots en props JSX/YAML que
+puede leer estáticamente (incluidos spreads de YAML en map). Las expresiones calculadas siguen
+siendo responsabilidad del autor. El resto de imágenes conserva sus formatos soportados actuales.
+
+Las animaciones usan los efectos gestionados del runtime: navegación, retroceso, overview y PDF
+mantienen su comportamiento habitual. El movimiento reducido usa fundidos de 200 ms conservando
+stagger, con relleno, número y zoom finales ya maquetados. Las copias interactivas son estáticas.
+
 ## Ayudas narrativas
 
 Devuelven animaciones a medida normales (§11.1). Las reproduce el navegador de diapositivas del

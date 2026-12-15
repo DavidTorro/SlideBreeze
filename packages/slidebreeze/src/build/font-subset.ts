@@ -72,9 +72,13 @@ function numberCharacters(lang: string): string {
  */
 export function deckCharacters(
   root: string,
-  presentation: Pick<Presentation, "lang" | "slides">,
+  presentation: Pick<Presentation, "lang" | "slides" | "sections">,
 ): Set<number> {
-  const texts = [COUNT_CHARACTERS, numberCharacters(presentation.lang)];
+  const texts = [
+    COUNT_CHARACTERS,
+    numberCharacters(presentation.lang),
+    ...(presentation.sections?.map((section) => section.title) ?? []),
+  ];
   for (const slide of presentation.slides) {
     if (slide.section !== undefined) texts.push(slide.section);
     const file = `${slideDir(slide.dir)}/text.yaml`;

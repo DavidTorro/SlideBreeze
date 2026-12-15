@@ -31,6 +31,8 @@ export interface ManifestResult {
   readonly lang: string;
   /** `theme.colors`, for hints about colors written by hand. */
   readonly colors: Readonly<Record<string, string>>;
+  /** Whether `theme.dark` exists, so `dark:` variants generate CSS (spec §12). */
+  readonly dark: boolean;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -100,6 +102,7 @@ export function checkManifest(root: string): ManifestResult {
       slides: [],
       lang: "en",
       colors: {},
+      dark: false,
     };
   }
 
@@ -128,5 +131,6 @@ export function checkManifest(root: string): ManifestResult {
     slides,
     lang: presentation.lang,
     colors,
+    dark: isRecord(data) && isRecord(data.theme) && isRecord(data.theme.dark),
   };
 }

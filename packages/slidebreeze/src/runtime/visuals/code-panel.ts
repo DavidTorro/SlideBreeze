@@ -7,6 +7,9 @@ export interface CodePanelProps {
   /** Distinct, one-based authored line numbers; an empty selection highlights nothing. */
   readonly activeLines: readonly number[];
   readonly class?: string;
+  readonly animate?: "code-reveal";
+  readonly "animate-delay"?: number;
+  readonly "animate-duration"?: number;
 }
 
 /** A fresh semantic figure on every call; all strings render as escaped text. */
@@ -33,6 +36,9 @@ export function CodePanel(input: CodePanelProps): VNode {
   return jsx("figure", {
     class: ["sb-code-panel", className].filter(Boolean).join(" "),
     "data-visual": "code-panel",
+    animate: input.animate,
+    "animate-delay": input["animate-delay"],
+    "animate-duration": input["animate-duration"],
     children: [
       jsx("figcaption", { class: "sb-code-panel__caption", children: label }),
       jsx("ol", {

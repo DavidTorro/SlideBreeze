@@ -18,6 +18,19 @@ afterEach(() => {
 });
 
 describe("slidebreeze build", () => {
+  it("accepts --no-index and --no-toggle and documents both flags in help", () => {
+    const root = project();
+    const result = runBin(["build", "--no-index", "--no-toggle"], { cwd: root });
+    expect(result.stderr).toBe("");
+    expect(result.status).toBe(0);
+    expect(result.stdout).toMatch(/^slidebreeze: wrote output\/fixture\.html \(\d+\.\d KB\)$/m);
+    const help = runBin(["build", "--help"], { cwd: root });
+    expect(help.status).toBe(0);
+    expect(help.stderr).toBe("");
+    expect(help.stdout).toContain("--no-index");
+    expect(help.stdout).toContain("--no-toggle");
+  }, 60_000);
+
   it("writes output/<id>.html and prints its path and size", async () => {
     const root = project();
     const result = runBin(["build"], { cwd: root });

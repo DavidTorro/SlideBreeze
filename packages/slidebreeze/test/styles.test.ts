@@ -12,6 +12,18 @@ const themeBlock = (theme?: Theme): string =>
   css(theme).match(/@theme static \{[^}]*\}/)?.[0] ?? "";
 
 describe("presentation stylesheet", () => {
+  it("uses explicit dark class overrides only for decks with theme.dark", () => {
+    const result = css({
+      colors: { bg: "#fff" },
+      dark: { colors: { bg: "#111" }, fonts: { body: "Inter" }, letterbox: "#000" },
+    });
+    expect(result).toContain("@custom-variant dark (&:where(.dark, .dark *));");
+    expect(result).toContain(":root.dark");
+    expect(result).toContain("--color-bg: #111;");
+    expect(result).toContain("--slidebreeze-letterbox: #000;");
+    expect(() => css({ dark: { colors: { text: "red;}" } } })).toThrow("theme.dark.colors.text");
+  });
+
   it("turns every theme color and font into a Tailwind theme variable", () => {
     const block = themeBlock({
       colors: { bg: "#14141F", accent: "#5DCAA5" },

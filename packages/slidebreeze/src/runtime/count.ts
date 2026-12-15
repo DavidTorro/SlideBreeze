@@ -88,6 +88,7 @@ const HTML_NS = "http://www.w3.org/1999/xhtml";
 export interface CountOptions {
   readonly group: Element;
   readonly delay: number;
+  readonly duration?: number;
   readonly lang: string;
   /** Warns in the console when the value cannot be read (in `dev`). */
   readonly warn: boolean;
@@ -131,7 +132,7 @@ export function playCount(motion: Motion, element: Element, options: CountOption
   const clock = motion.play(element, [], {
     group: options.group,
     delay: options.delay,
-    duration: COUNT_DURATION,
+    duration: options.duration ?? COUNT_DURATION,
     onEnd: () => {
       ended = true;
       element.replaceChildren(...original);

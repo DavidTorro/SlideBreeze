@@ -165,18 +165,26 @@ describe("slidebreeze pdf on the showcase", () => {
     expect(read(root, "showcase-notes.pdf").pages).toHaveLength(1);
   }, 120_000);
 
-  it("defaults to raster when no --vector flag: no selectable text, same pages (S6)", () => {
+  it("defaults to vector: selectable text on every page, no screenshots (S6)", () => {
     const result = pdf(root);
     expect(result.status, result.stderr).toBe(0);
     const pages = read(root, "showcase.pdf").pages;
     expect(pages.map(({ width, height }) => ({ width, height }))).toEqual(TITLES.map(() => WIDE));
-    for (const page of pages) {
-      expect(page.text).toBe("");
-      expect(page.images).toEqual([{ width: 3840, height: 2160 }]);
-    }
+    pages.forEach((page, index) => {
+      expect(squash(page.text)).toContain(squash(TITLES[index]?.[1] ?? ""));
+      expect(page.images).not.toContainEqual({ width: 3840, height: 2160 });
+    });
   }, 120_000);
 
-  it("prints screenshots at twice the size with --raster (backward compat alias): no text, same pages (S6)", () => {
+  it("keeps --vector as an alias of the default (S6)", () => {
+    const result = pdf(root, ["--vector", "--slides", "1"]);
+    expect(result.status, result.stderr).toBe(0);
+    const [page] = read(root, "showcase.pdf").pages;
+    expect(squash(page?.text ?? "")).toContain(squash(TITLES[0][1]));
+    expect(page?.images).not.toContainEqual({ width: 3840, height: 2160 });
+  }, 120_000);
+
+  it("prints screenshots at twice the size with --raster: no text, same pages (S6)", () => {
     const result = pdf(root, ["--raster"]);
     expect(result.status, result.stderr).toBe(0);
     const pages = read(root, "showcase.pdf").pages;
@@ -328,6 +336,36 @@ describe("slidebreeze pdf fails without a PDF", () => {
       "The page asked for https://example.com/pixel.png, which pdf blocked: the final HTML must make no requests (spec §13).",
     );
     expect(pdfFiles(root)).toEqual([]);
+  }, 120_000);
+});
+
+describe("slidebreeze pdf with generated section covers", () => {
+  it("counts covers in selection bounds and maps notes to the reordered authored slides", () => {
+    const root = copy(FIXTURE);
+    const file = join(root, "presentation.json");
+    const data = JSON.parse(readFileSync(file, "utf8"));
+    data.sections = [
+      { title: "Quiet chapter", slides: ["quiet"] },
+      { title: "Other chapter", slides: ["long", "link"] },
+    ];
+    writeFileSync(file, JSON.stringify(data));
+    const linkText = join(root, "slides/01-link/text.yaml");
+    writeFileSync(
+      linkText,
+      readFileSync(linkText, "utf8").replace(/notes:[\s\S]*$/, "notes: Link note\n"),
+    );
+    const quietText = join(root, "slides/02-quiet/text.yaml");
+    writeFileSync(quietText, `${readFileSync(quietText, "utf8")}\nnotes: Quiet note\n`);
+    const result = pdf(root, ["--notes", "--vector", "--slides", "1,2,5"]);
+    expect(result.stderr).toBe("");
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain("with slides 1-2, 5: section-1, quiet, link");
+    const pages = read(root, "pdf-notes.pdf").pages;
+    expect(pages).toHaveLength(3);
+    expect(squash(pages[0]?.text ?? "")).toContain("Quietchapter");
+    expect(squash(pages[0]?.text ?? "")).not.toContain("Quietnote");
+    expect(squash(pages[1]?.text ?? "")).toContain("Quietnote");
+    expect(squash(pages[2]?.text ?? "")).toContain("Linknote");
   }, 120_000);
 });
 

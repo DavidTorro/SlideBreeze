@@ -16,8 +16,17 @@ export const BASIC_PRESETS = [
   "pop",
 ] as const;
 
-/** The presets for data (spec §11.2): they move more than transform, opacity and filter. */
-export const SPECIAL_PRESETS = ["draw", "count", "grow", "grow-x"] as const;
+/** Presets needing data, live text or per-line handling rather than basic entrance frames. */
+export const SPECIAL_PRESETS = [
+  "draw",
+  "count",
+  "grow",
+  "grow-x",
+  "split-words",
+  "typewriter",
+  "ken-burns",
+  "code-reveal",
+] as const;
 
 export const PRESETS: readonly string[] = [...BASIC_PRESETS, ...SPECIAL_PRESETS];
 
@@ -38,10 +47,9 @@ export const PRESET_FRAMES: Readonly<Record<BasicPreset, Keyframe[]>> = {
   "fade-right": [{ offset: 0, opacity: 0, transform: `translateX(${-DISTANCE}px)` }],
   zoom: [{ offset: 0, opacity: 0, transform: "scale(0.9)" }],
   blur: [{ offset: 0, opacity: 0, filter: "blur(16px)" }],
-  // A small overshoot made with frames, so the framework keeps one easing curve.
   pop: [
-    { offset: 0, opacity: 0, transform: "scale(0.6)" },
-    { offset: 0.6, opacity: 1, transform: "scale(1.06)" },
+    { offset: 0, opacity: 0, transform: "scale(0.85)" },
+    { offset: 5 / 6, opacity: 1 },
   ],
 };
 

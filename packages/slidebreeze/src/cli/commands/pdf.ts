@@ -1,6 +1,6 @@
 import { relative } from "node:path";
 import { formatBuildError } from "../../build/errors.ts";
-import { loadPresentation } from "../../build/project.ts";
+import { loadPresentation, playbackSlides } from "../../build/project.ts";
 import { checkPdfKind, describeSlides, parseSlides } from "../../pdf/options.ts";
 import { runPdf } from "../../pdf/run.ts";
 import type { CommandDefinition } from "../command.ts";
@@ -34,11 +34,11 @@ export const pdfCommand: CommandDefinition = {
       .option("--slides <list>", "Only these slides, counted from 1: 3, 2-4 or 1,3,5-7")
       .option(
         "--raster",
-        "Each page as a screenshot at twice the size (default; kept for backward compatibility)",
+        "Each page as a screenshot at twice the size, for effects that do not print well",
       )
       .option(
         "--vector",
-        "Keep text selectable: vector PDF without raster images (default is raster)",
+        "Vector PDF with selectable text (the default; kept for backward compatibility)",
       )
       .example("slidebreeze pdf --slides 2-4")
       .example("slidebreeze pdf --notes")
@@ -53,7 +53,8 @@ export const pdfCommand: CommandDefinition = {
         } catch (error) {
           throw new CliError(formatBuildError(error, root));
         }
-        const slides = parseSlides(flags.slides, presentation.slides.length);
+        const playback = playbackSlides(presentation);
+        const slides = parseSlides(flags.slides, playback.length);
         const shown = (file: string): string => {
           const path = relative(cwd, file).replaceAll("\\", "/");
           return path.startsWith("..") ? file.replaceAll("\\", "/") : path;
@@ -61,7 +62,7 @@ export const pdfCommand: CommandDefinition = {
         const result = await runPdf(root, {
           kind,
           ...(slides === undefined ? {} : { slides }),
-          raster: flags.vector !== true,
+          raster: flags.raster === true && flags.vector !== true,
           onBuilt: (html) =>
             console.log(`slidebreeze: wrote ${shown(html.file)} (${kilobytes(html.bytes)})`),
           log: {
@@ -76,7 +77,7 @@ export const pdfCommand: CommandDefinition = {
             ? ""
             : ` with ${describeSlides(
                 result.slides,
-                presentation.slides.map((slide) => slide.id),
+                playback.map((slide) => slide.id),
               )}`;
         console.log(
           `slidebreeze: wrote ${shown(result.file)} (${pages}, ${kilobytes(result.bytes)}, ${seconds} s)${which}`,

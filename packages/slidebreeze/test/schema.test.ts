@@ -35,6 +35,43 @@ const failingPaths = (input: unknown): string[] => {
 const withSlide = (slide: Record<string, unknown>) => ({ ...minimal, slides: [slide] });
 
 describe("presentation.json schema", () => {
+  it("accepts optional dark token overrides without changing the base theme", () => {
+    const theme = {
+      colors: { bg: "#fff" },
+      fonts: { body: "Inter" },
+      dark: { colors: { bg: "#111" }, letterbox: "#000" },
+    };
+    expect(presentationSchema.parse({ ...minimal, theme }).theme).toEqual(theme);
+  });
+
+  it("accepts sections and their optional controls", () => {
+    expect(
+      failingPaths({
+        ...minimal,
+        sections: [{ title: "Opening", slides: ["intro"] }],
+        showSectionProgress: true,
+        sectionBreak: "pause",
+      }),
+    ).toEqual([]);
+  });
+
+  it.each([
+    [{ title: "A", slides: ["missing"] }],
+    [{ title: "A", slides: [] }],
+    [{ title: "A", slides: ["intro", "intro"] }],
+  ])("rejects incomplete, unknown or duplicate section membership: %j", (section) => {
+    expect(presentationSchema.safeParse({ ...minimal, sections: [section] }).success).toBe(false);
+  });
+
+  it("rejects mixing top-level and per-slide sections", () => {
+    expect(
+      presentationSchema.safeParse({
+        ...specExample,
+        sections: [{ title: "A", slides: ["intro", "datos"] }],
+      }).success,
+    ).toBe(false);
+  });
+
   it("accepts the example of spec §7.2", () => {
     expect(presentationSchema.parse(specExample)).toEqual(specExample);
   });
