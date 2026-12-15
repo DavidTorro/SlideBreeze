@@ -1,17 +1,83 @@
-# SlideBreeze
+<div align="center">
 
-**Presentaciones web animadas, hechas con agentes de IA.**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/slidebreeze-readme-dark-animated.gif">
+  <source media="(prefers-color-scheme: light)" srcset="assets/brand/slidebreeze-readme-light-animated.gif">
+  <img alt="SlideBreeze — Ideas en movimiento. El framework de presentaciones open source hecho para agentes de IA." src="assets/brand/slidebreeze-readme-light-animated.gif" width="1280">
+</picture>
 
-[Read in English](README.md)
+<br>
+
+<img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
+<img src="https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS">
+<img src="https://img.shields.io/badge/Node.js%20%E2%89%A522-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js ≥22">
+<img src="https://img.shields.io/badge/pnpm-F69220?style=for-the-badge&logo=pnpm&logoColor=white" alt="pnpm">
+<img src="https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white" alt="Vitest">
+<img src="https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white" alt="Playwright">
+<img src="https://img.shields.io/badge/Biome-60A5FA?style=for-the-badge&logo=biome&logoColor=white" alt="Biome">
+
+<br>
+
+<a href="https://www.npmjs.com/package/slidebreeze"><img src="https://img.shields.io/npm/v/slidebreeze?style=for-the-badge&color=3458F5&label=slidebreeze&logo=npm&logoColor=white" alt="npm: slidebreeze"></a>
+<img src="https://img.shields.io/badge/licencia-MIT-3458F5?style=for-the-badge" alt="Licencia MIT">
+
+<p>
+  <a href="README.md"><img src="assets/brand/language-en-inactive.svg" alt="Read in English" width="56" height="30"></a><img src="assets/brand/language-es-active.svg" alt="Español (idioma actual)" width="56" height="30">
+</p>
+
+</div>
+
+---
 
 > **Estado: versión inicial.** `slidebreeze` y `create-slidebreeze` están publicados en el registro
-> público (0.4.0). Necesitás Node.js 22.18+ y pnpm; empezá por la [guía de inicio](docs/es/getting-started.md).
+> público (0.6.0). Necesitás Node.js 22.18+ y pnpm; empezá por la
+> [guía de inicio](docs/es/getting-started.md).
 > Las pruebas pendientes entre sistemas siguen en la [hoja de ruta](docs/spec/SlideBreeze.md#23-hoja-de-ruta).
 
 SlideBreeze es un framework open source que permite a agentes de programación como Claude Code y
 Codex crear presentaciones expresivas y animadas. El agente diseña cada diapositiva; SlideBreeze
 aporta el motor, las convenciones y las herramientas para previsualizar, comprobar, construir y
 exportar.
+
+---
+
+## Inicio rápido
+
+```bash
+pnpm create slidebreeze mi-charla
+cd mi-charla
+pnpm install
+pnpm dev
+```
+
+---
+
+## Loop de trabajo del agente
+
+Los agentes iteran hasta que `validate` y `check` reporten cero errores y entregan el artefacto final.
+
+```
+slidebreeze validate   # revisión estática: esquema, reglas de layout, texto faltante
+slidebreeze check      # capturas headless, reportes de overflow e imágenes rotas
+# corregir → repetir hasta que esté limpio, luego:
+slidebreeze build      # un único HTML autocontenido y offline
+slidebreeze pdf        # exportación a PDF (raster por defecto; --vector para texto seleccionable)
+```
+
+---
+
+## Lo que obtenés
+
+| Salida                                            | Detalles                                                                              |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **HTML offline**                                  | Un único archivo autocontenido. Funciona con doble clic. Sin peticiones de red.       |
+| **Slides animadas**                               | Pasos, animaciones de catálogo, escalonado, números y gráficos animados.              |
+| **Comprobaciones visuales**                       | `check` renderiza cada slide y reporta overflow, bajo contraste e imágenes rotas.     |
+| **Exportación a PDF**                             | Raster por defecto; `--vector` para texto seleccionable; páginas de notas opcionales. |
+| **[Radar](examples/radar/README.md)**             | Narrativa editorial de nueve slides: resaltados, zoom y diagramas originales.         |
+| **[Adapter Lab](examples/adapter-lab/README.md)** | Ocho slides con Three.js opcional, matrices, código y gráficos.                       |
+
+---
 
 ## Para agentes de IA
 
@@ -51,63 +117,46 @@ export default defineSlide(({ text }) => (
 ));
 ```
 
-```bash
-# Creá una presentación con los paquetes publicados:
-pnpm create slidebreeze mi-charla
-cd mi-charla
-pnpm install
-pnpm dev
+---
 
-# Explorá los ejemplos desde un clon del repositorio:
-pnpm install
-pnpm --filter feature-tour dev   # 36 slides sobre el framework, basadas en fuentes
-pnpm --filter radar dev          # workflow editorial, resaltados y zoom
-pnpm --filter adapter-lab dev    # 3D real, matrices, código y gráficos
+## Referencia de la CLI
 
-# Dentro de un proyecto de presentación:
-pnpm slidebreeze dev            # vista previa en vivo
-pnpm slidebreeze check          # capturas y comprobaciones visuales para la IA
-pnpm slidebreeze build          # un único archivo HTML autocontenido
-pnpm slidebreeze pdf            # exportación a PDF
-```
+| Comando                          | Descripción                                                                 |
+| -------------------------------- | --------------------------------------------------------------------------- |
+| `slidebreeze dev`                | Vista previa en vivo con hot reload                                         |
+| `slidebreeze validate`           | Revisión estática: esquema, texto faltante, reglas de contraste             |
+| `slidebreeze check`              | Capturas headless + reporte de problemas visuales                           |
+| `slidebreeze build`              | Un único archivo HTML offline                                               |
+| `slidebreeze pdf`                | Exportación a PDF (raster por defecto; `--vector` para texto seleccionable) |
+| `slidebreeze add slide <nombre>` | Agrega una nueva slide al proyecto                                          |
 
-## Lo más destacado
+Referencia completa: [`docs/es/cli.md`](docs/es/cli.md)
 
-- **Un solo archivo HTML.** Funciona sin conexión con doble clic. Sin servidor y sin instalar nada.
-- **Mismo resultado en todas partes.** Un lienzo fijo de 1920×1080 que se escala a cualquier pantalla.
-- **Contenido separado del diseño.** Las personas no técnicas editan textos sin tocar código.
-- **Animación integrada.** Pasos, animaciones de catálogo, escalonado, transiciones, gráficos y
-  números animados.
-- **La IA comprueba su propio trabajo.** `check` pinta cada slide, hace capturas y avisa de textos
-  que se salen, poco contraste e imágenes rotas.
-- **Exportación a PDF.** PDF vectorial, con opción de una página por paso o con notas del ponente.
-- **Visuales reutilizables y opcionales.** `slidebreeze/visuals` aporta diagramas, gráficos y matrices
-  accesibles, secuencias coordinadas, zoom contextual y un ciclo de escenas independiente del
-  renderer. Los decks que no lo importan conservan el peso del runtime. Consulta la [API](docs/es/visuals.md).
-- **Explicar antes que decorar.** [Planes editoriales](docs/es/outline.md),
-  [entidades compartidas](docs/es/continuity.md), [controles nativos](docs/es/interactive.md) y
-  [cámara/capas dirigidas](docs/es/direction.md) hacen observable la relación.
+---
 
-## Ver el producto
+## Ejemplos
 
-- **[Feature tour](examples/feature-tour/README.md):** 36 slides basadas en fuentes, con plan
-  editorial, continuidad real de entidades, explicaciones con parámetros y escenas por pasos.
+- **[Feature tour](examples/feature-tour/README.md):** 36 slides basadas en fuentes — plan editorial, continuidad real de entidades, explicaciones con parámetros y escenas por pasos.
+- **[Radar](examples/radar/README.md):** nueve slides con narrativa editorial, diagramas originales, resaltados progresivos y zoom contextual.
+- **[Adapter Lab](examples/adapter-lab/README.md):** ocho slides con escenas opcionales de Three.js, aritmética de matrices, código y gráficos. La vista general y el PDF tienen alternativas estáticas.
+- **[Showcase](examples/showcase/):** el fixture pequeño de regresión del framework, separado de los ejemplos de producto más ricos.
 
-- **[Radar](examples/radar/README.md):** nueve slides con narrativa editorial, diagramas originales,
-  resaltados progresivos y un zoom contextual.
-- **[Adapter Lab](examples/adapter-lab/README.md):** ocho slides con escenas opcionales de Three.js,
-  aritmética de matrices, código y gráficos. La vista general y el PDF tienen alternativas estáticas.
-- **[Showcase](examples/showcase/):** el fixture pequeño de regresión del framework, separado de los
-  ejemplos de producto más ricos.
+La [guía de narrativa visual](docs/es/visual-storytelling.md) explica cómo reutilizar estas técnicas sin que todas las presentaciones se vean igual.
 
-Cada ejemplo genera un HTML offline y un PDF. La [guía de narrativa visual](docs/es/visual-storytelling.md)
-explica cómo un agente puede reutilizar las técnicas sin dar el mismo aspecto a todas las presentaciones.
+---
 
 ## Documentación
 
+- [Guía de inicio](docs/es/getting-started.md)
+- [Referencia de la CLI](docs/es/cli.md)
+- [API de visuales](docs/es/visuals.md)
+- [Guía de narrativa visual](docs/es/visual-storytelling.md)
+- [Planes editoriales](docs/es/outline.md)
+- [Índice de documentación](docs/es/README.md)
 - [Especificación](docs/spec/SlideBreeze.md)
-- [Documentación](docs/es/README.md)
 - [Cómo contribuir](CONTRIBUTING.md) (en inglés)
+
+---
 
 ## Licencia
 

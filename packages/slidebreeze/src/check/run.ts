@@ -119,7 +119,7 @@ export async function runCheck(root: string, options: CheckOptions = {}): Promis
     await context.route("**/*", async (route) => {
       const target = route.request().url();
       if (new URL(target).origin === origin) return route.continue();
-      blocked.push(target);
+      if (!blocked.includes(target)) blocked.push(target);
       return route.abort("blockedbyclient");
     });
     const page = await context.newPage();
