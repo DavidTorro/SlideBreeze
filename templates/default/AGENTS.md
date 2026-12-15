@@ -93,23 +93,26 @@ export default defineSlide<Text>(({ text }) => (
 
 ### Presets
 
-| Preset       | Effect                                                                        |
-| ------------ | ----------------------------------------------------------------------------- |
-| `fade`       | Fades in                                                                      |
-| `fade-up`    | Fades in moving up 48 px                                                      |
-| `fade-down`  | Fades in moving down                                                          |
-| `fade-left`  | Fades in moving left (enters from the right)                                  |
-| `fade-right` | Fades in moving right (enters from the left)                                  |
-| `zoom`       | Fades in growing                                                              |
-| `blur`       | Comes into focus                                                              |
-| `pop`        | Grows with a small bounce                                                     |
-| `draw`       | Draws SVG strokes; on an `<svg>` or `<g>`, all of them (in turn with stagger) |
-| `count`      | Counts a number from 0 to the value written in `text.yaml`                    |
-| `grow`       | A bar grows up from its base (keep its label outside the bar)                 |
-| `grow-x`     | A bar grows to the right from its left edge                                   |
+| Preset        | Effect                                                                        |
+| ------------- | ----------------------------------------------------------------------------- |
+| `fade`        | Fades in                                                                      |
+| `fade-up`     | Fades in moving up 48 px                                                      |
+| `fade-down`   | Fades in moving down                                                          |
+| `fade-left`   | Fades in moving left (enters from the right)                                  |
+| `fade-right`  | Fades in moving right (enters from the left)                                  |
+| `zoom`        | Fades in growing                                                              |
+| `blur`        | Comes into focus                                                              |
+| `pop`         | Springs in from 85 % with a bounce                                            |
+| `draw`        | Draws SVG strokes; on an `<svg>` or `<g>`, all of them (in turn with stagger) |
+| `count`       | Counts a number from 0 to the value written in `text.yaml`                    |
+| `grow`        | A bar grows up from its base (keep its label outside the bar)                 |
+| `grow-x`      | A bar grows to the right from its left edge                                   |
+| `split-words` | On `h1`–`h3`: each word rises from a mask, one after another                  |
+| `typewriter`  | Types the text character by character with a blinking cursor                  |
+| `ken-burns`   | On `<img>`: a slow cinematic zoom or pan (`animate-direction`)                |
+| `code-reveal` | On a `CodePanel`: lines slide in one by one; highlighted lines wipe in        |
 
-Animations last 500 ms (`count` 1200 ms), end exactly on your design, and become a short fade for
-people who ask for reduced motion.
+Animations last 500 ms (`count` 1200 ms), end exactly on your design, and become a short fade for people who ask for reduced motion.
 
 ```yaml
 users: "+12,500"
@@ -138,10 +141,9 @@ title: Slower, softer entrance
 </div>;
 ```
 
-- **`count`**: write the number as it must look, quoted: `users: "+12,500"`, `share: "98 %"`. It is
-  read with the separators of `lang` (in `es`, `"12.500"` is twelve thousand five hundred).
-- **Custom animations**: `from` takes `opacity`, `x` and `y` (px), `scale`, `rotate` (degrees) and
-  `blur` (px); options are `duration` and `delay` (ms) and `easing` (a CSS curve). Nothing else.
+- **`count`**: write the number as it must look, quoted: `users: "+12,500"`, `share: "98 %"`. It is read with the separators of `lang` (in `es`, `"12.500"` is twelve thousand five hundred).
+- **Timing attributes** for any preset: `animate-delay={ms}` and `animate-duration={ms}`. `typewriter` also takes `animate-speed={ms per character}` (default 38) and starts 900 ms in; `ken-burns` takes `animate-direction="zoom-in|zoom-out|pan-left|pan-right"` (default `zoom-in`, 2200 ms).
+- **Custom animations**: `from` takes `opacity`, `x` and `y` (px), `scale`, `rotate` (degrees) and `blur` (px); options are `duration` and `delay` (ms) and `easing` (a CSS curve). Nothing else.
 
 ## `presentation.json`
 
@@ -169,6 +171,8 @@ title: Slower, softer entrance
 - `lang`: the deck's language (`en`, `es-ES`…). `progress`: a thin bar at the bottom. `section`
   groups consecutive slides in the overview (key H).
 - Transitions, for the whole deck or one slide: `none`, `fade` (default), `slide`, `zoom`.
+- `theme.dark` (optional, same shape as the theme: `colors`, `fonts`, `letterbox`) overrides only the tokens it names and adds a ☀/🌙 button (and key T) so the audience can switch; the choice is remembered. Use theme tokens in slides so both modes look right.
+- `sections` (optional): `[{ "title": "Context", "slides": ["intro", "data"] }]` orders the deck into chapters and generates a cover before each one. Every slide goes in exactly one section; never mix it with per-slide `section`. `"showSectionProgress": true` shows chapter progress; `"sectionBreak": "pause"` asks for a second press before crossing into the next chapter.
 
 ## Commands
 
@@ -177,19 +181,19 @@ title: Slower, softer entrance
 | `pnpm slidebreeze dev`                          | Live preview at a local address; errors show on their slide  |
 | `pnpm slidebreeze add slide data`               | Creates `slides/NN-data/` and adds it at the end of the deck |
 | `pnpm slidebreeze add slide data --after intro` | The same, placed right after the slide `intro`               |
+| `pnpm slidebreeze add image data ./shot.png`    | Copies the image into `data` as `image: { file: shot.png }`  |
+| `pnpm slidebreeze inspect data`                 | Person marks crop, zoom, hotspots and groups on that image   |
+| `pnpm slidebreeze thumbnail --og`               | PNG per slide in `output/thumbnails/`, plus `output/og.png`  |
 | `pnpm slidebreeze validate`                     | Reviews every file without a browser, in under a second      |
 | `pnpm slidebreeze check`                        | Screenshots every slide at every step and measures problems  |
 | `pnpm slidebreeze build`                        | Writes `output/<id>.html`, one self-contained file           |
 | `pnpm slidebreeze pdf`                          | Builds HTML and writes `output/pdf/<id>.pdf`                 |
 | `pnpm slidebreeze outline`                      | Reviews the plan in `outline.yaml`; `--deck` compares slides |
 
-`validate`, `check` and `outline` take `--json` (`{ ok, errors, warnings, issues }`, plus
-`screenshots` or `plan`); `validate` and `check` take `--slide <id>`. An issue has `severity`,
-`rule`, `file`, `line`, `key`, `slide`, `step`, `message` and `hint` (the usual fix). Errors exit
-with 1, warnings alone with 0. The first `check` downloads Chromium (about 150 MB).
+`validate`, `check` and `outline` take `--json` (`{ ok, errors, warnings, issues }`, plus `screenshots` or `plan`); `validate` and `check` take `--slide <id>`. An issue has `severity`, `rule`, `file`, `line`, `key`, `slide`, `step`, `message` and `hint` (the usual fix). Errors exit with 1, warnings alone with 0. The first `check` downloads Chromium (about 150 MB).
 
-`pdf` (same Chromium) produces a **raster PDF by default** (3840×2160 screenshots; text is not
-selectable). Add `--vector` for a vector PDF with selectable, searchable text and clickable links.
+`pdf` (same Chromium) produces a **raster PDF by default** (3840×2160 screenshots; text is not selectable). Add `--vector` for a vector PDF with selectable, searchable text and clickable links. `build` takes `--no-index` (no H overview) and `--no-toggle` (no dark/light button). `thumbnail` runs `validate` and `check` first and takes `--width <px>` (default 1280) and `--slide <id>`. `inspect` is for the person: ask them to mark the image and press S; then read the coordinates (`crop`, `zoom_target`, `hotspots`, `groups`) from `text.yaml` instead of guessing them.
+
 `--raster` is a no-op alias kept for backward compatibility. Other options: `--steps` (one page per
 step, `<id>-steps.pdf`), `--notes` (A4 slide and speaker notes, `<id>-notes.pdf`; never with
 `--steps`), `--slides 1,3,5-7` (from 1). Ctrl+P / Cmd+P prints every slide in its final state from
@@ -207,10 +211,9 @@ After each change, until both are clean:
 4. Fix, and run both again. After editing one slide, `--slide <id>` is faster. `check` reports
    `text-overflow`, `contrast` (4.5:1; 3:1 from 48 px), `image-not-loaded`, `slide-title`, errors.
 
-Finish with `pnpm slidebreeze build` and say where `output/<id>.html` is: it opens with a double
-click. Keys: → and ← move, F full screen, H overview.
+Finish with `pnpm slidebreeze build` and say where `output/<id>.html` is: it opens with a double click. Keys: → and ← move, F full screen, H overview, T dark/light (with `theme.dark`).
 
-Optional `slidebreeze/visuals`: Diagram/BarChart/Matrix, matrixProduct/MatrixProduct, CodePanel/cueStage, sequence/zoomFrom, sceneElement, continuityElement, Interactive, directedStage.
+Optional `slidebreeze/visuals`: ProgressBar, Timeline, Hotspot, Compare (before/after slider), ZoomPan, Diagram/BarChart/Matrix, matrixProduct/MatrixProduct, CodePanel/cueStage, sequence/zoomFrom, sceneElement, continuityElement, Interactive, directedStage.
 Guides: docs/en/{visuals,matrix-products,explanation-cues,scenes,continuity,interactive,direction,graphics-validation}.md; examples: explanatory-lab/feature-tour/Radar/Lab.
 One model for linked views; cueStage cues outside replacements with stable data-* selectors, not stripped IDs. Code focus is authored, not execution; provide text/static fallbacks.
 
@@ -242,8 +245,4 @@ chapters:
       - { id: cost, intent: Cost doubled in a year, composition: big-number, sources: [budget] }
 ```
 
-`outline.yaml` is optional and never reaches the HTML. Add `target: { min, max, reason }` only
-for a count that was asked for or is justified; cite every `required: true` source. Compositions:
-`cover`, `section`, `statement`, `big-number`, `list`, `split`, `comparison`, `matrix`, `chart`,
-`diagram`, `timeline`, `process`, `table`, `code`, `quote`, `image`, `scene`, `interactive`, `demo`,
-`summary`, `closing`.
+`outline.yaml` is optional and never reaches the HTML. Add `target: { min, max, reason }` only for a count that was asked for or is justified; cite every `required: true` source. Compositions: `cover`, `section`, `statement`, `big-number`, `list`, `split`, `comparison`, `matrix`, `chart`, `diagram`, `timeline`, `process`, `table`, `code`, `quote`, `image`, `scene`, `interactive`, `demo`, `summary`, `closing`.
