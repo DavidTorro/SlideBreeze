@@ -124,8 +124,8 @@ importers:
         specifier: ^1.89.0
         version: 1.89.0
       playwright-core:
-        specifier: ^1.65.2
-        version: 1.65.2
+        specifier: ^1.66.0
+        version: 1.66.0
       postcss:
         specifier: ^8.5.34
         version: 8.5.34
@@ -1215,6 +1215,11 @@ packages:
 
   playwright-core@1.65.2:
     resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright-core@1.66.0:
+    resolution: {integrity: sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67YLQGdXQgYvG4YV2DivtSDRaKnVuJuRYhqE6lBs/Mbq7B0FELupSjA==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -2311,6 +2316,8 @@ snapshots:
   picomatch@4.0.7: {}
 
   playwright-core@1.65.2: {}
+
+  playwright-core@1.66.0: {}
 
   playwright@1.65.2:
     dependencies:
